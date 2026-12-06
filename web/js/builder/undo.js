@@ -27,3 +27,11 @@ export const canUndo = (id, saved) => {
   return !!s && s.saved === JSON.stringify(saved ?? null) && s.snaps.length > 0;
 };
 export const clearUndo = (id) => { stacks.delete(id); };
+
+/** Save keeps the stack: re-key it from the copy that was saved before to the one just saved,
+ *  so a saved mistake can still be undone (and saved again as a newer edit). */
+export function rebaseUndo(id, oldSaved, newSaved) {
+  const s = stacks.get(id);
+  if (!s || s.saved !== JSON.stringify(oldSaved ?? null)) return;
+  s.saved = JSON.stringify(newSaved ?? null);
+}
