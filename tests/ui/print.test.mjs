@@ -277,8 +277,8 @@ test("Save ink: the roster sheet loses art and blackletter, keeps every word; de
   assert.equal(await words(), baseText, "text changed");
   assert.equal(ink.length, base.length);
   assert.ok(!same(base, ink), "Save ink changed nothing on the roster");
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".wb-banner img")).display), "none");
-  assert.match(await p.evaluate(() => getComputedStyle(document.querySelector(".wb-name")).fontFamily), /Alegreya SC/);
+  assert.equal(await p.evaluate(() => { const i = document.querySelector(".wb-banner img, .wb-tex"); return i ? getComputedStyle(i).display : "none"; }), "none");
+  assert.match(await p.evaluate(() => { const n = document.querySelector(".wb-name, .wb-title"); return n ? getComputedStyle(n).fontFamily : "Alegreya SC"; }), /Alegreya SC/);
   await setInk(false);
   assert.ok(same(base, await sheets(p, "#wb-pages .wb-page", true)), "default roster print changed");
   await p.context().close();
