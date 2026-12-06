@@ -884,7 +884,7 @@
 /* === Design review 2 fixes === */
 @media screen {
   /* Roster sheet: scaled to its column like the print preview (print.js sets --sheet-zoom). */
-  .wb-pages .wb-page{zoom:var(--sheet-zoom,1)}
+  .wb-pages .wb-page,.wb-compact .cl-page{zoom:var(--sheet-zoom,1)}
 }
 
 /* Select skin: one chevron (--nc-chevron) on the themed trigger and on the
@@ -1112,6 +1112,8 @@
   @media (max-width:540px){
     .bd-bar{padding:0 10px;gap:0 10px;font-size:14px}
     .bd-bar .bd-meter{width:32px}
+    .bd-bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding-top:4px;padding-bottom:4px}
+    .bd-bar-cost{flex-wrap:wrap}
   }
 }
 @media print{.bd-bar{display:none !important}}

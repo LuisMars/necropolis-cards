@@ -134,6 +134,22 @@ test("phone: the bottom bar clears the summary and draft bars; the update notice
   assert.ok(!overlaps(up, await box(page, "nav.tabs")), `update notice ${JSON.stringify(up)} hidden by the bottom bar`);
 });
 
+test("Spanish roster list at 390 px: the sheet is scaled to the screen and the summary bar doesn't overlap", async () => {
+  const page = await open(PHONE);
+  await importLink(page);
+  await page.evaluate(() => { const e = document.getElementById("lang-select"); e.value = "es"; e.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.goto(`${URL_}#gatherings/roster/list`);
+  await page.waitForSelector(".cl-page");
+  await page.waitForTimeout(400);
+  const sheet = await box(page, ".cl-page");
+  assert.ok(sheet.x >= 0 && sheet.x + sheet.width <= PHONE.width + 1, `sheet ${JSON.stringify(sheet)} is cut off`);
+  assert.ok(await noSideways(page));
+  const th = await page.locator(".cl-table thead th").evaluateAll(els => els.map(e => e.getBoundingClientRect().height));
+  assert.ok(th.every(h => h === th[0]), "a column header wraps");
+  const kids = await page.locator(".bd-bar > *").evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+  for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) assert.ok(!overlaps(kids[i], kids[j]), `summary bar items ${i} and ${j} overlap`);
+});
+
 for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
   test(`covenant change: the notice names the keyword change, fits at ${vp.width} px, and Undo restores it`, async () => {
     const page = await open(vp);

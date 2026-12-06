@@ -399,12 +399,12 @@ export function renderSheetsInto(wrap, list) {
  * sheet (#wb-pages) uses it too. */
 function fitSheets(wrap) {
   const w = wrap.clientWidth;
-  const px = (wrap.id === "wb-pages" ? PAPERS.a4.w : PAPERS[paper()].w) * 96 / 25.4;
+  const px = (wrap.id === "wb-pages" || wrap.id === "wb-compact" ? PAPERS.a4.w : PAPERS[paper()].w) * 96 / 25.4;
   wrap.style.setProperty("--sheet-zoom", w ? String(Math.min(1, w / px)) : "1");
 }
 if (typeof ResizeObserver !== "undefined") {
   const ro = new ResizeObserver(entries => entries.forEach(e => fitSheets(e.target)));
-  for (const id of ["sheets-wrap", "roster-sheets", "wb-pages"]) {
+  for (const id of ["sheets-wrap", "roster-sheets", "wb-pages", "wb-compact"]) {
     const el = document.getElementById(id);
     if (el) ro.observe(el);
   }
