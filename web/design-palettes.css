@@ -99,4 +99,25 @@
   .settings-sheet .nc-theme-picker :is(select,.nc-select){max-width:none}
   .settings-sheet .nc-theme-picker select:not(.nc-select-src){min-height:44px;font-size:var(--fs-m);padding-left:var(--s3);padding-right:var(--s6)}
 }
+/* Control weight (CLARITY-RULES C1): a fill is only the one primary action.
+   A chosen / current / count state is shown by a line and weight, never a fill. */
+@media screen {
+  html .bd-views button[aria-pressed="true"],
+  html .bd-views button[aria-pressed="true"]:is(:hover,:focus-visible){
+    background:transparent;color:var(--nc-bone);border:1px solid transparent;border-bottom:2px solid var(--nc-bone);
+  }
+  html .bd-nav-model[aria-current="true"]{background:transparent;color:var(--nc-bone);border-color:var(--nc-bone)}
+  html .bd-nav-model[aria-current="true"] :is(.bd-nav-type,.bd-nav-cost,.bd-nav-n){color:var(--nc-secondary)}
+  html .bd-model-fold.folded .bd-fold-cost{background:none;color:var(--nc-bone);border:1px solid var(--nc-line-soft)}
+  html .bd-model-fold.folded .bd-fold-cost b{color:var(--nc-bone)}
+  html .bd-side{background:transparent}
+  html .bd-cov-choice[aria-pressed="true"]{background:var(--nc-raised);color:var(--nc-bone);border:2px solid var(--nc-bone)}
+  html .bd-affinity-option input:checked+span{background:var(--nc-raised);color:var(--nc-bone);border:2px solid var(--nc-bone)}
+  html .lib-tile .cat{background:none;padding-left:0;color:var(--nc-secondary)}
+  html .lib-tile .in-queue,html .lib-tile .printed-ctl .printed-n{background:none;color:var(--nc-bone);border:1px solid var(--nc-line)}
+  html .lib-tile .need,html .lib-tile .need.done{background:none;border:1px solid currentColor}
+  html .lib-tile .need{color:var(--nc-warning)}
+  html .lib-tile .need.done{color:var(--nc-success)}
+  html .bd-callout,html .bd-fold{background:transparent}
+}
 /* Do not add @media print rules here. Printed SVG cards always retain source colors. */

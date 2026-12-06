@@ -146,3 +146,40 @@ test("K5/L3 totals band is fixed to the bottom and holds the draft actions", () 
   assert.match(css, /\.bd-bar\{bottom:var\(--nc-botbar-h\)/);
 });
 test.todo("N5 every label on the printed roster is the screen's label for that figure");
+
+// ---- C1: one filled (primary) action per view ----
+// Counts "primary" button literals per template source. A cap is the number of
+// DIFFERENT views, dialogs or steps in the file that each own one; a new primary
+// must raise a cap on purpose. Navigation entries are never primary.
+const PRIMARY_CAPS = {
+  "../web/index.html": 3,                 // sign in (dialog), Load gathering (import), roster Print
+  "../web/js/builder-tab.js": 3,          // start-first (empty), Save changes (draft bar), sheet Done
+  "../web/js/builder-campaign.js": 1,     // Start campaign
+  "../web/js/builder-afterbattle.js": 2,  // Begin/Next and Finish: one per step
+  "../web/js/builder-picker.js": 4,       // remove choice, other choices, Done: one per sheet
+  "../web/js/builder-play.js": 0,
+  "../web/js/builder-bazaar.js": 0,
+  "../web/js/library.js": 0,
+  "../web/js/print.js": 0,
+  "../web/js/dialog.js": 1,               // the confirm button
+};
+for (const [file, cap] of Object.entries(PRIMARY_CAPS)) {
+  test(`C1: ${file.split("/").pop()} has at most ${cap} primary button literal(s)`, () => {
+    const n = (read(file).match(/class="primary"|"secondary" : "primary"|"primary" : "secondary"/g) || []).length;
+    assert.ok(n <= cap, `${file}: ${n} primary literals, cap ${cap}`);
+  });
+}
+test("C1: navigation entries are not primary", () => {
+  const all = ["builder-campaign.js", "builder-tab.js", "builder-afterbattle.js"].map((f) => read(`../web/js/${f}`)).join("\n");
+  for (const act of ["ab-open", "sheet-open", "load-sample", "import", "view"]) {
+    assert.ok(!new RegExp(`class="primary"[^>]*data-act="${act}"`).test(all), `${act} must not be primary`);
+  }
+});
+test("C1: the header Print is outlined except in the print queue", () => {
+  assert.match(read("../web/js/main.js"), /toggle\("quiet", current !== "cards\/queue"\)/);
+});
+test("C1: selected states are lines, not fills", () => {
+  const css = read("../web/design-palettes.css");
+  assert.match(css, /html \.bd-views button\[aria-pressed="true"\][^}]*background:transparent/);
+  assert.match(css, /html \.bd-nav-model\[aria-current="true"\]\{background:transparent/);
+});

@@ -201,7 +201,7 @@ function refreshHeader() {
   // Nothing to print: the button and its reason line are not shown at all.
   $printBtn.hidden = !!reason;
   // While the gathering has unsaved changes, Save changes is the one primary.
-  $printBtn.classList.toggle("quiet", r.dest === "gatherings" && hasDraft());
+  $printBtn.classList.toggle("quiet", current !== "cards/queue");
   $printBtn.removeAttribute("aria-disabled");
   $printBtn.title = "";
   $printReason.textContent = "";

@@ -109,6 +109,12 @@ No `text-overflow: ellipsis`, no clipped `nowrap`. Text wraps. A page never scro
 A row has at most three levels: its name (display face), its numbers (bold, lining figures), its notes (text face). Small capitals are for section headings only.
 - Bad: a model card's first 120 px uses blackletter (name), small caps (Keyword), small caps bold (Bone), small caps (stat labels), bold figures (stats) and regular (obols): six treatments (shot `ui-vellum-1280-builder.png`).
 
+### C1. One filled action per view
+At most one `class="primary"` (solid fill) per view, dialog or step, and only for the main next step. Destructive confirm buttons are the only other filled ones, and only in dialogs. Everything else is outlined (`secondary`) or text (`quiet`, `link`). Navigation entries ("After the battle...", "Edit gathering", "Add...", "Load sample", "Import") are quiet or outlined, never filled. The header Print is outlined except in the print queue. A selected, current or count state is drawn with a line and weight, never a fill. Panels, chips and badges do not carry a background tint just to look like buttons.
+- Bad: "After the battle..." as `primary` beside the draft bar's Save changes; the selected view tab as a bone block; "30 obols" as a bone chip.
+- Good: Start campaign is the only filled control on the unstarted Campaign view.
+- Test: `tests/clarity.test.js` (C1) caps the `primary` literals per template file.
+
 ---
 
 ## B. Numbers

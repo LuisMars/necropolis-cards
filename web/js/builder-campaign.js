@@ -182,7 +182,7 @@ export function campaignHtml(g, ev) {
   }
   const lead = `
     <div class="bd-lead">
-      <button type="button" class="primary" data-act="ab-open">${esc(L("afterBattle"))}</button>
+      <button type="button" class="quiet" data-act="ab-open">${esc(L("afterBattle"))}</button>
       <p>${esc(L("afterBattleLead"))}</p>
     </div>`;
   const changes = ev.models.reduce((n, e) => n + Object.values(e.sources || {}).flat()

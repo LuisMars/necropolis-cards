@@ -436,7 +436,7 @@ function drawCompare() {
       <button type="button" class="secondary" data-pk="unpin" data-value="${esc(c.value)}" aria-label="${esc(L("unpin"))}: ${esc(c.name)}">${esc(L("unpin"))}</button></th>`).join("");
   const body = t.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) =>
     `<td${r.breaks?.[i] ? ' class="bd-cmp-breaks"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("");
-  const use = t.cols.map(c => `<td><button type="button" class="primary" data-pk="use" data-value="${esc(c.value)}">${esc(L("compareUse"))}</button></td>`).join("");
+  const use = t.cols.map(c => `<td><button type="button" class="secondary" data-pk="use" data-value="${esc(c.value)}">${esc(L("compareUse"))}</button></td>`).join("");
   const sec = dlg.querySelector(".bd-cmp");
   sec.innerHTML = `
     <div class="bd-cmp-bar"><button type="button" class="secondary" data-pk="cmpback">${icon("chevron-left")}${esc(L("compareBack"))}</button>
