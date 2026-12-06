@@ -118,6 +118,5 @@
   html .lib-tile .need,html .lib-tile .need.done{background:none;border:1px solid currentColor}
   html .lib-tile .need{color:var(--nc-warning)}
   html .lib-tile .need.done{color:var(--nc-success)}
-  html .bd-callout,html .bd-fold{background:transparent}
 }
 /* Do not add @media print rules here. Printed SVG cards always retain source colors. */
