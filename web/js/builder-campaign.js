@@ -17,7 +17,7 @@ import { escapeHtml } from "./util.js";
 import { pickField } from "./i18n.js";
 import { slug } from "./builder/catalog.js";
 import { campaignStarted, treasureKind, lairMods } from "./builder/rules.js";
-import { label, itemName } from "./builder/messages.js";
+import { label, itemName, fill } from "./builder/messages.js";
 import {
   ensureCampaign, startCampaign, buyUpgrade, refundUpgrade, tickAmbition, completeAmbition,
   greaterOwed, rewardTargets, rollTreasure, treasureTable, giveTreasure, moveTreasure,
@@ -374,9 +374,9 @@ function ambitionsPanel(g) {
         <div class="bd-amb-head">
           <b>${esc(name(key))}</b>${doneMark(g, key)} <small>${esc(pickField(r, "restrictions", lang()) || "")}</small>
           <span class="spacer"></span>
-          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="-1">−</button>
+          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="-1" aria-label="${esc(fill(L("ambDecrease"), { ambition: name(key) }))}">−</button>
           <span class="bd-prog">${prog} / ${goal}</span>
-          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="1">+</button>
+          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="1" aria-label="${esc(fill(L("ambIncrease"), { ambition: name(key) }))}">+</button>
           <button type="button" class="secondary" data-act="amb-drop" data-key="${esc(key)}" title="${esc(L("remove"))}" aria-label="${esc(L("remove"))}">${icon("x")}</button>
         </div>
         <div class="bd-amb-text">${esc(pickField(r, "condition", lang()) || "")} → ${esc(pickField(r, "reward", lang()) || "")}</div>

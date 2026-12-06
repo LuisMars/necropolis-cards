@@ -228,7 +228,7 @@ Nothing may disappear without a word, and one Undo must restore the state before
 - [ ] **UNVERIFIED** – Every target ≥ 44 px: − and + on ambitions, ✕ on treasures and log rows, Sell chips, field checkboxes.
 - [ ] **UNVERIFIED** – Open review items: Next scenario rows ragged; Bazaar wraps at 390; duplicate sell chips cannot be told apart (two Blades on one model read the same); weak Bazaar subheads; Purloiner row at 390.
 - [x] **PASS** – Every select and input in the Campaign view and the wizard has a name (UI test `every after-battle and campaign field has a name`); icon-only buttons carry `aria-label`.
-- [ ] **FAIL** – The ambition − and + buttons have no accessible name beyond the glyph and do not name their ambition (`web/js/builder-campaign.js:379,381`).
+- [x] **PASS** – The ambition − and + buttons are named (aria-label: "Decrease / Increase {ambition}", English and Spanish) and name their ambition (`web/js/builder-campaign.js:379,381`).
 - [ ] **UNVERIFIED** – Focus stays on the control after each redraw (UI test `focus survives a redraw on campaign and after-battle controls`); the wizard's current step has `aria-current="step"`; the step line is a live region.
 - [ ] **UNVERIFIED** – Whole campaign by keyboard: start, run sample C steps 1–9, with a visible focus ring. The folds open with Enter and Space.
 - [x] **PASS** – Status never by colour alone in the code paths read: completed ambitions have an icon and a word, owned upgrades a check and "Owned", gains and losses a sign.
@@ -242,8 +242,8 @@ The official translation wins (`research/i18n-es.md`); pp. 65–76 were read for
 - [x] **PASS** – Step names: Dolencias de la Reconstitución, Recompensas por la Victoria, Ambiciones Menores, Ambiciones, Total de Ambiciones (p. 65).
 - [x] **PASS** – Maladies: Reconstitución Débil, Forma Maldita, Forma Incompleta, Saqueado, Reconstitución Perfecta (p. 66).
 - [x] **PASS** – Bazaar: Mercados, Remienda Almas, Saqueador de Tumbas (p. 72); the 12 ambitions and 4 Senderos, 10 lair upgrades, treasures, pots, potions and sellswords match the book. The same item has two book names by page (Polvo de Mercurio p. 67, Polvo de Azogue p. 73); each data file uses its page's name.
-- [ ] **FAIL** – "Alcantarilla Humeda" should be "Alcantarilla Húmeda" (p. 71) (`data/lair-upgrades.yaml:57`).
-- [ ] **FAIL** – The Desperate Rabble's Spanish keywords omit "Mercenario" (p. 74) (`data/sellswords.yaml:29`).
+- [x] **PASS** – "Alcantarilla Húmeda" is the spelling (p. 71) (`data/lair-upgrades.yaml:57`).
+- [x] **PASS** – The Desperate Rabble's Spanish keywords include "Mercenario" (p. 74) (`data/sellswords.yaml:29`).
 - [x] **PASS** – Counts use the singular for 1 in the campaign warnings read ("1 mercenario desplegado", "1 ambición activa", "1 tesoro menor").
 - [ ] **UNVERIFIED** – "Tesorería" and "Sin asignar" are the app's own words (the book has none); confirm them with the owner. The Markets text says "esbirros" where the glossary's known gap asks for "Secuaz": check it against p. 72 before changing.
 - [ ] **UNVERIFIED** – Spanish at 390 px through sample C: nothing clipped in the wizard, the Bazaar, the deployment note or the pay-the-sellsword sheet. A refused action's message is Spanish, never the engine's English.

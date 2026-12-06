@@ -149,6 +149,8 @@ const UI = {
   apShort:        ["AP", "PA"],
   channelShort:   ["Channel", "Canalización"],
   removeTitle:    ["Remove {item} from {model}", "Quitar {item} a {model}"],
+  ambDecrease:    ["Decrease {ambition}", "Reducir {ambition}"],
+  ambIncrease:    ["Increase {ambition}", "Aumentar {ambition}"],
   removeHint:     ["Anything with a cost sells for half its price, or the gathering can keep it in its equipment stash for another model. The rulebook (p.72) only names weapons and armour; selling the rest is a house rule.",
                    "Todo lo que tiene coste se vende por la mitad de su precio, o el Séquito puede guardarlo en su almacén para otra miniatura. El reglamento (p.72) solo menciona armas y armaduras; vender lo demás es una regla de la casa."],
   removeHintFree: ["This has no cost, so it can't be sold. Keep it in the equipment stash for another model, or discard it.",
