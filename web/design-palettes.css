@@ -43,7 +43,7 @@
     border-color:var(--nc-control-line);
     color:var(--nc-bone);
   }
-  #bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,header.app .lang-picker select:not(.nc-select-src),.print-toolbar select{padding-right:49px}
+  #bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,header.app .lang-picker select:not(.nc-select-src),.print-toolbar select{padding-right:var(--s6)}
   #bd-body .bd-model,#bd-body .bd-panel,.bd-model,.bd-panel{
     background:var(--nc-surface);border-color:var(--nc-line-soft);
     box-shadow:none;
@@ -70,7 +70,7 @@
   .match-row.unmatched{border-left-color:var(--nc-error)}
   .queue-list{background:var(--nc-surface);border-color:var(--nc-line-soft)}
   /* Inline, user-selectable palette switcher; never shown in print. */
-  .nc-theme-picker{display:inline-flex;align-items:center;gap:7px;min-width:0;
+  .nc-theme-picker{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;
      color:var(--nc-secondary);font:700 14px 'Alegreya SC',Georgia,serif}
   .nc-theme-picker select{
     appearance:none;-webkit-appearance:none;min-height:var(--nc-target);max-width:195px;
@@ -81,7 +81,7 @@
     background-position:calc(100% - 21px) 50%,calc(100% - 16px) 50%;
     background-size:5px 5px,5px 5px;background-repeat:no-repeat;
     border:1px solid var(--nc-control-line);border-radius:3px;
-    padding:7px 42px 7px 11px;color:var(--nc-bone);
+    padding:var(--s2) var(--s6) var(--s2) var(--s3);color:var(--nc-bone);
     font:16px 'Alegreya',Georgia,serif;cursor:pointer;
   }
   .nc-theme-picker .nc-select{max-width:195px}
@@ -90,13 +90,13 @@
     .nc-theme-picker :is(select,.nc-select){max-width:170px}
   }
   @media(max-width:500px){
-    .nc-theme-picker{font-size:14px;gap:5px}
+    .nc-theme-picker{font-size:var(--fs-s);gap:var(--s1)}
     .nc-theme-picker :is(select,.nc-select){max-width:137px}
-    .nc-theme-picker select:not(.nc-select-src){font-size:14px;padding-left:8px;padding-right:36px}
+    .nc-theme-picker select:not(.nc-select-src){font-size:var(--fs-s);padding-left:var(--s2);padding-right:var(--s6)}
   }
   /* In the Settings sheet the picker is a stacked label and field. */
-  .settings-sheet .nc-theme-picker{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:14px}
+  .settings-sheet .nc-theme-picker{display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);font-size:var(--fs-s)}
   .settings-sheet .nc-theme-picker :is(select,.nc-select){max-width:none}
-  .settings-sheet .nc-theme-picker select:not(.nc-select-src){min-height:44px;font-size:16px;padding-left:11px;padding-right:42px}
+  .settings-sheet .nc-theme-picker select:not(.nc-select-src){min-height:44px;font-size:var(--fs-m);padding-left:var(--s3);padding-right:var(--s6)}
 }
 /* Do not add @media print rules here. Printed SVG cards always retain source colors. */
