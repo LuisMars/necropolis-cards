@@ -114,7 +114,17 @@ test("K2/L6 a model with no stored fold state is folded; opening one folds the o
   assert.ok(/sec === "model" \? !load\(\)\[uid\]\?\.includes\(OPEN\)/.test(src));
   assert.ok(/export function openOnly/.test(src));
 });
-test.todo("K9/N3 every total in messages.js shows its sum");
+test("K9/N3 the model cost shows its sum and every figure has its unit", () => {
+  const tab = read("../web/js/builder-tab.js");
+  assert.ok(/export function costSumHtml/.test(tab));
+  assert.ok(/costSumHtml\(m, e, typeName, "bd-fold-sum"\)/.test(tab), "folded row shows the sum");
+  assert.ok(/costSumHtml\(m, e, typeName, "bd-cost-sum"\)/.test(tab), "open editor shows the sum");
+  assert.ok(/<small>\$\{cost\} \$\{esc\(L\("obols"\)\)\}<\/small>/.test(tab), "chip cost has its unit");
+  assert.ok(/bd-nav-cost">\$\{e\.cost\} \$\{esc\(L\("obols"\)\)\}/.test(tab), "jump row cost has its unit");
+  assert.match(UI.costSumLine[0], /\{sum\} = \{total\} obols/);
+  assert.match(UI.costSumLine[1], /\{sum\} = \{total\} óbolos/);
+  assert.equal(UI.none[0], "None");
+});
 test.todo("K13/M4 an error string names what happened, what is safe, and the next step; every code has a sentence");
 test.todo("K14/M5 confirm strings name the thing and what is lost; the button names the action");
 test.todo("K15/W6 no '(s)' and no ternary plurals; page references in one form '(p. 72)', '(pp. 74-76)'");

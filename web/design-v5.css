@@ -1368,3 +1368,7 @@
   .bd-listtools{margin:0 0 var(--s2);text-align:right}
   .bd-listtools button.link{min-height:var(--nc-target-sm)}
 }
+
+/* K9: the cost sum under the total (open editor) and under the folded row */
+.bd-cost-sum{display:block;font-size:var(--fs-xs);white-space:normal;max-width:22rem;margin-left:auto}
+.bd-fold-sum{flex-basis:100%;font-size:var(--fs-xs);color:var(--nc-secondary);text-align:left;padding-left:1.6rem}

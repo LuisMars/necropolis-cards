@@ -1043,6 +1043,20 @@ function drawSheet(force = false) {
  * the gathering's order, leader first, each a jump to its card; the one in
  * view is marked (aria-current). "Add model" sits at the end.
  */
+/** "Skeletal Husk 80 + weapons 10 + armour 20 = 110 obols": the parts of a
+ *  model's cost (N3). Parts at 0 are left out; a model with only its base
+ *  cost has nothing to add up, so no line. */
+export function costSumHtml(m, e, typeName, cls) {
+  const price = (k) => Number(catalog().row(k)?.obols) || 0;
+  const parts = [[typeName, Number(catalog().row(m.profile)?.obols) || 0]];
+  for (const [list, lab] of [["weapons", "costWeapons"], ["armour", "costArmour"], ["equipment", "costEquipment"]])
+    parts.push([L(lab), (m[list] || []).reduce((n, k) => n + price(k), 0)]);
+  const used = parts.filter(([, n], i) => i === 0 || n);
+  if (used.length < 2) return "";
+  const sum = used.map(([t, n]) => `${t} ${n}`).join(" + ");
+  return `<span class="${cls}">${esc(fill(L("costSumLine"), { sum, total: e.cost }))}</span>`;
+}
+
 function modelsNavHtml(g, ev) {
   const rows = g.models.map((m, i) => {
     const e = ev.models[i];
@@ -1050,7 +1064,7 @@ function modelsNavHtml(g, ev) {
     const w = e.warnings.length;
     return `<li><button type="button" class="bd-nav-model${e.isLeader ? " leader" : ""}" data-act="goto" data-uid="${esc(m.uid)}">
         <span class="bd-nav-name">${esc(m.name || type)}</span>
-        <span class="bd-nav-cost">${e.cost}</span>
+        <span class="bd-nav-cost">${e.cost} ${esc(L("obols"))}</span>
         ${w ? `<span class="bd-nav-warn" title="${esc(`${w} ${L(w === 1 ? "warning" : "warnings")}`)}">${icon("triangle-alert")}<span class="bd-nav-n">${w}</span>` +
               `<span class="visually-hidden"> ${esc(L(w === 1 ? "warning" : "warnings"))}</span></span>` : ""}
       </button></li>`;
@@ -1220,7 +1234,8 @@ function modelHtml(g, m, e, idx) {
     label: fill(L(folded ? "expandModel" : "collapseModel"), { name }),
     text: folded ? `<span class="bd-fold-name">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
     summary: folded ? `<span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
-      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
+      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` +
+      costSumHtml(m, e, typeName, "bd-fold-sum") : "",
   });
 
   return `
@@ -1240,7 +1255,7 @@ function modelHtml(g, m, e, idx) {
             ${affinityHtml}
           </div>
         </div>
-        <div class="bd-model-cost"${folded ? " hidden" : ""}><b>${e.cost}</b> ${esc(L("obols"))}${sw
+        <div class="bd-model-cost"${folded ? " hidden" : ""}><b>${e.cost}</b> ${esc(L("obols"))}${costSumHtml(m, e, typeName, "bd-cost-sum")}${sw
           ? `<small>${esc(L("deployCost"))} ${Number(swRow.deploy_obols) || 0}</small>` : ""}</div>
         <div class="bd-model-menu">
           <button type="button" class="quiet bd-menu-btn" data-act="m-menu" data-uid="${uid}" data-fid="${uid}-menu" aria-haspopup="true" aria-expanded="false" aria-controls="bd-mmenu-${uid}" aria-label="${esc(L("modelActions"))}" title="${esc(L("modelActions"))}">${icon("ellipsis")}</button>
@@ -1311,7 +1326,7 @@ function chipsHtml(m, list, g) {
     const lines = ruleLines(row, lang(), L);
     const rk = openKey(m.uid, list, key);
     const open = lines.length > 0 && openRules.has(rk);
-    const text = `${esc(name)}${cost ? `<small>${cost}</small>` : ""}${bonus}`;
+    const text = `${esc(name)}${cost ? `<small>${cost} ${esc(L("obols"))}</small>` : ""}${bonus}`;
     const del = locked ? "" : `<button type="button" data-act="m-del-item" data-uid="${uid}" data-list="${list}" data-i="${i}" aria-label="${esc(L("remove"))} ${esc(name)}">${icon("x")}</button>`;
     const tip = locked ? ` title="${esc(L("weaponLocked"))}"` : "";
     if (!lines.length) return `<span class="bd-item"${tip}>${text}${del}</span>`;
