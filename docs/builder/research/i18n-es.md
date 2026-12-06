@@ -141,3 +141,16 @@ Owner decisions applied in UI, cards and roster:
 | 300 to build vs deployment limit | Obols to spend / Deployment limit | Óbolos para gastar / Límite de despliegue | the roster names the figure it prints |
 
 "Markets" stays: it is the rulebook's name for the first Bazaar stall (p. 72), under "The Bazaar".
+
+## 6. Wording check against the book, pp. 7-9, 25-26, 36, 40-41, 65, 71 (2026-12-06)
+
+Changed: `nextScenarioT` "Próximo escenario" -> "Tirar para un nuevo escenario" (step 7 of the after-battle sequence, p. 65). Everything else already matched the book:
+
+- (a) "reserva de maná" (p. 7) is `manaPool`; the Play tag "En reserva" is about models held back, not mana, so there is no clash.
+- (b) No "Sin asignar" is left; `unassignedLbl` / `stash` say "Almacén". "sin repartir" appears once (`playManaLoose`, mana not split by type); the book says the pool is "no asignada a miniaturas individuales" but has no term for it, so it stays.
+- (c) Part names Armas / Armadura / Equipo match pp. 36, 40, 41 (chapter "Equipamiento").
+- (d) K12 term boxes use the book's Puntos de Acción, Moverse, Acechar, impacto, roce, Violencia, A Distancia (pp. 7-9). Fine as is.
+- (e) "retype" is the model-type change (`retypeCharged`, `tx-retype`), not typing a word to confirm; no book term, app-only.
+- (f) Print labels (Tesorería, Registro de batallas, Ambiciones, Almacén) are app-only; after-battle step names and the ten lair upgrades match pp. 65 and 71. Wretched traits on pp. 25-26 match `data/wretched-undead-traits.yaml`.
+
+App-only terms (no book word): Tesorería, Almacén, Registro de batallas, Hoja de Séquito tab / Lista / Resumen, "sin repartir", "En reserva" (models), retype wording, Corpse/Skeletal/Ghast names.

@@ -654,7 +654,7 @@ const UI = {
   noneOwed:       ["No greater treasure owed.", "No se debe ningún tesoro mayor."],
   markets:        ["Markets", "Mercados"],
   bazaarT:        ["The Bazaar", "El Bazar"],
-  nextScenarioT:  ["Next scenario", "Próximo escenario"],
+  nextScenarioT:  ["Next scenario", "Tirar para un nuevo escenario"],
   nextScenarioHint: ["Roll or pick the next battle's environment and mission. The after-battle steps use them.", "Tira o elige el entorno y la misión de la próxima batalla. Los pasos tras la batalla los usan."],
   buyGear:        ["Buy", "Comprar"],
   forModel:       ["for", "para"],
