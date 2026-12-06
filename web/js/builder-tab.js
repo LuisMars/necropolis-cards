@@ -187,7 +187,11 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
     $more.open = false;
     $more.querySelector("summary").focus();
   });
+  $body.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && e.target.closest?.(".bd-model-menu")) { e.stopPropagation(); closeModelMenus(true); }
+  });
   document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest?.(".bd-model-menu")) closeModelMenus();
     if ($more.open && !$more.contains(e.target)) $more.open = false;
   });
   $pick.addEventListener("change", () => {
@@ -414,11 +418,27 @@ function askDeployment(g, act, el) {
   }, act);
 }
 
+/** The head "..." menu: one button with aria-expanded, a panel of card actions. */
+function setModelMenu(btn, open) {
+  if (open) closeModelMenus();
+  btn.setAttribute("aria-expanded", String(open));
+  document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+  if (open) document.getElementById(btn.getAttribute("aria-controls")).querySelector("button:not([disabled])")?.focus();
+}
+function closeModelMenus(refocus = false) {
+  for (const b of $body.querySelectorAll('[data-act="m-menu"][aria-expanded="true"]')) {
+    setModelMenu(b, false);
+    if (refocus) b.focus();
+  }
+}
+
 function onClick(e) {
   const el = e.target.closest("button[data-act]");
   if (!el) return;
   const { act, uid, list, i } = el.dataset;
   const g = working();
+  if (act === "m-menu") { setModelMenu(el, el.getAttribute("aria-expanded") !== "true"); return; }
+  if (el.closest(".bd-menu-panel")) closeModelMenus();
   switch (act) {
     case "new":     $newBtn.click(); return;
     case "first-cov": firstCov = el.dataset.cov === firstCov ? null : el.dataset.cov; renderBuilder(); return;
@@ -534,7 +554,8 @@ function onClick(e) {
                          const k = g.models.findIndex(m => m.uid === uid);
                          const j = act === "m-up" ? k - 1 : k + 1;
                          if (j >= 0 && j < g.models.length) [g.models[k], g.models[j]] = [g.models[j], g.models[k]];
-                       }); break;
+                       });
+                       $body.querySelector(`[data-act="m-menu"][data-uid="${CSS.escape(uid)}"]`)?.focus(); break;
     case "lair-roll":  edit(g => { g.lair = { ...g.lair, name: lairName(rollLair()) }; }); break;
     case "cards":      queueCards(g); break;
     case "link":       copyLink(g); break;
@@ -1160,18 +1181,20 @@ function modelHtml(g, m, e, idx) {
         </div>
         <div class="bd-model-cost"${folded ? " hidden" : ""}><b>${e.cost}</b> ${esc(L("obols"))}${sw
           ? `<small>${esc(L("deployCost"))} ${Number(swRow.deploy_obols) || 0}</small>` : ""}</div>
+        <div class="bd-model-menu">
+          <button type="button" class="quiet bd-menu-btn" data-act="m-menu" data-uid="${uid}" data-fid="${uid}-menu" aria-haspopup="true" aria-expanded="false" aria-controls="bd-mmenu-${uid}" aria-label="${esc(L("modelActions"))}" title="${esc(L("modelActions"))}">${icon("ellipsis")}</button>
+          <div class="bd-menu-panel" id="bd-mmenu-${uid}" role="group" aria-label="${esc(L("modelActions"))}" hidden>
+            <button type="button" data-act="m-up" data-uid="${uid}"${idx === 0 ? " disabled" : ""}>${icon("arrow-up")} ${esc(L("moveUp"))}</button>
+            <button type="button" data-act="m-down" data-uid="${uid}"${idx === g.models.length - 1 ? " disabled" : ""}>${icon("arrow-down")} ${esc(L("moveDown"))}</button>
+            <button type="button" class="danger" data-act="m-remove" data-uid="${uid}">${esc(L("removeModel"))}</button>
+          </div>
+        </div>
       </header>
       <div class="bd-model-body" id="bd-mbody-${uid}"${folded ? " hidden" : ""}>
       ${affinityWarn}
       <dl class="bd-stats">${stats}</dl>
       ${warnList(e.warnings.filter(w => !shown.has(warnField(m, w))))}
       <div class="bd-lists">${lists.join("")}</div>
-      <footer class="bd-model-foot">
-        <span class="spacer"></span>
-        <button type="button" class="secondary" data-act="m-up" data-uid="${uid}" aria-label="${esc(L("moveUp"))}" title="${esc(L("moveUp"))}"${idx === 0 ? " disabled" : ""}>${icon("arrow-up")}</button>
-        <button type="button" class="secondary" data-act="m-down" data-uid="${uid}" aria-label="${esc(L("moveDown"))}" title="${esc(L("moveDown"))}"${idx === g.models.length - 1 ? " disabled" : ""}>${icon("arrow-down")}</button>
-        <button type="button" class="secondary danger" data-act="m-remove" data-uid="${uid}">${esc(L("removeModel"))}</button>
-      </footer>
       </div>
     </section>`;
 }
