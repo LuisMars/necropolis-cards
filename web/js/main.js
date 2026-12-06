@@ -415,5 +415,6 @@ Promise.all([loadFonts(), loadBundle()]).then(() => {
   console.error(e);
   document.querySelector("main").innerHTML =
     `<div class="empty-msg">${escapeHtml(L("loadFailed"))}` +
-    `<br><br><small class="muted">${escapeHtml(fill(L("loadFailedTech"), { error: e.message }))}</small></div>`;
+    (/^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === "file:"
+      ? `<br><br><small class="muted">${escapeHtml(fill(L("loadFailedTech"), { error: e.message }))}</small>` : "") + `</div>`;
 });

@@ -64,7 +64,7 @@ export function failText(act, err) {
     "amb-complete": "chooseRewardFirst", "ab-apply-malady": "chooseStatFirst",
     "ab-apply-rewards": "invalidDie", "ab-income": "invalidDie", "ab-purl": "invalidDie",
   }[act];
-  return k ? L(k) : `${L("actionFailed")} ${err?.message || err}`;
+  return k ? L(k) : L("actionFailed");
 }
 
 /** Above a Log button: what a deployed sellsword costs, or why it's free (p.74). */

@@ -714,7 +714,7 @@ const UI = {
   // Checks before an action, and why one didn't happen
   chooseStatFirst:["Choose Move, Violence or Ranged first.", "Elige primero Movimiento, Violencia o A Distancia."],
   chooseRewardFirst: ["Choose who gets the reward first.", "Elige primero quién recibe la recompensa."],
-  actionFailed:   ["That didn't work:", "No se pudo hacer:"],
+  actionFailed:   ["That could not be done. Nothing was changed; try again.", "No se ha podido hacer. No se ha cambiado nada; inténtalo de nuevo."],
   // After-battle steps on a phone
   stepOf:         ["Step {n} of {total}: {name}", "Paso {n} de {total}: {name}"],
   afterBattleSteps: ["After-battle steps", "Pasos tras la batalla"],
@@ -777,6 +777,15 @@ export function covenantReason(code, cov, catalog, lang = "en") {
  * A rule problem from rules.js as one sentence.
  * @param {{code, item?, params?}} w
  */
+/** The requirement of a trait the model fails, in words. */
+function need(p, lang) {
+  const es = lang === "es", out = [], arr = (x) => [].concat(x || []);
+  if (arr(p.keywords).length) out.push(list(arr(p.keywords).map(k => keyword(k, lang)), lang));
+  if (arr(p.affinity).length) out.push(list(arr(p.affinity).map(k => keyword(k, lang)), lang));
+  if (p.notLeader) out.push(es ? "no ser un líder" : "a model that is not a leader");
+  return out.join(es ? " y " : " and ") || (es ? "otro requisito" : "another requirement");
+}
+
 export function describe(w, catalog, lang = "en") {
   const es = lang === "es";
   const p = w.params || {};
@@ -790,7 +799,7 @@ export function describe(w, catalog, lang = "en") {
     case "affinity-missing":    return es ? "Elige una palabra clave: Sangre, Hueso o Plasma." : "Choose a keyword: Blood, Bone or Plasm.";
     case "affinity-not-allowed":return es ? `Esta miniatura no puede elegir ${label(p.affinity, lang)}.` : `This model can't choose ${label(p.affinity, lang)}.`;
     case "duplicate-trait":     return es ? `${item} está repetido.` : `${item} is taken twice.`;
-    case "trait-requirement":   return es ? `Esta miniatura no cumple los requisitos de ${item}.` : `This model doesn't meet the requirements of ${item}.`;
+    case "trait-requirement":   return es ? `${item} requiere ${need(p, lang)}, y esta miniatura no lo cumple.` : `${item} needs ${need(p, lang)}, and this model doesn't meet that.`;
     case "improvement-cap":     return es ? `${stat} supera su límite de mejora (+${p.max}).` : `${stat} is improved past its limit (+${p.max}).`;
     case "forbidden-item":      return es ? `Esta miniatura no puede llevar ${item}.` : `This model can't take ${item}.`;
     case "weapon-not-allowed":  return es ? `Esta miniatura no puede usar ${item}.` : `This model can't use ${item}.`;
@@ -799,13 +808,13 @@ export function describe(w, catalog, lang = "en") {
     case "multiple-shields":    return es ? "Solo puede llevar un escudo." : "Only one shield.";
     case "too-much-equipment":  return es ? `Solo ${p.max} ${p.max === 1 ? "pieza" : "piezas"} de equipo misceláneo.` : `Only ${p.max} ${p.max === 1 ? "piece" : "pieces"} of miscellaneous equipment.`;
     case "too-many-traits":     return es ? `${p.count} ${p.count === 1 ? "rasgo" : "rasgos"}; el máximo es ${p.max}.` : `${p.count} ${p.count === 1 ? "trait" : "traits"}; the most is ${p.max}.`;
-    case "basic-trait-count":   return es ? "El líder elige exactamente 1 rasgo básico de líder." : "The leader takes exactly 1 basic leader trait.";
+    case "basic-trait-count":   return es ? `El líder tiene ${p.count} ${p.count === 1 ? "rasgo básico" : "rasgos básicos"} de líder; debe tener exactamente 1.` : `The leader has ${p.count} basic leader ${p.count === 1 ? "trait" : "traits"}; it needs exactly 1.`;
     case "spell-count":         return es ? `${p.count} ${p.count === 1 ? "hechizo" : "hechizos"}; le ${p.allowed === 1 ? "corresponde" : "corresponden"} ${p.allowed}.`
                                           : `${p.count} ${p.count === 1 ? "spell" : "spells"}; it should have ${p.allowed}.`;
     case "stat-capped":         return es ? `Este tipo de líder no puede pasar de ${p.max} ${p.what === "mana" ? "puntos de maná" : "hechizos"}: lo que sobra se pierde.`
                                           : `This leader type is capped at ${p.max} ${p.what === "mana" ? "mana points" : "spells"}; the extra is lost.`;
-    case "summon-missing":      return es ? "Todo líder conoce Invocación." : "Every leader knows Summon.";
-    case "mana-split":          return es ? `Puntos de maná repartidos: ${p.count} de ${p.allowed}.` : `Mana points split: ${p.count} of ${p.allowed}.`;
+    case "summon-missing":      return es ? "Este líder no conoce Invocación. Añádela." : "This leader doesn't know Summon. Add it.";
+    case "mana-split":          return es ? (p.count < p.allowed ? `${p.count} de ${p.allowed} puntos de maná asignados. Asigna ${p.allowed - p.count} más.` : `${p.count} de ${p.allowed} puntos de maná asignados. Quita ${p.count - p.allowed}.`) : (p.count < p.allowed ? `${p.count} of ${p.allowed} mana points assigned. Assign ${p.allowed - p.count} more.` : `${p.count} of ${p.allowed} mana points assigned. Remove ${p.count - p.allowed}.`);
     case "spells-on-minion":    return es ? "Solo los líderes conocen hechizos." : "Only leaders know spells.";
     case "covenant-keyword":    return es ? `Este pacto solo admite miniaturas con ${list((p.needs || []).map(k => keyword(k, lang)), lang)}.`
                                           : `This covenant only allows models with ${list(p.needs || [], lang)}.`;
