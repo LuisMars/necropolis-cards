@@ -80,7 +80,7 @@
     background-position:calc(100% - 22px) 50%,calc(100% - 17px) 50%;
     background-size:5px 5px,5px 5px;background-repeat:no-repeat;
     border-width:1px;border-style:solid;border-radius:0;
-    font-family:'Alegreya',Georgia,serif;font-size:var(--fs-m);text-overflow:ellipsis;
+    font-family:'Alegreya',Georgia,serif;font-size:var(--fs-m);line-height:1.2;
   }
   #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],
   #bd-body input[type="search"],.bd-toolbar input,.lib-toolbar input[type="text"],
@@ -241,7 +241,7 @@
   #bd-body .bd-callout{border-left-color:var(--nc-primary)}
   #bd-body .bd-prog{color:var(--nc-bone)}
   .lib-tile .tile-head{gap:var(--s3);min-height:var(--nc-target)}
-  .lib-tile .tile-head .cat{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lib-tile .tile-head .cat{min-width:0;max-width:100%;overflow-wrap:anywhere}
   .lib-tile .printed-n{color:var(--nc-bone)}
 
   @media(max-width:900px){
@@ -1044,7 +1044,7 @@
   .bd-draft button{min-height:44px;min-width:44px}
   .bd-draft .short{display:none}
   html:has(.bd-draft){scroll-padding-bottom:84px}
-  .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:50%;
+  .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:0;
     background:var(--nc-bone);border:2px solid var(--nc-surface);box-shadow:0 0 0 1px var(--nc-bone);vertical-align:middle}
 }
 @media screen and (max-width:540px) {

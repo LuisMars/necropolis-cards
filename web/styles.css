@@ -318,7 +318,7 @@ textarea.json-in { resize: vertical; }
 .sheet > .card svg { display: block; width: 100%; height: 100%; }
 .sheet > .card.empty { background: transparent; outline: none; }
 .sheet-num {
-  position: absolute; right: 6mm; top: 6mm; font-size: 9px;
+  position: absolute; right: 6mm; top: 6mm; font-size: var(--fs-xs);
   color: #aaa; font-family: ui-monospace, Menlo, monospace;
 }
 
@@ -746,7 +746,7 @@ body.paper-letter { --page-w: 215.9mm; --page-h: 279.4mm; --page-body-h: 250.4mm
 .wb-sec .b {
   margin-left: 1.5mm; padding: 0 1mm;
   font-family: 'Alegreya SC', serif; font-size: 2.4mm; letter-spacing: 0.25mm;
-  color: #555; border: 0.15mm solid #999; border-radius: 0.6mm;
+  color: #555; border: 0.15mm solid #999; border-radius: 0;
   white-space: nowrap;
 }
 .wb-sec .c {
@@ -871,7 +871,7 @@ body.saveink .cl-table thead th { border-bottom-width: 0.15mm; }
   min-height: var(--nc-target, 44px); padding: 0 var(--s2) 0 var(--s2); font: inherit; color: inherit;
 }
 .bd-item .bd-term:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.bd-item .bd-term::after { content: "\25BE"; margin-left: var(--s2); font-size: 11px; color: var(--muted); }
+.bd-item .bd-term::after { content: "\25BE"; margin-left: var(--s2); font-size: var(--fs-xs); color: var(--muted); }
 .bd-item.open .bd-term::after { content: "\25B4"; }
 .bd-item .bd-rule { flex: 1 0 100%; display: block; padding: 2px var(--s3) var(--s2); font-size: var(--fs-s); line-height: 1.35; }
 .bd-item .bd-rule[hidden] { display: none; }

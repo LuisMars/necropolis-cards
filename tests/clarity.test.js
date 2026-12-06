@@ -67,7 +67,7 @@ const cssLines = (re, skip) => screenCss.flatMap(([f, css]) =>
   css.split("\n").map((l, i) => [`${f}:${i + 1}`, l]).filter(([, l]) => re.test(l) && !(skip && skip.test(l)))
     .map(([w, l]) => `${w} ${l.trim().slice(0, 90)}`));
 
-test("L13: no text-overflow: ellipsis in any stylesheet", { todo: "L13: ellipsis remains in design-v5.css (select trigger, .lib-tile .cat)" }, () => {
+test("L13: no text-overflow: ellipsis in any stylesheet", () => {
   assert.deepEqual(cssLines(/text-overflow\s*:\s*ellipsis/), []);
 });
 
@@ -75,8 +75,8 @@ test("L13: no line-clamp", () => {
   assert.deepEqual(cssLines(/line-clamp/), []);
 });
 
-test("D2: no rounded corners or pills", { todo: "D2: .nav-dot is a 50% circle" }, () => {
-  assert.deepEqual(cssLines(/border-radius\s*:\s*(?!0\s*[;}!]|0\s*$|inherit|none)/), []);
+test("D2: no rounded corners or pills", () => {
+  assert.deepEqual(cssLines(/border-radius\s*:\s*(?!0\s*[;}!]|0\s*$|inherit|none)(?=\S)/), []);
 });
 
 test("D2: no blurred shadows or blur filters", () => {
@@ -86,7 +86,7 @@ test("D2: no blurred shadows or blur filters", () => {
   assert.deepEqual(cssLines(/\bfilter\s*:\s*blur|backdrop-filter/), []);
 });
 
-test("U1: font sizes use the --fs tokens, not raw px", { todo: "U1: raw px sizes remain in styles.css" }, () => {
+test("U1: font sizes use the --fs tokens, not raw px", () => {
   assert.deepEqual(cssLines(/font-size\s*:\s*\d+(\.\d+)?px/, /^\s*--/), []);
 });
 
