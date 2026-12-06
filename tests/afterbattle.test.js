@@ -121,6 +121,19 @@ test("the Markets: buying (with the Forgotten Forge), recruiting, selling", () =
   assert.equal(g.treasury, 212);
 });
 
+test("Tomb Robber: a declined roll leaves it available; a paid one uses it up (M10)", () => {
+  const g = campaign();
+  assert.equal(tombRobber(g, catalog, "minor-treasures/blade-oil", { pay: false }), false);
+  assert.ok(!g.campaign.tombRobberUsed);
+  assert.equal(g.treasury, 100);
+  assert.deepEqual(g.models[0].treasures, []);
+  assert.ok(tombRobber(g, catalog, "minor-treasures/blade-oil", { to: "m1" }));
+  assert.equal(g.treasury, 70);
+  assert.ok(g.campaign.tombRobberUsed);
+  assert.ok(!tombRobber(g, catalog, "minor-treasures/blade-oil", { pay: false }));
+  assert.ok(!tombRobber(g, catalog, "minor-treasures/blade-oil"));
+});
+
 test("Tomb Robber once per gathering; the Alchemy Workshop once per sequence", () => {
   const g = campaign();
   assert.ok(tombRobber(g, catalog, "minor-treasures/blade-oil", { to: "m1" }));  // no sequence needed

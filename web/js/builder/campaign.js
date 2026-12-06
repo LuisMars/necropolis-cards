@@ -809,12 +809,15 @@ export function soulBinder(g, catalog, uid, ref) {
   return true;
 }
 
-/** Tomb Robber: once per gathering, pay 30 for the minor treasure rolled. */
+/**
+ * Tomb Robber: once per gathering, pay 30 for the minor treasure rolled.
+ * Owner decision (M10): only paying uses it up. A declined roll leaves it available.
+ */
 export function tombRobber(g, catalog, key, { pay: buy = true, to = null } = {}) {
   ensureCampaign(g, catalog);
+  if (!buy) return false;
   if (g.campaign.tombRobberUsed) return false;
   g.campaign.tombRobberUsed = true;
-  if (!buy) return false;
   const cost = catalog.rules.bazaar?.tomb_robber ?? 30;
   g.treasury = (Number(g.treasury) || 0) - cost;
   record(g, "tomb-robber", { item: key, uid: to, obols: -cost });

@@ -120,8 +120,8 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Treasures sell for 10 (minor, pots and potions too) and 50 (greater), from a model or the stash.
 - [x] **PASS** – Selling miscellaneous equipment for half (Banner 10, Wardart 2) is a house rule; the gear stash is an app convenience. The stash panel says it is not a rulebook rule.
 - [x] **PASS** – Soul Binder: 50 obols, the stat returns (C step 19), the malady leaves History; Pilfered and Perfect Reconstitution are not offered.
-- [x] **PASS** – Tomb Robber: roll or pick, then pay 30 or decline; either way it then reads "Already used by this gathering".
-- [x] **PASS** (order: roll first, then pay 30, English p.72) – still an owner decision: does declining use up the once-per-gathering? Tomb Robber order: the English book rolls and then pays, the Spanish book pays and then rolls; the app's two languages each quote their own book (`data/builder-rules.yaml:324-325`; M10). Decide which the app follows and whether declining uses it up.
+- [x] **PASS** – Tomb Robber: roll or pick, then pay 30 or decline. Paying reads "Already used by this gathering"; declining leaves it available (owner decision M10).
+- [x] **PASS** (order: roll first, then pay 30, English p.72) – owner decision M10: the app follows the English order, and only paying uses up the once-per-gathering; a declined roll leaves it available. The Spanish book pays first, then rolls; the app's two languages each quote their own book (`data/builder-rules.yaml:324-325`).
 - [x] **PASS** – Alchemy Workshop: hidden without the upgrade; with it, one pot or potion for 10; a second is refused until the next Finish.
 - [ ] **PASS** – A sellsword is greyed out as a Markets buyer with the reason (pp. 74–76); `buyGear` refuses it (M2).
 
@@ -251,5 +251,5 @@ The official translation wins (`research/i18n-es.md`); pp. 65–76 were read for
 ## 20. Hand-off
 - [ ] Each failed item names the screen, the step of sample C and what was seen.
 - [ ] Screenshots at 1280 and 390 px, in English and Spanish: Campaign view with folds open, each wizard step, the Bazaar, the pay-the-sellsword sheet, the printed Sheet of C after step 18.
-- [ ] Owner decisions are listed, not silently skipped: Tomb Robber order; sellswords and treasures; Test the Limits and later recruits; repeating an ambition; which removals ask first; whether Play should feed the after-battle sequence.
+- [ ] Owner decisions are listed, not silently skipped: sellswords and treasures; Test the Limits and later recruits; repeating an ambition; which removals ask first; whether Play should feed the after-battle sequence.
 - [ ] No app code is changed by a review pass. Deployed to sitekeeper only when the owner asks.

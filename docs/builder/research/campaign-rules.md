@@ -124,7 +124,7 @@ Ten upgrades, 50 obols each, each bought once (`data/lair-upgrades.yaml`; `buyUp
   - Sellswords are offered as buyers (`builder-bazaar.js:105,152`). **Mismatch M2.**
   - Changing a model's type in the Gathering view costs nothing (`builder-tab.js:300-322,361`). **Mismatch M9.**
 - **Soul Binder.** 50 obols: remove a malady and reverse its effect (`soulBinder`, `campaign.js:708-717`). Pilfered and Perfect Reconstitution are not listed (nothing to reverse / not a harm). **OK.**
-- **Tomb Robber.** English: roll on the treasure table, then you may pay 30 obols for the item, once only per gathering. Spanish v1.1: *pay* 30 obols to roll, once per Séquito. The app follows the English order and treats a declined roll as the one use (`campaign.js:720-730`). `builder-rules.yaml:324-325` carries each book's own wording, so the two languages describe different orders. **Owner decision M10.**
+- **Tomb Robber.** English: roll on the treasure table, then you may pay 30 obols for the item, once only per gathering. Spanish v1.1: *pay* 30 obols to roll, once per Séquito. **Owner decision M10:** the app follows the English order, and only paying uses up the once-per-gathering. A declined roll leaves Tomb Robber available for a later after-battle (`tombRobber`, `campaign.js:794-`). `builder-rules.yaml:324-325` carries each book's own wording, so the two languages still describe different orders.
 - **Alchemy Workshop.** With the upgrade: 1 pot or potion (10 obols each; 4 pots, 6 potions) each after-battle sequence (`buyAlchemy`, `campaign.js:735-744`). **OK**, but see M3.
 - **Gear stash.** Not a rule: gear taken off a model can wait in `g.gearStash` (`campaign.js:627-693`); the panel says so (`gearStashHint`).
 
@@ -179,6 +179,6 @@ Ranked by harm to a campaign in progress.
 | M14 | Changing Win ↔ Loss after the rewards were applied keeps the old obols and treasure rolls, with no notice. | p. 66 | `web/js/builder-afterbattle.js:68`; `builder/campaign.js:468` |
 | M16 | Removing a battle-log entry takes back its reward obols but drops its list of purchases and sales; their obols stay spent and can no longer be traced. | – (traceability) | `web/js/builder/campaign.js:377-381` |
 | M17 | Typing in the Treasury field makes no transaction; clearing it sets 0. | – (traceability) | `web/js/builder-campaign.js:89` |
-| M10 | Tomb Robber: the English and Spanish books order pay and roll differently; the app treats a declined roll as the single use. | p. 72 | `web/js/builder/campaign.js:720-730`; `data/builder-rules.yaml:324-325` |
+| M10 | Tomb Robber: the English and Spanish books order pay and roll differently. Owner decision: the app follows English, and only paying uses up the once-per-gathering; a declined roll stays available. | p. 72 | `web/js/builder/campaign.js:794-`; `data/builder-rules.yaml:324-325`; `tests/afterbattle.test.js` |
 
 Spanish wording gaps found while reading the book (not rule mismatches): `data/lair-upgrades.yaml:57` "Alcantarilla Humeda" should be "Alcantarilla Húmeda" (p. 71); `data/sellswords.yaml:29` the Desperate Rabble's Spanish keywords omit "Mercenario" (p. 74). "Tesorería" and "Sin asignar" are the app's own words; the book has none for treasury or stash.
