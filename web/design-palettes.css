@@ -89,27 +89,82 @@
 /* Control weight (CLARITY-RULES C1): a fill is only the one primary action.
    A chosen / current / count state is shown by a line and weight, never a fill. */
 @media screen {
-  /* One tab style for every tab-like control (top nav, view tabs, roster and
-     cards switches, after-battle steps, picker categories, phone Play toggle):
-     quiet words, a bone bar under the selected one, a grey bar on hover. */
-  html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button,
+  /* Menu hierarchy (CLARITY-RULES C8): one treatment per level, never the same
+     look at two levels. All lines and weight, no fills.
+     1 Section nav (header): large words, a 2px bone bar under the open one.
+     2 View tabs (inside the gathering, under its head): a boxed segmented row,
+       smaller words, the open one bold with a bone outline.
+     Contents (the models list beside the cards): no box, a left rule, a thick left mark.
+     3 Switches (Sheet / List / Cards, Library / Print queue): small caps words
+       divided by slashes, the open one underlined as text. No box, no bar.
+     Steps (after the battle): numbered, a rule runs through them.
+     Filters (picker kinds): separate outlined chips, the chosen one has a bone outline. */
   html header.app nav.tabs .nav-item{
     background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;
-    color:var(--nc-secondary);font-weight:700;
+    color:var(--nc-secondary);font-weight:700;font-size:var(--fs-xl);
   }
-  html header.app nav.tabs .nav-item a{color:var(--nc-secondary);text-decoration:none}
-  html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button[aria-pressed="true"],
-  html[data-nc-palette] :is(.bd-views,.bd-crumbs) button[aria-current="step"],
-  html header.app nav.tabs .nav-item.active{
-    background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-bone);
-  }
+  html header.app nav.tabs .nav-item a{color:var(--nc-secondary);text-decoration:none;font-size:inherit}
+  html header.app nav.tabs .nav-item.active{background:transparent;border-bottom-color:var(--nc-bone)}
   html header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:none}
   @media (hover:hover){
-    html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:hover,
     html header.app nav.tabs .nav-item:hover{background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-line)}
-    html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:is([aria-pressed="true"],[aria-current="step"]):hover,
     html header.app nav.tabs .nav-item.active:hover{border-bottom-color:var(--nc-bone)}
     html header.app nav.tabs .nav-item:hover a{color:var(--nc-bone)}
+  }
+  /* 2 */
+  html[data-nc-palette] .bd-views:not(.nav-local){
+    display:flex;width:100%;box-sizing:border-box;gap:0;margin:0 0 var(--s4);
+    border:1px solid var(--nc-line);padding:0;
+  }
+  html[data-nc-palette] .bd-views:not(.nav-local) button{
+    flex:1 1 0;min-width:0;min-height:44px;padding:0 var(--s3);margin:0;
+    background:transparent;box-shadow:none;border:0;border-radius:0;
+    border-left:1px solid var(--nc-line-soft);outline-offset:-3px;
+    color:var(--nc-secondary);font-size:var(--fs-s);font-weight:400;
+  }
+  html[data-nc-palette] .bd-views:not(.nav-local) button:first-child{border-left:0}
+  html[data-nc-palette] .bd-views:not(.nav-local) button[aria-pressed="true"]{
+    background:transparent;color:var(--nc-bone);font-weight:700;box-shadow:inset 0 0 0 1px var(--nc-bone);
+  }
+  /* 3 */
+  html[data-nc-palette] .bd-views.nav-local{display:inline-flex;gap:0;margin:0;align-items:center}
+  html[data-nc-palette] .bd-views.nav-local button{
+    background:transparent;box-shadow:none;border:0;border-radius:0;min-height:44px;min-width:44px;
+    padding:0 var(--s2);color:var(--nc-secondary);font-size:var(--fs-xs);font-weight:400;
+    letter-spacing:.04em;text-decoration:none;
+  }
+  html[data-nc-palette] .bd-views.nav-local button + button::before{
+    content:"/";color:var(--nc-line);margin-right:var(--s2);font-weight:400;
+  }
+  html[data-nc-palette] .bd-views.nav-local button[aria-pressed="true"]{
+    background:transparent;color:var(--nc-bone);font-weight:700;
+    text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;
+  }
+  /* Steps */
+  html[data-nc-palette] .bd-crumbs{gap:0;margin:var(--s3) 0}
+  html[data-nc-palette] .bd-crumbs button{
+    background:transparent;box-shadow:none;border:0;border-radius:0;color:var(--nc-secondary);
+    font-weight:400;border-top:2px solid var(--nc-line-soft);padding-top:var(--s2);
+  }
+  html[data-nc-palette] .bd-crumbs li:not(:first-child) button::before{font-variant-numeric:tabular-nums}
+  html[data-nc-palette] .bd-crumbs li.done button{border-top-color:var(--nc-secondary)}
+  html[data-nc-palette] .bd-crumbs li.now button,
+  html[data-nc-palette] .bd-crumbs button[aria-current="step"]{
+    background:transparent;color:var(--nc-bone);font-weight:700;border-top-color:var(--nc-bone);
+  }
+  /* Filters */
+  html[data-nc-palette] .bd-picker-chips button{
+    background:transparent;box-shadow:none;border:1px solid var(--nc-line-soft);border-radius:0;
+    color:var(--nc-secondary);font-weight:400;
+  }
+  html[data-nc-palette] .bd-picker-chips button[aria-pressed="true"]{
+    background:transparent;color:var(--nc-bone);border-color:var(--nc-bone);font-weight:700;
+  }
+  @media (hover:hover){
+    html[data-nc-palette] .bd-picker-chips button:hover{background:transparent;color:var(--nc-bone);border-color:var(--nc-line)}
+    html[data-nc-palette] .bd-picker-chips button[aria-pressed="true"]:hover{border-color:var(--nc-bone)}
+    html[data-nc-palette] .bd-views.nav-local button:hover{background:transparent;color:var(--nc-bone)}
+    html[data-nc-palette] .bd-views:not(.nav-local) button:hover{background:transparent;color:var(--nc-bone)}
   }
   html .bd-bar-play.on{background:transparent;border:1px solid var(--nc-line);border-bottom:2px solid var(--nc-bone);color:var(--nc-bone)}
   html .bd-nav-model[aria-current="true"]{background:transparent;color:var(--nc-bone);border-color:var(--nc-bone)}
@@ -117,6 +172,17 @@
   html .bd-model-fold.folded .bd-fold-cost{background:none;color:var(--nc-bone);border:1px solid var(--nc-line-soft)}
   html .bd-model-fold.folded .bd-fold-cost b{color:var(--nc-bone)}
   html .bd-side{background:transparent}
+  /* The models list is the contents of the open gathering, not a menu: no box,
+     a hairline on its left, plain rows, and a thick left mark (not an outline)
+     for the card in view. Phones keep the row of chips above the cards. */
+  @media (min-width:861px){
+    html .bd-side{border:0;border-left:1px solid var(--nc-line-soft);padding:0 0 0 var(--s4)}
+    html .bd-nav-title{font-size:var(--fs-xs);font-weight:400;color:var(--nc-muted);letter-spacing:.08em;margin-bottom:var(--s1)}
+    html .bd-nav-model{border:0;border-left:3px solid transparent;border-radius:0;padding-left:var(--s3)}
+    html .bd-nav-model[aria-current="true"]{border-left-color:var(--nc-bone)}
+    html .bd-nav-model[aria-current="true"] .bd-nav-name{font-weight:700}
+    html .bd-nav-name{font-size:var(--fs-l)}
+  }
   html .bd-cov-choice[aria-pressed="true"]{background:var(--nc-raised);color:var(--nc-bone);border:2px solid var(--nc-bone)}
   html .bd-affinity-option input:checked+span{background:var(--nc-raised);color:var(--nc-bone);border:2px solid var(--nc-bone)}
   html .lib-tile .cat{background:none;padding-left:0;color:var(--nc-secondary)}

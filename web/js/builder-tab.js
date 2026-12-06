@@ -835,7 +835,7 @@ function draw() {
   }
   const ev = evaluate(g, catalog());
   const bar = summaryBarHtml(g, ev);
-  const head = `${viewTabsHtml()}${gatheringHeadHtml(g, ev)}${summaryOpen && hiddenWarnings(ev) ? warningSummaryHtml(g, ev) : ""}`;
+  const head = `${gatheringHeadHtml(g, ev)}${viewTabsHtml()}${summaryOpen && hiddenWarnings(ev) ? warningSummaryHtml(g, ev) : ""}`;
   if (view === "roster") {
     $body.innerHTML = `${bar}<div class="bd-roster-head">${head}${rosterBarHtml(g)}</div>`;
   } else if (view === "play") {
