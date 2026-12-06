@@ -158,7 +158,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   });
   $delBtn.addEventListener("click", async () => {
     const g = store.current();
-    if (!g || !await confirmDialog(L("confirmDelete"), { okLabel: L("delete"), danger: true }) || store.current()?.id !== g.id) return;
+    if (!g || !await confirmDialog(plural("confirmDelete", (g.models || []).length, lang(), { name: g.name || L("untitled") }), { okLabel: fill(L("deleteNamed"), { name: g.name || L("untitled") }), danger: true }) || store.current()?.id !== g.id) return;
     // Confirm first; the toast's Undo is a second safety net that puts the gathering (and its draft) back.
     const saved = store.get(g.id), draft = drafts.get(g.id);
     clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder();
@@ -449,7 +449,7 @@ function onClick(e) {
     }
     case "load-sample": loadSample(); return;
     case "pl-reset":
-      if (g) confirmDialog(L("playReset") + "?", { okLabel: L("playReset"), danger: true }).then((ok) => {
+      if (g) confirmDialog(L("confirmPlayReset"), { okLabel: L("playReset"), danger: true }).then((ok) => {
         if (ok && working()?.id === g.id && playAction(g, evaluate(g, catalog()), act)) renderBuilder();
       });
       return;
@@ -1226,7 +1226,7 @@ function chipsHtml(m, list, g) {
   const uid = esc(m.uid);
   // Master Abyssal Artillery (p.67): +1 to channel the spell it was given to.
   const channel = list === "spells" ? channelBonuses(g) : {};
-  if (!(m[list] || []).length) return `<span class="bd-none">${esc(L("noneYet"))}</span>`;
+  if (!(m[list] || []).length) return `<span class="bd-none">${esc(L(({ traits: "noneTraits", spells: "noneSpells", weapons: "noneWeapons", armour: "noneArmour", equipment: "noneEquipment" })[list] || "noneYet"))}</span>`;
   return m[list].map((key, i) => {
     const name = itemName(catalog(), key, lang());
     const cost = Number(catalog().row(key)?.obols) || 0;
