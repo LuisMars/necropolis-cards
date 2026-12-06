@@ -756,7 +756,15 @@ function draw() {
 
   restoreFocus(focused);
   refreshPicker();
+  measureBar();
 }
+
+/* The summary bar wraps on a phone, so the jump row sticks under its real height. */
+function measureBar() {
+  const bar = document.querySelector(".bd-bar");
+  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 48}px`);
+}
+window.addEventListener("resize", measureBar);
 
 /**
  * The bar that sticks to the top of the viewport in every view: the same

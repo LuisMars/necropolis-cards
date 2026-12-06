@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PORT = Number(process.env.NC_TEST_PORT) || 8765;   // NC_TEST_PORT: when another session holds 8765
+const PORT = Number(process.env.NC_TEST_PORT) || 8773;   // NC_TEST_PORT: when another session holds 8765
 const URL_ = `http://localhost:${PORT}/`;
 const LINK = "c1;pl0,a1,tc2,tb6,sn0,sn3,sn1,sb3,sb1;pm4,a1,ewm8;pm3,a1,ewm1;pm1,a1,ewm4,ea0;pm1,a1,ewm4,ea0;pm5,a1,twu8,ewm8";
 

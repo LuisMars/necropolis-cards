@@ -105,7 +105,7 @@ test("phone: jump row is one line and sticks under the summary bar", async () =>
   const side = await box(page, ".bd-nav-list"), bar = await box(page, ".bd-bar");
   assert.ok(side && bar);
   assert.ok(!overlaps(side, bar), `jump row ${JSON.stringify(side)} overlaps summary ${JSON.stringify(bar)}`);
-  assert.ok(Math.abs(side.y - 48) < 3 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
+  assert.ok(Math.abs(side.y - (bar.y + bar.height)) < 3 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
 });
 
 test("first visit: covenant buttons and one Start button", async () => {

@@ -662,7 +662,7 @@
     .bd-layout{display:flex;flex-direction:column}
     .bd-layout > *,.bd-side .bd-nav-list{min-width:0;max-width:100%}
     .bd-side,.bd-side .bd-nav{display:contents}
-    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + 48px);z-index:7;margin:0 0 8px;padding:6px;
+    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--nc-bar-h,48px));z-index:7;margin:0 0 8px;padding:6px;
       flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--nc-surface);border:1px solid var(--nc-line-soft);border-radius:3px}
     .bd-side .bd-nav-list > li{flex:none}
     .bd-side .bd-add-model{order:-1;margin:0 0 8px;padding:0;border:0}
