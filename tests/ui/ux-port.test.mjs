@@ -1,0 +1,135 @@
+/**
+ * Browser tests for the UX port: undo, picker order and effect line, folded
+ * stat rows, phone jump row, first-visit covenant buttons, phone bottom bar.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const PORT = Number(process.env.NC_TEST_PORT) || 8765;
+const URL_ = `http://localhost:${PORT}/`;
+const LINK = "c1;pl0,a1,tc2,tb6,sn0,sn3,sn1,sb3,sb1;pm4,a1,ewm8;pm3,a1,ewm1;pm1,a1,ewm4,ea0;pm1,a1,ewm4,ea0;pm5,a1,twu8,ewm8";
+const PHONE = { width: 390, height: 800 };
+
+let server, browser, ctx;
+before(async () => {
+  server = spawn("python3", ["web/serve.py", String(PORT)], { cwd: ROOT, stdio: "ignore" });
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(URL_)).ok) break; } catch {}
+    await new Promise(r => setTimeout(r, 100));
+  }
+  browser = await chromium.launch();
+});
+after(async () => { await ctx?.close(); await browser?.close(); server?.kill(); });
+
+async function open(viewport) {
+  await ctx?.close();
+  ctx = await browser.newContext({ viewport });
+  const page = await ctx.newPage();
+  await page.goto(URL_);
+  await page.waitForFunction(() => document.querySelector("#bd-body > *"));
+  return page;
+}
+async function importLink(page) {
+  await page.click('nav.tabs a[data-dest="gatherings"]');
+  if (await page.isHidden("#bd-import-panel")) {
+    if (await page.isVisible("#bd-more") && await page.isHidden("#bd-import")) await page.click("#bd-more > summary");
+    await page.locator('#bd-import:visible, #bd-body [data-act="import"]').first().click();
+  }
+  await page.fill("#json-in", LINK);
+  await page.click("#load-warband-btn");
+  await page.waitForSelector(".bd-bar");
+}
+const box = (page, sel) => page.locator(sel).first().boundingBox();
+const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+test("undo: the button and Ctrl+Z take back a removed model", async () => {
+  const page = await open({ width: 1280, height: 900 });
+  await importLink(page);
+  assert.equal(await page.locator('[data-act="undo"]').count(), 0, "no Undo before any edit");
+  const n = () => page.locator(".bd-nav-model").count();
+  const start = await n();
+  await page.locator('[data-act="m-remove"]').last().click();
+  await page.click('dialog.nc-dialog[open] [data-nd="ok"]');
+  await page.waitForTimeout(150);
+  assert.equal(await n(), start - 1);
+  await page.click('[data-act="undo"]');
+  assert.equal(await n(), start);
+  await page.locator('[data-act="m-remove"]').last().click();
+  await page.click('dialog.nc-dialog[open] [data-nd="ok"]');
+  await page.waitForTimeout(150);
+  assert.equal(await n(), start - 1);
+  await page.locator("body").click({ position: { x: 2, y: 2 } });
+  await page.keyboard.press("Control+z");
+  await page.waitForTimeout(150);
+  assert.equal(await n(), start);
+});
+
+test("picker: rows that would break a rule come last; the effect line speaks", async () => {
+  const page = await open({ width: 1280, height: 900 });
+  await importLink(page);
+  await page.locator('[data-act="m-pick"][data-list="weapons"]').first().click();
+  await page.waitForSelector("dialog.bd-picker[open] .bd-picker-row");
+  const titles = await page.locator(".bd-picker-group-title").allTextContents();
+  if (titles.length > 1) assert.match(titles.at(-1), /break/i, "the rule-breaking group is last");
+  await page.locator(".bd-picker-row").first().hover();
+  await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(100);
+  const fx = (await page.textContent(".bd-picker-effect")).trim();
+  assert.ok(fx.length > 0, "the effect line says what adding does");
+});
+
+test("folded rows: five stats and the cost fit at 390 px", async () => {
+  const page = await open(PHONE);
+  await importLink(page);
+  if (!(await page.locator("button.bd-fold.folded .bd-fold-stat").count())) {
+    await page.locator('button.bd-fold[data-act="fold"]').first().click();
+  }
+  const folded = page.locator("button.bd-fold.folded").filter({ has: page.locator(".bd-fold-stats") }).first();
+  assert.equal(await folded.locator(".bd-fold-stat").count(), 5);
+  assert.ok(await folded.locator(".bd-fold-cost").isVisible());
+  assert.ok(await noSideways(page), "no sideways overflow");
+  const fb = await folded.boundingBox();
+  assert.ok(fb.x >= 0 && fb.x + fb.width <= PHONE.width + 1);
+});
+
+test("phone: jump row is one line and sticks under the summary bar", async () => {
+  const page = await open(PHONE);
+  await importLink(page);
+  await page.evaluate(() => window.scrollTo(0, 1800));
+  await page.waitForTimeout(150);
+  const side = await box(page, ".bd-nav-list"), bar = await box(page, ".bd-bar");
+  assert.ok(side && bar);
+  assert.ok(!overlaps(side, bar), `jump row ${JSON.stringify(side)} overlaps summary ${JSON.stringify(bar)}`);
+  assert.ok(Math.abs(side.y - 48) < 3 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
+});
+
+test("first visit: covenant buttons and one Start button", async () => {
+  const page = await open(PHONE);
+  await page.click('nav.tabs a[data-dest="gatherings"]');
+  const choices = page.locator(".bd-cov-choice");
+  assert.ok(await choices.count() >= 5);
+  assert.equal(await page.locator('[data-act="start-first"]').count(), 1);
+  await choices.first().click();
+  assert.equal(await page.locator('.bd-cov-choice[aria-pressed="true"]').count(), 1);
+  await page.click('[data-act="start-first"]');
+  await page.waitForSelector(".bd-bar");
+});
+
+test("phone: the bottom bar clears the summary and draft bars; the update notice stays visible", async () => {
+  const page = await open(PHONE);
+  await importLink(page);
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const nav = await box(page, "nav.tabs"), bar = await box(page, ".bd-bar");
+  assert.ok(nav.y > PHONE.height / 2 && nav.y + nav.height >= PHONE.height - 1);
+  assert.ok(!overlaps(nav, bar));
+  const draft = page.locator(".bd-draft");
+  if (await draft.count() && await draft.isVisible()) assert.ok(!overlaps(nav, await draft.boundingBox()), "draft bar over bottom bar");
+  await page.evaluate(() => { document.getElementById("nc-update").hidden = false; });
+  const up = await box(page, "#nc-update");
+  assert.ok(!overlaps(up, await box(page, "nav.tabs")), `update notice ${JSON.stringify(up)} hidden by the bottom bar`);
+});

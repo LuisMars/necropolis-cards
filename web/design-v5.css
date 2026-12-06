@@ -657,10 +657,17 @@
     .bd-side .bd-add-model{border-top:0;padding-top:8px;margin-top:0}
   }
   @media (max-width:540px){
-    .bd-side{position:sticky;top:calc(var(--nc-header-h,0px) + 48px);z-index:7;margin:0 0 8px}
-    .bd-side .bd-nav-list{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
-    .bd-side .bd-nav-model{flex:none;max-width:70vw}
-    .bd-side .bd-nav-name{white-space:normal}
+    /* The jump row: one scrolling line that sticks under the summary bar (48px).
+       The aside dissolves so the list's containing block is the whole layout. */
+    .bd-layout{display:flex;flex-direction:column}
+    .bd-layout > *,.bd-side .bd-nav-list{min-width:0;max-width:100%}
+    .bd-side,.bd-side .bd-nav{display:contents}
+    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + 48px);z-index:7;margin:0 0 8px;padding:6px;
+      flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--nc-surface);border:1px solid var(--nc-line-soft);border-radius:3px}
+    .bd-side .bd-nav-list > li{flex:none}
+    .bd-side .bd-add-model{order:-1;margin:0 0 8px;padding:0;border:0}
+    .bd-side .bd-nav-model{flex:none}
+    .bd-side .bd-nav-name{white-space:nowrap;overflow-wrap:normal}
     .bd-ghead{padding:10px 12px}
     #bd-body .bd-ghead input.bd-gname{font-size:24px;padding:2px 6px}
     .bd-ghead .bd-figs{gap:4px 16px}
@@ -1214,6 +1221,7 @@
   .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
   .bd-draft{bottom:var(--nc-botbar-h)}
+  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px)}
   html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
 }
 

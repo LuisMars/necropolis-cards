@@ -277,6 +277,7 @@ test("the Print button names what it prints, and is absent when it can't", async
   await page.waitForTimeout(200);
   const n = await page.textContent("#queue-count");
   await go(page, "cards");
+  await page.waitForTimeout(150);
   assert.equal(await text(page, btn), `Print ${n} cards`);
   assert.ok(await page.isVisible(btn));
   // Only one primary action in the header.
@@ -903,7 +904,7 @@ test("the empty Gatherings page has no blank picker, and its buttons work", asyn
     await page.click("#bd-import-close");
     assert.equal(await page.isVisible(".bd-toolbar"), false);
     // New gathering opens one; with only one there's still no picker.
-    await page.click('#bd-body [data-act="new"]');
+    await page.click('#bd-body [data-act="start-first"]');
     await page.waitForSelector(".bd-ghead");
     assert.ok(await page.isVisible("#bd-new"));
     assert.equal(await page.locator(".bd-toolbar .nc-select-trigger:visible").count(), 0);
@@ -1084,7 +1085,7 @@ async function fieldSellsword(page, key = "sellswords/blightblade-beast-hunter")
 test("a new beast starts with Claws and Fangs, keeps them, and swaps them when its type changes", async () => {
   const { page, errors } = await open();
   await go(page, "gatherings");
-  await page.click('#bd-body [data-act="new"]');
+  await page.click('#bd-body [data-act="start-first"]');
   await page.waitForTimeout(150);
   await choose(page, '[data-act="add-model"]', "leaders/lich");
   await choose(page, '[data-act="add-model"]', "minions/small-beast");
@@ -1282,6 +1283,7 @@ test("a keyword the covenant forces is plain text, and changing type keeps it", 
   assert.equal(await mana("bone"), "4");
   assert.match(await text(page, "#bd-model-m1 .bd-mana-left"), /0 of 4 left/);
   await step("bone", -1); await step("bone", -1);
+  await page.waitForTimeout(100);   // the redraw follows the click on the next tick
   assert.equal(await mana("bone"), "2");
   assert.match(await text(page, "#bd-model-m1 .bd-mana-left"), /2 of 4 left/);
   await step("plasm", 1); await step("plasm", 1);
@@ -1345,9 +1347,9 @@ test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus n
   await page.waitForTimeout(100);
   const box = await page.locator(".bd-draft").boundingBox();
   assert.ok(box.y >= 0 && box.y + box.height <= 801, "bar is in view");
-  assert.ok(box.y + box.height >= 790, "bar is at the bottom edge");
+  assert.ok(box.y + box.height >= 790 - 56, "bar sits on the bottom edge, above the 56 px bottom bar");
   const btns = await page.locator(".bd-draft button:visible").evaluateAll(b => b.map(x => x.getBoundingClientRect().height));
-  assert.equal(btns.length, 2);
+  assert.equal(btns.length, 3, "Undo, Save, Discard");
   for (const h of btns) assert.ok(h >= 43.5);
   assert.ok(box.height < 80, "one compact row");
 
@@ -1826,6 +1828,7 @@ test("every visible select on Gatherings, Cards and Settings is the themed stand
     await page.click('[data-act="ab-open"]').catch(() => {});
     for (let i = 0; i < 8; i++) {
       where.push([`wizard ${i}`, await bare()]);
+      await page.waitForTimeout(100);
       const next = page.locator('.bd-wizard-nav [data-act="ab-step"][data-by="1"]');
       if (!(await next.count()) || await next.isDisabled()) break;
       await next.click();

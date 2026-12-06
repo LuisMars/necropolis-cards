@@ -152,7 +152,7 @@ test("an update waits behind a notice, keeps typed data, and Update reloads once
     await page.reload();                                   // controlled
     await page.waitForFunction(() => document.querySelector("#bd-body > *"));
     const oldVersion = swVersion(dir);
-    await page.waitForFunction(() => document.getElementById("pwa-version").textContent.includes("Version"));
+    await page.waitForFunction((v) => document.getElementById("pwa-version").textContent.includes(v), oldVersion);
     assert.match(await page.textContent("#pwa-version"), new RegExp(oldVersion));
     assert.ok(await page.locator("#nc-update").isHidden());
 
