@@ -29,7 +29,7 @@
     color:var(--nc-bone);
     background:var(--nc-control-bg, var(--nc-raised));
     border:1px solid var(--nc-control-line, var(--nc-line));
-    border-radius:3px;
+    border-radius:0;
     font:16px/1.35 'Alegreya',Georgia,serif;
     font-variant-numeric:lining-nums tabular-nums;
     text-align:left; cursor:pointer; user-select:none; -webkit-user-select:none;
@@ -59,7 +59,7 @@
     position:fixed; z-index:1000; box-sizing:border-box;
     display:flex; flex-direction:column; width:max-content;
     color:var(--nc-bone); background:var(--nc-surface);
-    border:1px solid var(--nc-line); border-radius:3px;
+    border:1px solid var(--nc-line); border-radius:0;
     /* Two layers, a tight contact shadow and a soft drop (palette token). */
     box-shadow:var(--nc-shadow);
     font:16px/1.35 'Alegreya',Georgia,serif;
@@ -70,7 +70,7 @@
   .nc-select-filter-input {
     box-sizing:border-box; width:100%; min-height:44px; margin:0; padding:var(--s2) var(--s3);
     color:var(--nc-bone); background:var(--nc-control-bg, var(--nc-raised));
-    border:1px solid var(--nc-control-line, var(--nc-line)); border-radius:3px;
+    border:1px solid var(--nc-control-line, var(--nc-line)); border-radius:0;
     font:16px/1.35 'Alegreya',Georgia,serif;
   }
   .nc-select-filter-input::placeholder { color:var(--nc-muted); opacity:1 }
@@ -135,7 +135,7 @@
     left:0; right:0; top:auto; bottom:0; width:auto; min-width:0; max-width:none;
     max-height:70vh; max-height:70dvh;
     padding-bottom:env(safe-area-inset-bottom);
-    border-width:1px 0 0; border-radius:10px 10px 0 0;
+    border-width:1px 0 0; border-radius:0;
     overscroll-behavior:contain; animation:none;
   }
   .nc-select-sheet .nc-select-filter { touch-action:none }
