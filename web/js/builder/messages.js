@@ -355,6 +355,10 @@ const UI = {
   closeMatch:     ["close match", "aproximada"],
   empty_:         ["(empty)", "(vacío)"],
   // Print queue
+  paperLabel:     ["Paper", "Papel"],
+  checkTitle:     ["Before you print", "Antes de imprimir"],
+  checkText:      ["Choose {paper} paper, margins None, scale 100% (not Fit to page).",
+                   "Elige papel {paper}, márgenes Ninguno, escala 100% (no Ajustar a la página)."],
   gapToggle:      ["Add gap between cards", "Añadir separación entre cartas"],
   backsToggle:    ["Print card backs", "Imprimir los reversos"],
   needToggle:     ["Only what I still need", "Solo lo que me falta"],

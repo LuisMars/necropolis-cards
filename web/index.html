@@ -211,12 +211,14 @@
           <button class="secondary" id="mark-printed-btn" data-i18n="markPrinted" data-i18n-title="markPrintedTitle" title="Add this run's cards to your printed inventory"><span data-icon="check"></span> Mark this run as printed</button>
           <button class="secondary danger" id="clear-queue-btn-2" data-i18n="clearQueue">Clear queue</button>
           <span class="inv-label" data-i18n="printOptions">Options:</span>
+          <label class="paper-row"><span data-i18n="paperLabel">Paper</span> <select id="paper-select"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
           <label data-i18n="gapToggle"><input type="checkbox" id="bleed-toggle"> Add gap between cards</label>
           <label data-i18n="backsToggle"><input type="checkbox" id="backs-toggle"> Print card backs</label>
           <label data-i18n="needToggle" data-i18n-title="needToggleTitle" title="Skip cards you've already printed enough of (queued minus printed)"><input type="checkbox" id="need-toggle"> Only what I still need</label>
         </div>
       </details>
     </div>
+    <p class="print-check print-toolbar" id="print-check"><b data-i18n="checkTitle">Before you print</b><span id="print-check-text"></span></p>
     <div class="empty-msg" id="queue-empty" hidden></div>
     <div class="queue-panel" id="queue-panel">
       <div class="queue-list" id="queue-list"></div>

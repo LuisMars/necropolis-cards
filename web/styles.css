@@ -287,6 +287,12 @@ textarea.json-in { resize: vertical; }
   gap: 0;
 }
 .sheet.cut-gap { gap: 4mm; }
+.sheet.letter { width: 215.9mm; height: 279.4mm; }
+.print-check {
+  margin: 8px 0; padding: 10px 12px; border: 1px solid currentColor; border-radius: 6px;
+  font-size: 15px; line-height: 1.4;
+}
+.print-check b { display: block; }
 .sheet > .card {
   width: 63mm; height: 88mm; overflow: hidden;
   box-sizing: border-box;
@@ -774,6 +780,7 @@ footer.app-foot .muted { font-size: 13px; }
     box-shadow: none;
     page-break-after: always; break-after: page;
   }
+  .sheet.letter { width: 215.9mm; height: 279.4mm; }
   .sheet:last-child { page-break-after: auto; break-after: auto; }
 
   /* Printing from the Warband tab (its own button, or Ctrl+P while it is
