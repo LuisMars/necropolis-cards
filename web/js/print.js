@@ -30,6 +30,7 @@ const $clearBtn    = $("clear-queue-btn-2");
 const $printMore   = $("print-more");
 const $optsOn      = $("print-opts-on");
 const $paper       = $("paper-select");
+const $ink         = $("ink-toggle");
 
 const CARDS_PER_SHEET = 9;
 
@@ -44,6 +45,11 @@ export function applyPageSize(p = paper()) {
   el.textContent = `@media print { @page { size: ${PAPERS[p].css}; margin: 0; } }`;
 }
 
+/** Whether cards print without the ink-heavy art, kept on this device. */
+function saveInk() {
+  try { return localStorage.getItem(LS.saveInk) === "1"; } catch { return false; }
+}
+
 let onChangeCb = null;
 
 export function initPrint({ onChange } = {}) {
@@ -51,6 +57,11 @@ export function initPrint({ onChange } = {}) {
   $paper.value = paper();
   $paper.addEventListener("change", () => {
     try { localStorage.setItem(LS.paper, normPaper($paper.value)); } catch {}
+    renderPrint();
+  });
+  $ink.checked = saveInk();
+  $ink.addEventListener("change", () => {
+    try { localStorage.setItem(LS.saveInk, $ink.checked ? "1" : "0"); } catch {}
     renderPrint();
   });
   $bleed.addEventListener("change", renderPrint);
@@ -295,7 +306,7 @@ function remove(i) {
 function renderSheets() {
   $sheetsWrap.innerHTML = "";
   // Options that are on stay visible beside the summary while the menu is closed.
-  $optsOn.textContent = [[$bleed, "optGap"], [$backs, "optBacks"], [$needToggle, "optNeed"]]
+  $optsOn.textContent = [[$bleed, "optGap"], [$ink, "optInk"], [$backs, "optBacks"], [$needToggle, "optNeed"]]
     .filter(([el]) => el.checked).map(([, k]) => L(k)).join(" · ");
   document.getElementById("print-check-text").textContent =
     fill(L("checkText"), { paper: paper() === "letter" ? "Letter" : "A4" });
@@ -349,7 +360,7 @@ export function renderSheetsInto(wrap, list) {
       const q = list[idx];
       const card = document.createElement("div");
       card.className = "card" + (q ? "" : " empty");
-      if (q) card.innerHTML = renderCardSvg(q);
+      if (q) card.innerHTML = renderCardSvg(q, { lightInk: $ink.checked });
       sheet.appendChild(card);
     }
     wrap.appendChild(sheet);

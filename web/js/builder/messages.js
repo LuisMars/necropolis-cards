@@ -402,6 +402,8 @@ const UI = {
   printOptions:   ["Options:", "Opciones:"],
   optGap:         ["Gap between cards", "Separación"],
   optBacks:       ["Card backs", "Reversos"],
+  inkToggle:      ["Save ink (no banner, watermark or splotches)", "Ahorrar tinta (sin banner, marca de agua ni manchas)"],
+  optInk:         ["Save ink", "Ahorrar tinta"],
   optNeed:        ["Only what I still need", "Solo lo que falta"],
   clearQueue:     ["Clear queue", "Vaciar la cola"],
   confirmClear:   ["Clear {n} card from the queue?|Clear all {n} cards from the queue?",

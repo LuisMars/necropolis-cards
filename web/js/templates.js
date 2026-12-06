@@ -12,6 +12,7 @@
 
 import { state } from "./state.js";
 import { translateLabels, pickField, LABELS } from "./i18n.js";
+import { lightInk } from "./lightink.js";
 
 const BODY_BLOCK_RE =
   /<!--\s*BODY_BLOCK:\s*(\w+)\s*@\s*x=([\d.]+)\s+y=([\d.]+)\s+lineheight=([\d.]+)\s+width=(\d+)chars\s+maxlines=(\d+)(?:\s+style=(\w+))?(?:\s+anchor=(\w+))?(?:\s+short_fill=(\w+))?\s*-->/g;
@@ -41,7 +42,7 @@ const TRACKER_DIVIDER_X1 = 4.565, TRACKER_DIVIDER_X2 = 58.435;
 export const CARD_W = 63;
 export const CARD_H = 88;
 
-export function renderCardSvg(q) {
+export function renderCardSvg(q, { lightInk: light = false } = {}) {
   const cat = state.bundle.categories[q.key];
   if (!cat) return "<div>Missing category</div>";
   let tpl = state.templates[cat.template];
@@ -62,7 +63,8 @@ export function renderCardSvg(q) {
   // Decorate the card with a few random ink splotches, seeded by name so
   // a given card always looks the same. Ports build.py's _render_splotches.
   const splotchSeed = (q.override?.header) || row.name || cat.template;
-  tpl = tpl.replace(/<!--\s*SPLOTCHES\s*-->/g, renderSplotches(String(splotchSeed)));
+  tpl = tpl.replace(/<!--\s*SPLOTCHES\s*-->/g, light ? "" : renderSplotches(String(splotchSeed)));
+  if (light) tpl = lightInk(tpl);
 
   // Drop any fixed width/height on the root so the SVG fills its .card cell
   // via CSS. The viewBox is already CARD_W × CARD_H, so no aspect-ratio
