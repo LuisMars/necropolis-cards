@@ -10,9 +10,11 @@ import { icon } from "./lucide.js";
 import { state, saveQueue, printedCount, addPrinted, cardId } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { renderCardSvg } from "./templates.js";
-import { label as msg, plural, categoryTitle } from "./builder/messages.js";
+import { label as msg, plural, categoryTitle, fill } from "./builder/messages.js";
 import { pickField } from "./i18n.js";
 import { confirmDialog } from "./dialog.js";
+import { normPaper, PAPERS } from "./paper.js";
+import { LS } from "./sync/keys.js";
 
 const lang = () => state.lang || "en";
 const L = (k) => msg(k, lang());
@@ -27,13 +29,30 @@ const $markPrinted = $("mark-printed-btn");
 const $clearBtn    = $("clear-queue-btn-2");
 const $printMore   = $("print-more");
 const $optsOn      = $("print-opts-on");
+const $paper       = $("paper-select");
 
 const CARDS_PER_SHEET = 9;
+
+/** The chosen paper ("a4" | "letter"), kept on this device. */
+export function paper() {
+  try { return normPaper(localStorage.getItem(LS.paper)); } catch { return "a4"; }
+}
+/** Makes the print dialog's page match the paper ("a4" forces A4, for the roster sheet). */
+export function applyPageSize(p = paper()) {
+  let el = document.getElementById("page-size");
+  if (!el) { el = document.createElement("style"); el.id = "page-size"; document.head.appendChild(el); }
+  el.textContent = `@media print { @page { size: ${PAPERS[p].css}; margin: 0; } }`;
+}
 
 let onChangeCb = null;
 
 export function initPrint({ onChange } = {}) {
   onChangeCb = onChange;
+  $paper.value = paper();
+  $paper.addEventListener("change", () => {
+    try { localStorage.setItem(LS.paper, normPaper($paper.value)); } catch {}
+    renderPrint();
+  });
   $bleed.addEventListener("change", renderPrint);
   $backs.addEventListener("change", renderPrint);
   $needToggle.addEventListener("change", renderPrint);
@@ -278,6 +297,8 @@ function renderSheets() {
   // Options that are on stay visible beside the summary while the menu is closed.
   $optsOn.textContent = [[$bleed, "optGap"], [$backs, "optBacks"], [$needToggle, "optNeed"]]
     .filter(([el]) => el.checked).map(([, k]) => L(k)).join(" · ");
+  document.getElementById("print-check-text").textContent =
+    fill(L("checkText"), { paper: paper() === "letter" ? "Letter" : "A4" });
   const list = printList();
   const needMode = $needToggle.checked;
   $markPrinted.disabled = list.length === 0;
@@ -296,6 +317,7 @@ function renderSheets() {
     + (needMode ? ` ${plural("stillNeededOf", list.length, lang(), { q: state.queue.length })}` : "")
     + ($backs.checked ? ` ${L("frontsBacks")}` : "");
   renderSheetsInto($sheetsWrap, list);
+  fitSheets($sheetsWrap);
 }
 
 /** A4 sheets for `list` with the queue's layout options (cut gap, backs). */
@@ -310,13 +332,14 @@ export const sheetCount = (n) => Math.ceil(n / CARDS_PER_SHEET) * ($backs.checke
 export function renderSheetsInto(wrap, list) {
   const cutGap = $bleed.checked;          // checkbox now toggles the cut gap
   const withBacks = $backs.checked;
+  const paperClass = paper() === "letter" ? " letter" : "";
   const fronts  = Math.ceil(list.length / CARDS_PER_SHEET);
   const totals  = withBacks ? fronts * 2 : fronts;
 
   for (let s = 0; s < fronts; s++) {
     // Fronts sheet — 9 cards from the effective print list.
     const sheet = document.createElement("div");
-    sheet.className = "sheet" + (cutGap ? " cut-gap" : "");
+    sheet.className = "sheet" + (cutGap ? " cut-gap" : "") + paperClass;
     const num = document.createElement("div");
     num.className = "sheet-num";
     num.textContent = `${withBacks ? s * 2 + 1 : s + 1}/${totals}`;
@@ -337,7 +360,7 @@ export function renderSheetsInto(wrap, list) {
     // duplex printing pairs each card with its back. Empty slots are
     // also stamped with a back, since cutting still needs guides.
     const back = document.createElement("div");
-    back.className = "sheet" + (cutGap ? " cut-gap" : "");
+    back.className = "sheet" + (cutGap ? " cut-gap" : "") + paperClass;
     const bnum = document.createElement("div");
     bnum.className = "sheet-num";
     bnum.textContent = `${s * 2 + 2}/${totals}`;
@@ -363,10 +386,10 @@ export function renderSheetsInto(wrap, list) {
 /* On a phone the A4 preview is scaled to the column (screen only: the print
  * CSS never reads --sheet-zoom, so paper output is unchanged). The roster
  * sheet (#wb-pages) uses it too. */
-const A4_PX = 210 * 96 / 25.4;
 function fitSheets(wrap) {
   const w = wrap.clientWidth;
-  wrap.style.setProperty("--sheet-zoom", w ? String(Math.min(1, w / A4_PX)) : "1");
+  const px = (wrap.id === "wb-pages" ? PAPERS.a4.w : PAPERS[paper()].w) * 96 / 25.4;
+  wrap.style.setProperty("--sheet-zoom", w ? String(Math.min(1, w / px)) : "1");
 }
 if (typeof ResizeObserver !== "undefined") {
   const ro = new ResizeObserver(entries => entries.forEach(e => fitSheets(e.target)));

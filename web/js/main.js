@@ -29,7 +29,7 @@ import { initImport }         from "./import.js";
 import { initLibrary, renderLibrary } from "./library.js";
 import { initWarband, renderWarband }  from "./warband.js";
 import { initBuilder, renderBuilder, setView, rosterPayload, hasDraft } from "./builder-tab.js";
-import { initPrint, renderPrint, printList, renderSheetsInto, sheetCount, stillNeeded } from "./print.js";
+import { applyPageSize, paper, initPrint, renderPrint, printList, renderSheetsInto, sheetCount, stillNeeded } from "./print.js";
 import { payloadCards }       from "./import.js";
 import { store }              from "./gatherings.js";
 import { label, fill }        from "./builder/messages.js";
@@ -296,7 +296,10 @@ const onChange = () => { renderPrint(); refreshHeader(); };
 window.addEventListener("beforeprint", () => {
   // Printing from Gatherings yields roster sheets; from Cards, the card
   // sheets. `printing-warband` is what the print CSS keys off.
-  document.body.classList.toggle("printing-warband", ROUTES[current]?.dest === "gatherings");
+  const roster = ROUTES[current]?.dest === "gatherings";
+  document.body.classList.toggle("printing-warband", roster);
+  // The roster sheet is A4 only; card sheets follow the chosen paper.
+  applyPageSize(roster && ROUTES[current].part !== "cards" ? "a4" : paper());
   renderPrint();
 });
 
