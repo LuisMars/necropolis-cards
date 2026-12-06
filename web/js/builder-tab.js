@@ -49,6 +49,8 @@ const $pick   = $("bd-pick");
 const $body   = $("bd-body");
 const $draft  = $("bd-draft-slot");   // after every tab, so its bar sticks on the Roster too
 const $newBtn = $("bd-new");
+/** The covenant picked on the first-visit screen, until the gathering starts. */
+let firstCov = null;
 const $dupBtn = $("bd-dup");
 const $delBtn = $("bd-del");
 const $importBtn = $("bd-import");
@@ -390,6 +392,12 @@ function onClick(e) {
   const g = working();
   switch (act) {
     case "new":     $newBtn.click(); return;
+    case "first-cov": firstCov = el.dataset.cov === firstCov ? null : el.dataset.cov; renderBuilder(); return;
+    case "start-first": {
+      const g0 = newGathering();
+      if (firstCov) { setCovenant(g0, firstCov); firstCov = null; }
+      store.save(g0); status = ""; goView("gathering"); renderBuilder(); return;
+    }
     case "view":    goView(el.dataset.view); return;
     case "fold":    setFolded(uid, el.dataset.sec, el.getAttribute("aria-expanded") === "true"); renderBuilder(); return;
     case "t-open":  toggleTreasure(el.dataset.tid); renderBuilder(); return;
@@ -684,8 +692,12 @@ function draw() {
 
   if (!g) {
     $draft.innerHTML = "";
+    const covs = (catalog().rules.covenants || []).map(c =>
+      `<button type="button" class="bd-cov-choice" data-act="first-cov" data-cov="${esc(c.key)}" aria-pressed="${c.key === firstCov}">${esc(itemName(catalog(), c.key, lang()))}</button>`).join("");
     $body.innerHTML = `<div class="bd-empty"><p>${esc(L("empty"))}</p>
-      <button type="button" class="primary" data-act="new">${esc(L("newGathering"))}</button>
+      <p class="bd-cov-prompt" id="bd-cov-prompt">${esc(L("pickCovenantFirst"))}</p>
+      <div class="bd-cov-choices" role="group" aria-labelledby="bd-cov-prompt">${covs}</div>
+      <button type="button" class="primary" data-act="start-first">${esc(L("startGathering"))}</button>
       <button type="button" class="secondary" data-act="import">${esc(L("import"))}</button></div>`;
     restoreFocus(focused);
     return;

@@ -1162,3 +1162,33 @@
     .bd-tr-add > :is(select:not(.nc-select-src),.nc-select,button){width:100%;min-width:0;box-sizing:border-box;margin:0}
   }
 }
+
+@media screen {
+  /* First visit: the five covenants as large choices, then one primary button. */
+  .bd-cov-prompt{margin:20px 0 8px;color:var(--nc-bone)}
+  .bd-cov-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:0 0 18px}
+  .bd-cov-choice{
+    min-height:56px;padding:8px 12px;text-align:left;cursor:pointer;border-radius:3px;
+    background:var(--nc-raised);color:var(--nc-bone);border:1px solid var(--nc-line);
+    font-family:'Alegreya SC',Georgia,serif;font-size:17px;font-weight:700;line-height:1.2;
+  }
+  .bd-cov-choice[aria-pressed="true"]{background:var(--nc-bone);color:var(--nc-surface);border-color:var(--nc-bone)}
+}
+/* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
+   The draft bar and the page end rise above it by the bar's height. */
+@media screen and (max-width:540px){
+  :root{--nc-botbar-h:calc(56px + env(safe-area-inset-bottom))}
+  header.app{grid-template-areas:"brand print"}
+  nav.tabs,.nav-settings-btn{
+    position:fixed;bottom:0;z-index:20;box-sizing:border-box;height:var(--nc-botbar-h);margin:0;
+    padding-bottom:env(safe-area-inset-bottom);background:var(--nc-raised);border-top:1px solid var(--nc-line);
+  }
+  nav.tabs{left:0;right:33.4%;justify-content:space-around;gap:0}
+  nav.tabs .nav-item{flex:1 1 0;justify-content:center;min-width:0}
+  nav.tabs a.nav-dest{flex:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:16px}
+  .nav-settings-btn{right:0;width:33.4%;border-radius:0;border-width:1px 0 0;padding:0 6px env(safe-area-inset-bottom)}
+  .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
+  .bd-draft{bottom:var(--nc-botbar-h)}
+  html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
+}

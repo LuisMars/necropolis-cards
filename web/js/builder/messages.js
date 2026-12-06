@@ -178,6 +178,8 @@ const UI = {
   free:           ["free", "gratis"],
   empty:          ["No gatherings yet. Start a new one, or bring one in from the Companion App with Import.",
                    "Aún no hay Séquitos. Crea uno nuevo o trae uno de la Companion App con Importar."],
+  startGathering: ["Start gathering", "Empezar Séquito"],
+  pickCovenantFirst: ["Choose your covenant to begin.", "Elige tu pacto para empezar."],
   noModels:       ["Add a leader to start.", "Añade un líder para empezar."],
   blood:          ["Blood", "Sangre"],
   bone:           ["Bone", "Hueso"],
