@@ -81,3 +81,27 @@ test("mana points not yet split by type are reported", () => {
   assert.equal(P.unassignedMana(3, 3), 0);
   assert.equal(P.unassignedMana(2, 3), 0);
 });
+
+test("play history: push, undo in order, capped, snapshots are independent", () => {
+  let h = [], s = base();
+  h = P.pushHistory(h, s); s = P.loseHp(s, "a", 2, 5);
+  h = P.pushHistory(h, s); s = P.nextTurn(s);
+  assert.ok(P.canUndo(h));
+  let r = P.popHistory(h);
+  assert.equal(P.hpLeft(r.state, "a", 5), 3);
+  assert.equal(r.state.turn, 1);
+  r = P.popHistory(r.history);
+  assert.ok(P.isFresh(r.state));
+  assert.equal(P.popHistory(r.history).state, null);
+  let big = []; for (let i = 0; i < 60; i++) big = P.pushHistory(big, base());
+  assert.equal(big.length, P.HISTORY_MAX);
+});
+
+test("setHpLeft sets HP left directly and clamps", () => {
+  let s = P.setHpLeft(base(), "a", 2, 17);
+  assert.equal(P.hpLeft(s, "a", 17), 2);
+  s = P.setHpLeft(s, "a", 99, 17);
+  assert.equal(P.hpLeft(s, "a", 17), 17);
+  s = P.setHpLeft(s, "a", -4, 17);
+  assert.ok(P.isShattered(s, "a", 17));
+});

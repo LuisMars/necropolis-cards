@@ -1316,9 +1316,12 @@
   .bd-play-row.shattered .bd-play-name{text-decoration:line-through}
   .bd-play-name{margin:0;font-size:1.05rem}
   .bd-play-tag{color:var(--nc-error);font-size:.8rem}
+  .bd-play-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+  .bd-play-ctls{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3)}
+  .bd-play-set{background:none;border:0;color:inherit;font:inherit;font-size:1.25rem;font-weight:bold;min-height:var(--nc-target);cursor:pointer}
   .bd-play-ctl{display:flex;align-items:center;gap:var(--s2)}
-  .bd-play-lbl{min-width:2.5em;color:var(--nc-secondary)}
-  .bd-play-val{min-width:3.5em;text-align:center;font-size:1.25rem}
+  .bd-play-lbl{min-width:1.6em;color:var(--nc-secondary)}
+  .bd-play-val{min-width:2.8em;text-align:center;font-size:1.25rem}
   .bd-play-of{color:var(--nc-secondary);font-size:.85rem;font-weight:normal}
   .bd-play-mana{border:1px solid var(--nc-line);background:var(--nc-raised);border-radius:0;padding:var(--s3) var(--s3);display:grid;gap:var(--s2);margin:0 0 var(--s3)}
   .bd-play-rules{display:flex;flex-wrap:wrap;gap:var(--s2)}
