@@ -567,6 +567,34 @@ button.link.danger:hover, button.secondary.danger:hover { color: var(--bad); }
   color: #777;
 }
 
+/* --- roster, List part: one A4 page, paper stays white in every palette --- */
+.wb-compact { background: var(--nc-desk, #1a1a1f); padding: 16px 0; }
+.wb-compact[hidden] { display: none; }
+.cl-page {
+  width: 210mm; min-height: 297mm; background: #fff; color: #000;
+  margin: 0 auto; padding: 12mm; box-sizing: border-box;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4); font-family: 'Alegreya', serif; line-height: 1.25;
+}
+.cl-title { font-family: 'JSL Blackletter', 'Alegreya', serif; font-weight: normal; font-size: 2.2em; margin: 0; }
+.cl-meta { margin: 0 0 3mm; font-family: 'Alegreya SC', serif; }
+.cl-table { width: 100%; border-collapse: collapse; }
+.cl-table th, .cl-table td { border-bottom: 0.2mm solid #000; padding: 1mm 1.2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.cl-table thead th { font-family: 'Alegreya SC', serif; font-weight: bold; border-bottom-width: 0.4mm; }
+.cl-table tr { break-inside: avoid; page-break-inside: avoid; }
+.cl-table thead { display: table-header-group; }
+.cl-name { display: block; font-weight: bold; }
+.cl-type { display: block; font-style: italic; }
+.cl-cost { text-align: right; white-space: nowrap; font-weight: bold; }
+.cl-stats { white-space: nowrap; }
+.cl-stats span { margin-right: 1.2mm; }
+.cl-table i { font-family: 'Alegreya SC', serif; font-style: normal; }
+.cl-gear p { margin: 0; }
+@media print {
+  body.printing-warband .wb-compact { padding: 0; background: #fff; }
+  .cl-page { margin: 0; box-shadow: none; min-height: 0; }
+  .cl-page, .cl-table { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* --- one block: the warband header, or one model --- */
 .wb-block {
   position: relative; overflow: hidden; background: #fff;

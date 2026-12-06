@@ -27,7 +27,7 @@ import { LS }                 from "./sync/keys.js";
 import { loadFonts }          from "./fonts.js";
 import { initImport }         from "./import.js";
 import { initLibrary, renderLibrary } from "./library.js";
-import { initWarband, renderWarband }  from "./warband.js";
+import { initWarband, renderWarband, renderCompact } from "./warband.js";
 import { initBuilder, renderBuilder, setView, rosterPayload, hasDraft } from "./builder-tab.js";
 import { applyPageSize, paper, initPrint, renderPrint, printList, renderSheetsInto, sheetCount, stillNeeded } from "./print.js";
 import { payloadCards }       from "./import.js";
@@ -46,6 +46,7 @@ const ROUTES = {
   "gatherings":          { dest: "gatherings", tabs: ["builder"], view: "gathering" },
   "gatherings/campaign": { dest: "gatherings", tabs: ["builder"], view: "campaign" },
   "gatherings/roster":   { dest: "gatherings", tabs: ["builder", "warband"], view: "roster", part: "sheet" },
+  "gatherings/roster/list": { dest: "gatherings", tabs: ["builder", "warband"], view: "roster", part: "list" },
   "gatherings/roster/cards": { dest: "gatherings", tabs: ["builder", "warband"], view: "roster", part: "cards" },
   "cards":               { dest: "cards", tabs: ["library"] },
   "cards/queue":         { dest: "cards", tabs: ["print"] },
@@ -223,7 +224,7 @@ $settings.addEventListener("click", (e) => { if (e.target === $settings) $settin
 $printBtn.addEventListener("click", () => {
   if ($printBtn.hidden) return;
   const roster = ROUTES[current]?.dest === "gatherings";
-  navigate(roster ? (ROUTES[current].part === "cards" ? "gatherings/roster/cards" : "gatherings/roster") : "cards/queue");
+  navigate(roster ? ({ cards: "gatherings/roster/cards", list: "gatherings/roster/list" }[ROUTES[current].part] || "gatherings/roster") : "cards/queue");
   if (roster) document.body.classList.add("printing-warband");
   requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
 });
@@ -258,17 +259,20 @@ let rosterSheetsKey = "";
 /** Show the part the route asks for; lay the card sheets out when shown. */
 function renderRosterParts() {
   const cards = ROUTES[current]?.part === "cards";
-  $("wb-pages").hidden = cards;
+  const list = ROUTES[current]?.part === "list";
+  $("wb-pages").hidden = cards || list;
+  $("wb-compact").hidden = !list;
+  if (list) renderCompact();
   document.querySelector(".wb-toolbar").hidden = cards;
   const $sheets = $("roster-sheets");
   $sheets.hidden = !cards;
   if (!cards) return;
-  const list = rosterCards();
+  const cardList = rosterCards();
   const key = JSON.stringify([rosterKey, rosterSkip, $("bleed-toggle").checked, $("backs-toggle").checked, state.printed]);
   if (key === rosterSheetsKey) return;
   rosterSheetsKey = key;
   $sheets.innerHTML = "";
-  if (list.length) renderSheetsInto($sheets, list);
+  if (cardList.length) renderSheetsInto($sheets, cardList);
   else $sheets.innerHTML = `<div class="empty-msg">${escapeHtml(L(state.warband ? "allOwned" : "noGatheringToPrint"))}</div>`;
 }
 /** After every Builder redraw: the roster sheet shows the gathering on

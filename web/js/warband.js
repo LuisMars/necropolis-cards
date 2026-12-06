@@ -19,6 +19,7 @@ import { $, escapeHtml } from "./util.js";
 import { findCard, keyHintFromSource, normName } from "./matching.js";
 import { icon } from "./icons.js";
 import { pickField, t, LABELS } from "./i18n.js";
+import { compactHtml } from "./rosterlist.js";
 import { ownRuleText } from "./builder/appjson.js";
 
 const $summary   = $("wb-summary");
@@ -375,6 +376,15 @@ export function renderWarband() {
   const roster = buildRoster();
   renderSummary(roster);
   renderPages(roster);
+}
+
+/** The List part of the roster: one table, filled into #wb-compact. */
+export function renderCompact() {
+  const roster = buildRoster();
+  const lang = state.lang || "en";
+  $("wb-compact").innerHTML = roster && roster.members.length
+    ? compactHtml(roster, (k) => t(k, lang))
+    : `<div class="empty-msg">${t("noModelsYet", lang)}</div>`;
 }
 
 function obols(n, lang) {
