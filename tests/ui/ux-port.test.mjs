@@ -134,6 +134,14 @@ test("phone: the bottom bar clears the summary and draft bars; the update notice
   assert.ok(!overlaps(up, await box(page, "nav.tabs")), `update notice ${JSON.stringify(up)} hidden by the bottom bar`);
 });
 
+test("phone: the legal footer clears the bottom bar at 390 px", async () => {
+  const page = await open(PHONE);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const foot = await box(page, "footer.app-foot");
+  const nav = await box(page, "nav.tabs");
+  assert.ok(foot.y + foot.height <= nav.y + 1, `footer ${JSON.stringify(foot)} is covered by the bottom bar ${JSON.stringify(nav)}`);
+});
+
 test("Spanish roster list at 390 px: the sheet is scaled to the screen and the summary bar doesn't overlap", async () => {
   const page = await open(PHONE);
   await importLink(page);

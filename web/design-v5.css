@@ -14,7 +14,7 @@
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px}
 @media screen {
   /* Control heights: fields and main buttons, buttons in lists, text links. */
-  :root{--nc-target:44px;--nc-target-sm:36px;--nc-target-xs:32px}
+  :root{--ic-s:14px;--ic-m:18px;--ic-l:24px;--nc-target:44px;--nc-target-sm:36px;--nc-target-xs:32px}
   body {font-family:'Alegreya',Georgia,serif;font-size:var(--fs-m);line-height:1.45}
   header.app {border-bottom:1px solid;padding:var(--s3) var(--s4)}
   header.app h1 {
@@ -522,7 +522,7 @@
   .bd-pk-sum b{font-weight:600;color:var(--nc-bone)}
   .bd-pk-why{color:var(--nc-muted);font-style:italic}
   .bd-picker-limit{display:flex;gap:var(--s2);align-items:flex-start;margin:0 0 var(--s2);font-size:var(--fs-s);line-height:1.35;color:var(--nc-muted);font-style:italic}
-  .bd-picker-limit > .nc-icon{flex:none;color:var(--nc-warning);width:14px;height:14px;margin-top:3px}
+  .bd-picker-limit > .nc-icon{flex:none;color:var(--nc-warning);width:var(--ic-s);height:var(--ic-s);margin-top:3px}
   .bd-picker-empty{color:var(--nc-muted);font-style:italic;margin:var(--s3) 0}
   .bd-picker-effect{margin:var(--s2) 0 0;min-height:1.4em;font-size:var(--fs-s);line-height:1.35;color:var(--nc-muted)}
   .bd-picker-foot{display:flex;align-items:center;gap:var(--s3)}
@@ -565,14 +565,14 @@
   :not(button) > [data-icon]:first-child{margin-right:.3em}
   #bd-body .bd-add-btn{display:inline-flex;align-items:center;gap:var(--s1)}
   #bd-body .bd-add-btn .nc-icon{margin:0;width:1em;height:1em}
-  .bd-item button .nc-icon{width:14px;height:14px;vertical-align:-2px}
-  .bd-model-foot button .nc-icon{width:18px;height:18px;vertical-align:-3px}
+  .bd-item button .nc-icon{width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
+  .bd-model-foot button .nc-icon{width:var(--ic-m);height:var(--ic-m);vertical-align:-3px}
   .bd-picker-searchbox{position:relative}
   .bd-picker-searchbox > .nc-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--nc-muted);pointer-events:none}
   .bd-picker-searchbox .bd-picker-search{padding-left:var(--s6)}
   .bd-pk-mark{grid-column:1 / -1;line-height:1}
-  .bd-pk-mark > .nc-icon{color:var(--nc-warning);width:14px;height:14px;vertical-align:-2px}
-  .bd-pk-why > .nc-icon{color:var(--nc-warning);margin-right:var(--s1);width:14px;height:14px;vertical-align:-2px}
+  .bd-pk-mark > .nc-icon{color:var(--nc-warning);width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
+  .bd-pk-why > .nc-icon{color:var(--nc-warning);margin-right:var(--s1);width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
 }
 @media screen {
   /* Gathering header (v5.8): above every view — name, covenant and lair,
@@ -784,7 +784,7 @@
   @media (hover:hover){.lib-more > summary:hover{background:var(--nc-hover);color:var(--nc-bone)}}
   .lib-more > summary:focus-visible{outline:2px solid var(--nc-bone);outline-offset:2px}
   .lib-more .nav-chev{display:inline-flex;font-size:var(--fs-xs);line-height:1;transition:transform .12s ease}
-  .lib-more .nav-chev .nc-icon{width:15px;height:15px}
+  .lib-more .nav-chev .nc-icon{width:var(--ic-s);height:var(--ic-s)}
   .lib-more[open] .nav-chev{transform:rotate(180deg)}
   .lib-more-panel{
     position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;max-width:calc(100vw - 32px);
@@ -867,7 +867,7 @@
   .bd-more{margin-left:0}
   .bd-more > summary{justify-content:center;min-width:44px;padding:0 var(--s3)}
   .bd-more > summary .nav-ico{display:inline-flex;margin:0}
-  .bd-more > summary .nc-icon{width:20px;height:20px;margin:0}
+  .bd-more > summary .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
   .bd-more .lib-more-panel{left:0;right:auto}
   .bd-more .lib-more-panel button.danger{color:var(--nc-error)}
   .bd-more[hidden]{display:none}
@@ -1022,7 +1022,7 @@
     background:transparent;color:var(--nc-secondary);border:1px solid transparent;border-radius:3px;
     font-family:'Alegreya SC',Georgia,serif;font-size:var(--fs-m);font-weight:700;
   }
-  .nav-settings-btn .nav-ico .nc-icon{width:18px;height:18px;margin:0}
+  .nav-settings-btn .nav-ico .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
   @media (hover:hover){.nav-settings-btn:hover{background:var(--nc-hover);border-color:var(--nc-line-soft);color:var(--nc-bone)}}
   @media (max-width:720px){.nav-settings-btn{grid-area:settings;justify-self:end}}
   @media (max-width:540px){
@@ -1047,7 +1047,7 @@
     display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;cursor:pointer;
     background:transparent;color:var(--nc-secondary);border:1px solid transparent;border-radius:3px;
   }
-  .settings-close .nc-icon{width:20px;height:20px;margin:0}
+  .settings-close .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
   @media (hover:hover){.settings-close:hover{background:var(--nc-hover);border-color:var(--nc-line-soft);color:var(--nc-bone)}}
   .settings-close:focus-visible,.nav-settings-btn:focus-visible{outline:2px solid var(--nc-bone);outline-offset:2px}
   .settings-body{
@@ -1134,7 +1134,7 @@
     box-sizing:border-box;padding:0 var(--s2);margin:0;cursor:pointer;text-align:left;
     background:transparent;color:var(--nc-secondary);border:1px solid transparent;border-radius:3px;font:inherit;
   }
-  button.bd-fold .nc-icon{width:20px;height:20px;margin:0;flex:none}
+  button.bd-fold .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0;flex:none}
   @media (hover:hover){button.bd-fold:hover{background:var(--nc-hover);border-color:var(--nc-line-soft);color:var(--nc-bone)}}
   button.bd-fold:focus-visible{outline:2px solid var(--nc-bone);outline-offset:2px}
   .bd-model-fold{align-self:flex-start;flex:none;padding:0;justify-content:center}
@@ -1153,7 +1153,7 @@
   .bd-model-fold.folded .bd-fold-cost{display:inline-flex;align-items:baseline;gap:var(--s1);padding:2px var(--s2);border-radius:3px;background:var(--nc-bone);color:var(--nc-bg)}
   .bd-model-fold.folded .bd-fold-cost b{color:var(--nc-bg)}
   .bd-fold-warn{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-s);color:var(--nc-warning);white-space:nowrap}
-  .bd-fold-warn .nc-icon{width:16px;height:16px}
+  .bd-fold-warn .nc-icon{width:var(--ic-s);height:var(--ic-s)}
   .bd-fold-warn .bd-nav-n{color:var(--nc-bone)}
   .bd-fold-n{font-size:var(--fs-s);color:var(--nc-secondary);font-variant-numeric:tabular-nums}
   .bd-fold-n::before{content:"\00b7\00a0"}
@@ -1171,7 +1171,7 @@
   .bd-tr-head{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--s2)}
   .bd-tr-toggle{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--nc-target-xs);padding:0 var(--s2) 0 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-wrap:balance}
   #bd-body .bd-tr .bd-tr-toggle{font-size:var(--fs-m);color:var(--nc-bone)}
-  #bd-body .bd-tr .bd-tr-toggle .nc-icon{width:18px;height:18px;margin:0;vertical-align:baseline;color:var(--nc-secondary)}
+  #bd-body .bd-tr .bd-tr-toggle .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0;vertical-align:baseline;color:var(--nc-secondary)}
   .bd-tr-toggle span{min-width:0;overflow-wrap:anywhere}
   /* One column grid for both lists, so Move to and Give to line up and Sell has its own column. */
   .bd-tr-act{display:grid;grid-template-columns:240px 96px 44px;gap:var(--s2);align-items:center;justify-content:end}
@@ -1227,7 +1227,13 @@
   nav.tabs a.nav-dest{flex:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:var(--fs-m)}
   .nav-settings-btn{right:0;width:33.4%;border-radius:0;border-width:1px 0 0;padding:0 var(--s2) env(safe-area-inset-bottom)}
   .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  /* Ruled strip: hairline top rule, vertical dividers, square cells. */
+  nav.tabs .nav-item{border-radius:0;border-width:0 0 0 1px;border-color:var(--nc-line)}
+  nav.tabs .nav-item:first-child{border-left-width:0}
+  nav.tabs .nav-item.active,nav.tabs .nav-item:not(.active):hover{border-color:var(--nc-line)}
+  .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
+  footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
   .bd-draft{bottom:var(--nc-botbar-h)}
   .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px);left:12px;right:12px;transform:none;max-width:none}
   html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
