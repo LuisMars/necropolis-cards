@@ -540,12 +540,17 @@ function onClick(e) {
         (moved.length ? " " + fill(L("confirmRemoveCarried"), { items: moved.join(", ") }) : "");
       confirmDialog(text, { okLabel: L("removeModel"), danger: true }).then((ok) => {
         if (!ok || working()?.id !== g.id || !findModel(working(), uid)) return;
+        const before = [...$body.querySelectorAll(".bd-model")].map(c => c.id);
+        const at = before.indexOf(`bd-model-${uid}`);
         edit(g => {
           const m = findModel(g, uid);
           if (campaignStarted(g)) dismissModel(g, catalog(), uid);
           else g.models = g.models.filter(x => x.uid !== uid);
         });
         forgetFolds(uid);
+        // The dialog took focus away: land on the neighbouring card.
+        const cards = [...$body.querySelectorAll(".bd-model")];
+        (cards[at] || cards[at - 1] || cards[0])?.focus();
       });
       break;
     }
@@ -737,6 +742,7 @@ function restoreFocus(mark) {
 function draw() {
   // Keep focus on the same control across the redraw.
   const focused = focusMark();
+  const menuUid = $body.querySelector('[data-act="m-menu"][aria-expanded="true"]')?.dataset.uid;
 
   const all = store.list();
   const g = working();
@@ -797,6 +803,9 @@ function draw() {
   watchModels();
   syncRequired($body);
 
+  // A redraw keeps an open "..." menu open.
+  const mb = menuUid && $body.querySelector(`[data-act="m-menu"][data-uid="${CSS.escape(menuUid)}"]`);
+  if (mb) { mb.setAttribute("aria-expanded", "true"); document.getElementById(mb.getAttribute("aria-controls")).hidden = false; }
   restoreFocus(focused);
   if (openLeaderNext) {
     openLeaderNext = false;
