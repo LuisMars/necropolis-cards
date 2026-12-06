@@ -244,7 +244,7 @@
   .lib-tile .tile-head .cat{min-width:0;max-width:100%;overflow-wrap:anywhere}
   .lib-tile .printed-n{color:var(--nc-bone)}
 
-  @media(max-width:900px){
+  @media(max-width:860px){
     header.app{flex-wrap:wrap;gap:var(--s2) var(--s3)}
     main{padding:var(--s4)}
     .queue-panel{flex-direction:column}
@@ -372,7 +372,7 @@
     .match-fold > summary{display:flex;align-items:center;min-height:var(--nc-target)}
   }
 }
-@media screen and (max-width:900px){
+@media screen and (max-width:860px){
   /* The A4 roster keeps its size; on a phone it scrolls inside its tab
      instead of pushing the whole page sideways. */
   section.tab.active[data-tab="warband"]{overflow-x:clip}
@@ -987,7 +987,7 @@
   }
   .queue-item .cat{padding-left:var(--s1)}
 }
-@media screen and (min-width:901px){
+@media screen and (min-width:861px){
   .bd-empty{margin-inline:auto}
 }
 
