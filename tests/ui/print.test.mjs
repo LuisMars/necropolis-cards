@@ -283,3 +283,17 @@ test("Save ink: the roster sheet loses art and blackletter, keeps every word; de
   assert.ok(same(base, await sheets(p, "#wb-pages .wb-page", true)), "default roster print changed");
   await p.context().close();
 });
+
+test("roster print never cuts text: every .m fits its width and every block fits its page", async () => {
+  const p = await withGathering();
+  await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => ({
+    m: [...document.querySelectorAll("#wb-pages .m")].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 40)),
+    body: [...document.querySelectorAll("#wb-pages .wb-page-body")].filter(b => b.scrollHeight > b.clientHeight + 1).length,
+    n: document.querySelectorAll("#wb-pages .m").length,
+  }));
+  assert.ok(r.n > 0, "no .m lines found");
+  assert.deepEqual(r.m, [], "weapon meta line overflows");
+  assert.equal(r.body, 0, "a roster block overflows its page");
+  await p.context().close();
+});
