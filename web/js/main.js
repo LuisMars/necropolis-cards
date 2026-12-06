@@ -263,6 +263,18 @@ function setRosterSkip(on) {
   localChanged("prefs");
   renderBuilder();
 }
+/* K7: Paper, Save ink, Print and the "Before you print" box sit in the
+ * Builder's roster strip. The Builder redraws its body on every edit, so these
+ * static nodes (listeners bound once in print.js) are re-seated after each
+ * draw; with no strip on screen they go back to their own tab. */
+const $rosterTools = document.querySelector(".wb-toolbar");
+const $rosterCheck = $("wb-check");
+$("roster-print").addEventListener("click", () => $printBtn.click());
+function placeRosterStrip() {
+  const slot = document.getElementById("roster-slot");
+  if (slot) slot.append($rosterTools, $rosterCheck);
+  else if ($rosterTools.parentElement !== $("wb-pages").parentElement) $("wb-pages").before($rosterTools, $rosterCheck);
+}
 let rosterSheetsKey = "";
 /** Show the part the route asks for; lay the card sheets out when shown. */
 function renderRosterParts() {
@@ -271,7 +283,8 @@ function renderRosterParts() {
   $("wb-pages").hidden = cards || list;
   $("wb-compact").hidden = !list;
   if (list) renderCompact();
-  document.querySelector(".wb-toolbar").hidden = cards;
+  placeRosterStrip();
+  $rosterTools.hidden = cards;
   const $sheets = $("roster-sheets");
   $sheets.hidden = !cards;
   if (!cards) return;

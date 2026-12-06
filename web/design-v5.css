@@ -1313,3 +1313,20 @@
   .bd-play-rules{display:flex;flex-wrap:wrap;gap:var(--s2)}
   .bd-play-btn{min-height:var(--nc-target);min-width:var(--nc-target)}
 }
+
+/* K7: the roster view's one control strip (switch, options, queue, paper,
+ * ink, print, and the check box under it). Not printed: the builder tab is
+ * hidden in print; wraps on phones; every control is a 44px target. */
+@media screen {
+  .roster-strip .roster-slot{display:contents}
+  .roster-strip .wb-toolbar{display:contents;margin:0}
+  .roster-strip .wb-toolbar[hidden]{display:none}
+  .roster-strip .wb-paper{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--nc-target);white-space:nowrap}
+  .roster-strip .wb-paper input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--nc-primary)}
+  .roster-strip button,.roster-strip select,.roster-strip .bd-check{min-height:var(--nc-target)}
+  .roster-strip .print-check{flex:1 1 100%;margin:0;color:var(--nc-secondary)}
+  .roster-strip .wb-toolbar .primary{margin-left:auto}
+}
+@media (max-width:640px){
+  .roster-strip .wb-toolbar .primary{margin-left:0;flex:1 1 100%}
+}
