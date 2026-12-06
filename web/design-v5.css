@@ -1204,6 +1204,7 @@
     font-family:'Alegreya SC',Georgia,serif;font-size:17px;font-weight:700;line-height:1.2;
   }
   .bd-cov-choice[aria-pressed="true"]{background:var(--nc-bone);color:var(--nc-surface);border-color:var(--nc-bone)}
+  .bd-empty .bd-cov-choices button + button{margin-left:0}
 }
 /* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
    The draft bar and the page end rise above it by the bar's height. */
@@ -1221,7 +1222,7 @@
   .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
   .bd-draft{bottom:var(--nc-botbar-h)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px)}
+  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px);left:12px;right:12px;transform:none;max-width:none}
   html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
 }
 
