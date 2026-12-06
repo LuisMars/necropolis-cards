@@ -55,7 +55,7 @@
   app_id: pm2
   obols: 50
   type_keyword: Husk · Fly
-  type_keyword_es: Cáscara · Vuelo
+  type_keyword_es: Cáscara · Volar
   keyword: Plasm
   keyword_es: Plasma
   cost: 50 obols
@@ -76,7 +76,7 @@
   app_id: pm4
   obols: 40
   type_keyword: Familiar · Beast · Fly
-  type_keyword_es: Familiar · Bestia · Vuelo
+  type_keyword_es: Familiar · Bestia · Volar
   keyword: Blood/Bone/Plasm
   keyword_es: Sangre/Hueso/Plasma
   cost: 40 obols
@@ -125,7 +125,7 @@
 
     Guerrero de Sangre: +2 HP.
 
-    Guerrero de Plasma: gana Vuelo, -2 HP, no puede llevar armadura pesada.
+    Guerrero de Plasma: gana Volar, -2 HP, no puede llevar armadura pesada.
 
     Brutal: +1 al daño en cada acción de ataque.
 
@@ -150,7 +150,7 @@
   special_rules_es: |
     No puede llevar armas a 2 manos salvo Garras y Colmillos.
 
-    Guerrero de Plasma: gana Vuelo y -1 HP.
+    Guerrero de Plasma: gana Volar y -1 HP.
 
 - name: Small Beast
   name_es: Bestia Pequeña
@@ -173,14 +173,14 @@
   special_rules_es: |
     Solo Garras y Colmillos. Sin armadura pesada ni escudo.
 
-    Guerrero de Plasma: gana Vuelo y -2 HP.
+    Guerrero de Plasma: gana Volar y -2 HP.
 
 - name: Flying Beast
   name_es: Bestia Voladora
   app_id: pm7
   obols: 70
   type_keyword: Beast · Fly
-  type_keyword_es: Bestia · Vuelo
+  type_keyword_es: Bestia · Volar
   keyword: Blood/Bone
   keyword_es: Sangre/Hueso
   cost: 70 obols
@@ -246,4 +246,4 @@
 
     Aura Amenazante: puede realizar la acción Acechar sin gastar PA una vez por turno.
 
-    Guerrero de Plasma: gana Vuelo, -2 HP, no puede llevar armadura pesada.
+    Guerrero de Plasma: gana Volar, -2 HP, no puede llevar armadura pesada.

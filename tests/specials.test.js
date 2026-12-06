@@ -83,7 +83,7 @@ test("Plasm Warrior: profiles that lose 2 HP keep their own text; the Remnant ke
   const en = plasmLine("en"), es = plasmLine("es");
   for (const i of [0, 1, 2]) {
     assert.match(en[i], /-2 HP/);
-    assert.match(es[i], /^Guerrero de Plasma \| gana Vuelo.*-2 HP/);   // the profile's Spanish paragraph
+    assert.match(es[i], /^Guerrero de Plasma \| gana Volar.*-2 HP/);   // the profile's Spanish paragraph
   }
   assert.match(en[3], /-1 HP/);
   assert.match(es[3], /^Guerrero de Plasma \| Si esta miniatura/);   // the card's Spanish, as before

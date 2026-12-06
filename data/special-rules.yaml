@@ -111,7 +111,7 @@
 
     '
   effect_es: |
-    Si esta miniatura eligió la palabra clave Plasma, gana la palabra clave Vuelo, -2 HP, y no puede llevar armadura pesada.
+    Si esta miniatura eligió la palabra clave Plasma, gana la palabra clave Volar, -2 HP, y no puede llevar armadura pesada.
 
 - category: SPECIAL RULE
   category_es: REGLA ESPECIAL
@@ -150,4 +150,4 @@
 
     '
   effect_es: |
-    Si esta miniatura eligió la palabra clave Plasma, gana la palabra clave Vuelo y -1 HP.
+    Si esta miniatura eligió la palabra clave Plasma, gana la palabra clave Volar y -1 HP.

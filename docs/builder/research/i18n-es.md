@@ -55,7 +55,7 @@ Rule (same as Sword Weirdos): where the Spanish book has a term, use it word for
 | Blood / Bone / Plasm | Sangre / Hueso / Plasma | 29 | ✓ |
 | Husk | Cáscara (often printed "Cascara") | 17, 32 | ✓ |
 | Beast / Remnant / Familiar / Colossal | Bestia / Remanente / Familiar / Colosal | 33, 35 | ✓ |
-| Fly | **two forms**: the rule is "Volar" and "palabra clave Volar" (pp. 10, 50); the profiles say "palabra clave Vuelo" (pp. 29, 32, 33, 35) | 10, 29 | **both**: cards say "Vuelo" (`data/minions.yaml`), builder keyword chips say "Volar" (`messages.js:733`) ✗ |
+| Fly | **decided: Volar**. The rule is "Volar" and "palabra clave Volar" (pp. 10, 50); the profiles used "palabra clave Vuelo" (pp. 29, 32, 33, 35), now changed to "Volar" | 10, 29 | **done**: cards (`data/*.yaml`, `tests/specials.test.js`) and builder chips (`messages.js:733`) all say "Volar" |
 | Lich / Revenant / Ascended Undead | Liche / Renacido / No muerto Ascendido | 29, 30 | ✓ |
 | Husk, Aberrant Husk | Cáscara, Cáscara Aberrante | 32 | ✓ (Corpse/Skeletal/Ghast names are ours: the book has one Husk) |
 | Familiar / Necromantic Remnant | Familiar / Remanente Nigromántico | 33 | ✓ |
@@ -122,4 +122,4 @@ Not checked against the book (pages not read): the 13 Wretched Undead trait name
 ## 4. Fixed (2026-12-06)
 
 Problems 1 (List/cards/messages: M, Violencia, A Distancia, Movimiento in text; no "Mov", "Viol", "Dist", "A Dist."), 2 (Secuaz/Secuaces; Markets `effect_es` left as p. 72), 3 (Play: "Hecha añicos"), 5 (Play: "Activada", "activadas"), 6 (`cmpAp` "PA"), 7 (Canalización everywhere in `web/js`), 8 (`treasury` is now "Tesorería").
-Open: 4 (Fly "Vuelo" vs "Volar", owner decision), 9-13 unchanged. Data `_es` fields in `data/*.yaml` were not touched.
+Item 4 (Fly) decided: Volar, applied to `data/*.yaml` and tests. Open: 9-13 unchanged.
