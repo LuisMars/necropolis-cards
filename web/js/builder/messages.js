@@ -76,7 +76,7 @@ const UI = {
   removeModel:    ["Remove", "Quitar"],
   confirmRemoveModel: ["Remove {name} from this gathering?", "¿Quitar a {name} de este Séquito?"],
   confirmRemoveCarried: ["Its treasures and gear ({items}) go to the stash.", "Sus tesoros y su equipo ({items}) pasan al almacén."],
-  sellswordFixed: ["A sellsword's armaments are fixed (pp.74-76).", "Los armamentos de un mercenario son fijos (pp. 74-76)."],
+  sellswordFixed: ["A sellsword's armaments are fixed (pp. 74-76).", "Los armamentos de un mercenario son fijos (pp. 74-76)."],
   addTrait:       ["Add trait", "Añadir rasgo"],
   addSpell:       ["Add spell", "Añadir hechizo"],
   addWeapon:      ["Add weapon", "Añadir arma"],
@@ -148,7 +148,7 @@ const UI = {
   attacksShort:   ["Attacks", "Ataques"],
   damageShort:    ["Damage", "Daño"],
   rangeShort:     ["Range", "Alcance"],
-  handsShort:     ["-handed", " mano(s)"],
+  handsShort:     ["{n}-handed|{n}-handed", "{n} mano|{n} manos"],
   handsLabel:     ["Hands", "Manos"],
   armourShort:    ["Armour", "Armadura"],
   apShort:        ["AP", "PA"],
@@ -156,8 +156,8 @@ const UI = {
   removeTitle:    ["Remove {item} from {model}", "Quitar {item} a {model}"],
   ambDecrease:    ["Decrease {ambition}", "Reducir {ambition}"],
   ambIncrease:    ["Increase {ambition}", "Aumentar {ambition}"],
-  removeHint:     ["Anything with a cost sells for half its price, or the gathering can keep it in its equipment stash for another model. The rulebook (p.72) only names weapons and armour; selling the rest is a house rule.",
-                   "Todo lo que tiene coste se vende por la mitad de su precio, o el Séquito puede guardarlo en su almacén para otra miniatura. El reglamento (p.72) solo menciona armas y armaduras; vender lo demás es una regla de la casa."],
+  removeHint:     ["Anything with a cost sells for half its price, or the gathering can keep it in its equipment stash for another model. The rulebook (p. 72) only names weapons and armour; selling the rest is a house rule.",
+                   "Todo lo que tiene coste se vende por la mitad de su precio, o el Séquito puede guardarlo en su almacén para otra miniatura. El reglamento (p. 72) solo menciona armas y armaduras; vender lo demás es una regla de la casa."],
   removeHintFree: ["This has no cost, so it can't be sold. Keep it in the equipment stash for another model, or discard it.",
                    "No tiene coste, así que no se puede vender. Guárdalo en el almacén para otra miniatura, o descártalo."],
   sellFor:        ["Sell for {n} obols", "Vender por {n} óbolos"],
@@ -175,7 +175,14 @@ const UI = {
   addLeader:      ["Add a leader…", "Añadir un líder…"],
   duplicate:      ["Duplicate", "Duplicar"],
   delete:         ["Delete", "Borrar"],
-  confirmDelete:  ["Delete this gathering?", "¿Borrar este Séquito?"],
+  confirmDelete:  ['Delete "{name}" ({n} model)? You can undo this.|Delete "{name}" ({n} models)? You can undo this.', '¿Borrar "{name}" ({n} miniatura)? Se puede deshacer.|¿Borrar "{name}" ({n} miniaturas)? Se puede deshacer.'],
+  deleteNamed:    ["Delete {name}", "Borrar {name}"],
+  confirmPlayReset: ["Reset the game? HP, AP, mana dice and the turn go back to the start.", "¿Reiniciar la partida? Los PV, los PA, los dados de maná y el turno vuelven al principio."],
+  noneTraits:     ["No traits yet. Add one.", "Aún no hay rasgos. Añade uno."],
+  noneSpells:     ["No spells yet. Add one.", "Aún no hay hechizos. Añade uno."],
+  noneWeapons:    ["No weapons yet. Add one.", "Aún no hay armas. Añade una."],
+  noneArmour:     ["No armour yet. Add some.", "Aún no hay armadura. Añade alguna."],
+  noneEquipment:  ["No equipment yet. Add some.", "Aún no hay equipo. Añade algo."],
   name:           ["Name", "Nombre"],
   untitled:       ["Untitled gathering", "Séquito sin nombre"],
   copySuffix:     ["(copy)", "(copia)"],
@@ -258,8 +265,7 @@ const UI = {
   cardsView:      ["Cards", "Cartas"],
   library:        ["Library", "Biblioteca"],
   printQueue:     ["Print queue", "Cola de impresión"],
-  queueCount1:    ["card in the print queue", "carta en la cola de impresión"],
-  queueCountN:    ["cards in the print queue", "cartas en la cola de impresión"],
+  queueCount:     ["{n} card in the print queue|{n} cards in the print queue", "{n} carta en la cola de impresión|{n} cartas en la cola de impresión"],
   openQueue:      ["Open the print queue", "Abrir la cola de impresión"],
   settings:       ["Settings", "Ajustes"],
   language:       ["Language", "Idioma"],
@@ -319,8 +325,7 @@ const UI = {
   syncUnknownTime:["an unknown time ago", "hace un tiempo desconocido"],
   printVerb:      ["Print", "Imprimir"],
   printRoster:    ["roster", "lista"],
-  printCard1:     ["card", "carta"],
-  printCardN:     ["cards", "cartas"],
+  printCardsN:    ["{n} card|{n} cards", "{n} carta|{n} cartas"],
   noGatheringToPrint: ["Nothing to print: no gathering is open.", "Nada que imprimir: no hay ningún Séquito abierto."],
   noModelsToPrint:    ["Nothing to print: this gathering has no models yet.", "Nada que imprimir: este Séquito aún no tiene miniaturas."],
   queueEmpty:     ["Nothing to print: the print queue is empty.", "Nada que imprimir: la cola de impresión está vacía."],
@@ -338,8 +343,8 @@ const UI = {
                    "No se han podido cargar los datos de las cartas. Recarga la página; si sigue fallando, inténtalo más tarde."],
   loadFailedTech: ["Technical detail: {error}. Running the app from a copy of the project? Build data.json with python3 web/bundle.py.",
                    "Detalle técnico: {error}. ¿Usas la app desde una copia del proyecto? Genera data.json con python3 web/bundle.py."],
-  footerCredit:   ['A fan-made print companion for <strong>Necropolis: A Diorama Skirmish Game</strong> by Peter Vigors — <a href="https://linktr.ee/owlshield" target="_blank" rel="noopener">linktr.ee/owlshield</a>. Card art and rules text are taken from the WIP v0.9 rulebook for personal reference only; please support the author.',
-                   'Una herramienta hecha por fans para imprimir las cartas de <strong>Necropolis: A Diorama Skirmish Game</strong>, de Peter Vigors — <a href="https://linktr.ee/owlshield" target="_blank" rel="noopener">linktr.ee/owlshield</a>. Las ilustraciones y el texto de reglas de las cartas proceden del reglamento WIP v0.9, solo como referencia personal; apoya al autor.'],
+  footerCredit:   ['A fan-made print companion for <strong>Necropolis: A Diorama Skirmish Game</strong> by Peter Vigors, <a href="https://linktr.ee/owlshield" target="_blank" rel="noopener">linktr.ee/owlshield</a>. Card art and rules text are taken from the WIP v0.9 rulebook for personal reference only; please support the author.',
+                   'Una herramienta hecha por fans para imprimir las cartas de <strong>Necropolis: A Diorama Skirmish Game</strong>, de Peter Vigors, <a href="https://linktr.ee/owlshield" target="_blank" rel="noopener">linktr.ee/owlshield</a>. Las ilustraciones y el texto de reglas de las cartas proceden del reglamento WIP v0.9, solo como referencia personal; apoya al autor.'],
   footerNotice:   ["Not affiliated with or endorsed by Owl Shield Games. No commercial use. Card layouts and rules may change as the rulebook is finalised.",
                    "Sin relación ni respaldo de Owl Shield Games. Sin uso comercial. El diseño de las cartas y las reglas pueden cambiar hasta la versión final del reglamento."],
   // Library
@@ -531,14 +536,14 @@ const UI = {
   nextBattle:     ["Next battle", "Próxima batalla"],
   oppHigher:      ["The opponent's deployment limit is 100 or more higher", "El límite de despliegue del rival supera al tuyo en 100 o más"],
   sinceLastBattle:["Since the last battle", "Desde la última batalla"],
-  campaignShop:   ["Campaign started: equipment and minions added here are bought at Bazaar prices, and weapons or armour removed are sold for half (p.72).",
-                   "Campaña empezada: el equipo y los secuaces que añadas aquí se compran a precio del Bazar, y las armas o armaduras que quites se venden por la mitad (p.72)."],
+  campaignShop:   ["Campaign started: equipment and minions added here are bought at Bazaar prices, and weapons or armour removed are sold for half (p. 72).",
+                   "Campaña empezada: el equipo y los secuaces que añadas aquí se compran a precio del Bazar, y las armas o armaduras que quites se venden por la mitad (p. 72)."],
   "tx-buy":       ["Bought", "Comprado"],
   "tx-sell":      ["Sold", "Vendido"],
   "tx-recruit":   ["Recruited", "Reclutado"],
   "tx-retype":   ["Changed type", "Tipo cambiado"],
-  retypeCharged: ["Changing type is a new purchase (p.72): {n} obols taken from the treasury. Undo reverses it.",
-                  "Cambiar de tipo es una compra nueva (p.72): {n} óbolos descontados de la Tesorería. Deshacer lo revierte."],
+  retypeCharged: ["Changing type is a new purchase (p. 72): {n} obols taken from the treasury. Undo reverses it.",
+                  "Cambiar de tipo es una compra nueva (p. 72): {n} óbolos descontados de la Tesorería. Deshacer lo revierte."],
   "tx-hire":      ["Hired", "Contratado"],
   "tx-hire-free": ["Hired (free)", "Contratado (gratis)"],
   "tx-upgrade":   ["Lair upgrade", "Mejora de la Guarida"],
@@ -549,8 +554,8 @@ const UI = {
   "tx-discard":   ["Discarded", "Descartado"],
   "tx-stash":     ["Stashed", "Guardado"],
   "tx-take":      ["Taken from the stash", "Sacado del almacén"],
-  freeSellsword:  ["You may deploy a sellsword from your gathering for no cost (p.74).",
-                   "Puedes desplegar un mercenario de tu Séquito sin coste (p.74)."],
+  freeSellsword:  ["You may deploy a sellsword from your gathering for no cost (p. 74).",
+                   "Puedes desplegar un mercenario de tu Séquito sin coste (p. 74)."],
   freeRabble:     ["Add the Desperate Rabble for free (first game against such an opponent)",
                    "Añadir la Chusma Desesperada gratis (primera partida contra un rival así)"],
   field:          ["Deploy", "Desplegar"],
@@ -596,7 +601,7 @@ const UI = {
   obolsGained:    ["Obols gained", "Óbolos ganados"],
   notes:          ["Notes", "Notas"],
   logBattle:      ["Log battle", "Registrar batalla"],
-  none:           ["—", "—"],
+  none:           ["None", "Ninguno"],
   noBattles:      ["No battles yet.", "Aún no hay batallas."],
   // After-battle sequence
   afterBattle:    ["After the battle…", "Tras la batalla…"],
@@ -658,10 +663,8 @@ const UI = {
   afterBattleLead:["When a game ends, run the after-battle steps here. The Bazaar and the next scenario are below, open any time.", "Cuando acabe una partida, sigue aquí los pasos tras la batalla. El Bazar y el próximo escenario están abajo, siempre disponibles."],
   treasuryAndBattle: ["Treasury and next battle", "Tesorería y próxima batalla"],
   ownedCount:     ["owned", "compradas"],
-  changesCount:   ["changes", "cambios"],
-  changesCount1:  ["change", "cambio"],
-  battleCount:    ["battles", "batallas"],
-  battleCount1:   ["battle", "batalla"],
+  changesCount:   ["{n} change|{n} changes", "{n} cambio|{n} cambios"],
+  battleCount:    ["{n} battle|{n} battles", "{n} batalla|{n} batallas"],
   ofFourActive:   ["of 4 active", "de 4 activas"],
   noTreasures:    ["No treasures yet. Victory rewards and completed ambitions bring them; you can also add or roll one here.",
                    "Aún no hay tesoros. Llegan con las recompensas por la victoria y las ambiciones completadas; también puedes añadir o tirar uno aquí."],
@@ -713,25 +716,25 @@ const UI = {
   invalidDie:     ["Enter each die as a whole number from 1 to 10.", "Introduce cada dado como un número entero del 1 al 10."],
   weaponLocked:   ["This model must keep this weapon: it can't take a free one instead. Add another weapon to replace it.",
                    "Esta miniatura debe conservar esta arma: no puede llevar una gratuita en su lugar. Añade otra arma para sustituirla."],
-  // Removing a trait once the campaign has started (p.17).
-  removeTraitNote: ["Once traits are taken they cannot be removed or sold (p.17). Remove it anyway?",
-                    "Una vez elegidos, los rasgos no se pueden quitar ni vender (p.17). ¿Quitarlo de todos modos?"],
+  // Removing a trait once the campaign has started (p. 17).
+  removeTraitNote: ["Once traits are taken they cannot be removed or sold (p. 17). Remove it anyway?",
+                    "Una vez elegidos, los rasgos no se pueden quitar ni vender (p. 17). ¿Quitarlo de todos modos?"],
   removeAnyway:   ["Remove anyway", "Quitar de todos modos"],
-  // Deploying a sellsword (p.74).
+  // Deploying a sellsword (p. 74).
   deployPayTitle: ["Pay to deploy your sellsword?", "¿Pagar para desplegar a tu mercenario?"],
-  deployPayNote:  ["{names}: each time a sellsword is deployed an additional cost must be paid (p.74). Nothing is charged unless you choose to pay.",
-                   "{names}: cada vez que se despliega un mercenario debe pagarse un coste adicional (p.74). No se cobra nada si no eliges pagar."],
+  deployPayNote:  ["{names}: each time a sellsword is deployed an additional cost must be paid (p. 74). Nothing is charged unless you choose to pay.",
+                   "{names}: cada vez que se despliega un mercenario debe pagarse un coste adicional (p. 74). No se cobra nada si no eliges pagar."],
   deployPay:      ["Pay {n} obols to deploy", "Pagar {n} óbolos por desplegar"],
   deployNoPay:    ["Log without paying", "Registrar sin pagar"],
-  deployDueNote:  ["{names}: {n} obols to deploy (p.74). You'll be asked whether to pay when the battle is logged.",
-                   "{names}: {n} óbolos por desplegar (p.74). Se te preguntará si quieres pagar al registrar la batalla."],
-  deployWaived:   ["{names}: no cost to deploy, because your opponent's deployment limit is 100+ higher (p.74).",
-                   "{names}: desplegar no cuesta nada, porque el límite de despliegue de tu rival es 100+ mayor (p.74)."],
+  deployDueNote:  ["{names}: {n} obols to deploy (p. 74). You'll be asked whether to pay when the battle is logged.",
+                   "{names}: {n} óbolos por desplegar (p. 74). Se te preguntará si quieres pagar al registrar la batalla."],
+  deployWaived:   ["{names}: no cost to deploy, because your opponent's deployment limit is 100+ higher (p. 74).",
+                   "{names}: desplegar no cuesta nada, porque el límite de despliegue de tu rival es 100+ mayor (p. 74)."],
   "tx-deploy":    ["Deployed", "Desplegado"],
   // Checks before an action, and why one didn't happen
   chooseStatFirst:["Choose Move, Violence or Ranged first.", "Elige primero Movimiento, Violencia o A Distancia."],
   chooseRewardFirst: ["Choose who gets the reward first.", "Elige primero quién recibe la recompensa."],
-  actionFailed:   ["That didn't work:", "No se pudo hacer:"],
+  actionFailed:   ["That could not be done. Nothing was changed; try again.", "No se ha podido hacer. No se ha cambiado nada; inténtalo de nuevo."],
   // After-battle steps on a phone
   stepOf:         ["Step {n} of {total}: {name}", "Paso {n} de {total}: {name}"],
   afterBattleSteps: ["After-battle steps", "Pasos tras la batalla"],
@@ -794,6 +797,15 @@ export function covenantReason(code, cov, catalog, lang = "en") {
  * A rule problem from rules.js as one sentence.
  * @param {{code, item?, params?}} w
  */
+/** The requirement of a trait the model fails, in words. */
+function need(p, lang) {
+  const es = lang === "es", out = [], arr = (x) => [].concat(x || []);
+  if (arr(p.keywords).length) out.push(list(arr(p.keywords).map(k => keyword(k, lang)), lang));
+  if (arr(p.affinity).length) out.push(list(arr(p.affinity).map(k => keyword(k, lang)), lang));
+  if (p.notLeader) out.push(es ? "no ser un líder" : "a model that is not a leader");
+  return out.join(es ? " y " : " and ") || (es ? "otro requisito" : "another requirement");
+}
+
 export function describe(w, catalog, lang = "en") {
   const es = lang === "es";
   const p = w.params || {};
@@ -807,7 +819,7 @@ export function describe(w, catalog, lang = "en") {
     case "affinity-missing":    return es ? "Elige una palabra clave: Sangre, Hueso o Plasma." : "Choose a keyword: Blood, Bone or Plasm.";
     case "affinity-not-allowed":return es ? `Esta miniatura no puede elegir ${label(p.affinity, lang)}.` : `This model can't choose ${label(p.affinity, lang)}.`;
     case "duplicate-trait":     return es ? `${item} está repetido.` : `${item} is taken twice.`;
-    case "trait-requirement":   return es ? `Esta miniatura no cumple los requisitos de ${item}.` : `This model doesn't meet the requirements of ${item}.`;
+    case "trait-requirement":   return es ? `${item} requiere ${need(p, lang)}, y esta miniatura no lo cumple.` : `${item} needs ${need(p, lang)}, and this model doesn't meet that.`;
     case "improvement-cap":     return es ? `${stat} supera su límite de mejora (+${p.max}).` : `${stat} is improved past its limit (+${p.max}).`;
     case "forbidden-item":      return es ? `Esta miniatura no puede llevar ${item}.` : `This model can't take ${item}.`;
     case "weapon-not-allowed":  return es ? `Esta miniatura no puede usar ${item}.` : `This model can't use ${item}.`;
@@ -816,13 +828,13 @@ export function describe(w, catalog, lang = "en") {
     case "multiple-shields":    return es ? "Solo puede llevar un escudo." : "Only one shield.";
     case "too-much-equipment":  return es ? `Solo ${p.max} ${p.max === 1 ? "pieza" : "piezas"} de equipo misceláneo.` : `Only ${p.max} ${p.max === 1 ? "piece" : "pieces"} of miscellaneous equipment.`;
     case "too-many-traits":     return es ? `${p.count} ${p.count === 1 ? "rasgo" : "rasgos"}; el máximo es ${p.max}.` : `${p.count} ${p.count === 1 ? "trait" : "traits"}; the most is ${p.max}.`;
-    case "basic-trait-count":   return es ? "El líder elige exactamente 1 rasgo básico de líder." : "The leader takes exactly 1 basic leader trait.";
+    case "basic-trait-count":   return es ? `El líder tiene ${p.count} ${p.count === 1 ? "rasgo básico" : "rasgos básicos"} de líder; debe tener exactamente 1.` : `The leader has ${p.count} basic leader ${p.count === 1 ? "trait" : "traits"}; it needs exactly 1.`;
     case "spell-count":         return es ? `${p.count} ${p.count === 1 ? "hechizo" : "hechizos"}; le ${p.allowed === 1 ? "corresponde" : "corresponden"} ${p.allowed}.`
                                           : `${p.count} ${p.count === 1 ? "spell" : "spells"}; it should have ${p.allowed}.`;
     case "stat-capped":         return es ? `Este tipo de líder no puede pasar de ${p.max} ${p.what === "mana" ? "puntos de maná" : "hechizos"}: lo que sobra se pierde.`
                                           : `This leader type is capped at ${p.max} ${p.what === "mana" ? "mana points" : "spells"}; the extra is lost.`;
-    case "summon-missing":      return es ? "Todo líder conoce Invocación." : "Every leader knows Summon.";
-    case "mana-split":          return es ? `Puntos de maná repartidos: ${p.count} de ${p.allowed}.` : `Mana points split: ${p.count} of ${p.allowed}.`;
+    case "summon-missing":      return es ? "Este líder no conoce Invocación. Añádela." : "This leader doesn't know Summon. Add it.";
+    case "mana-split":          return es ? (p.count < p.allowed ? `${p.count} de ${p.allowed} puntos de maná asignados. Asigna ${p.allowed - p.count} más.` : `${p.count} de ${p.allowed} puntos de maná asignados. Quita ${p.count - p.allowed}.`) : (p.count < p.allowed ? `${p.count} of ${p.allowed} mana points assigned. Assign ${p.allowed - p.count} more.` : `${p.count} of ${p.allowed} mana points assigned. Remove ${p.count - p.allowed}.`);
     case "spells-on-minion":    return es ? "Solo los líderes conocen hechizos." : "Only leaders know spells.";
     case "covenant-keyword":    return es ? `Este pacto solo admite miniaturas con ${list((p.needs || []).map(k => keyword(k, lang)), lang)}.`
                                           : `This covenant only allows models with ${list(p.needs || [], lang)}.`;

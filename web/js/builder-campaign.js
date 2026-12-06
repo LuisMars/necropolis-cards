@@ -17,7 +17,7 @@ import { escapeHtml } from "./util.js";
 import { pickField } from "./i18n.js";
 import { slug } from "./builder/catalog.js";
 import { campaignStarted, treasureKind, lairMods } from "./builder/rules.js";
-import { label, itemName, fill } from "./builder/messages.js";
+import { label, itemName, fill, plural } from "./builder/messages.js";
 import {
   ensureCampaign, startCampaign, buyUpgrade, refundUpgrade, tickAmbition, completeAmbition,
   greaterOwed, rewardTargets, rollTreasure, treasureTable, giveTreasure, moveTreasure,
@@ -64,7 +64,7 @@ export function failText(act, err) {
     "amb-complete": "chooseRewardFirst", "ab-apply-malady": "chooseStatFirst",
     "ab-apply-rewards": "invalidDie", "ab-income": "invalidDie", "ab-purl": "invalidDie",
   }[act];
-  return k ? L(k) : `${L("actionFailed")} ${err?.message || err}`;
+  return k ? L(k) : L("actionFailed");
 }
 
 /** Above a Log button: what a deployed sellsword costs, or why it's free (p.74). */
@@ -197,9 +197,9 @@ export function campaignHtml(g, ev) {
     fold("ambitions", ambitionsPanel(g)),
     fold("treasures", treasuresPanel(g)),
     fold("upgrades", upgradesPanel(g), `${g.lair.upgrades.length} ${L("ownedCount")}`),
-    fold("improvements", improvementsPanel(g, ev), changes ? `${changes} ${L(changes === 1 ? "changesCount1" : "changesCount")}` : ""),
+    fold("improvements", improvementsPanel(g, ev), changes ? plural("changesCount", changes, lang()) : ""),
     fold("history", historyPanel(g)),
-    fold("log", battleLogPanel(g), `${g.history.length} ${L(g.history.length === 1 ? "battleCount1" : "battleCount")}`),
+    fold("log", battleLogPanel(g), plural("battleCount", g.history.length, lang())),
   ].join("");
 }
 
