@@ -118,3 +118,8 @@ Not checked against the book (pages not read): the 13 Wretched Undead trait name
 - A glossary test: for each row above marked ✓, the Spanish string contains the book's term; none contains "Esbirro", "Destrozad", "Viol", "Dist" once fixed.
 - One Fly spelling across `data/*.yaml` and `messages.js`.
 - Overflow: Spanish List view at 390 px with full "Violencia" and "A Distancia" headers; nothing cut.
+
+## 4. Fixed (2026-12-06)
+
+Problems 1 (List/cards/messages: M, Violencia, A Distancia, Movimiento in text; no "Mov", "Viol", "Dist", "A Dist."), 2 (Secuaz/Secuaces; Markets `effect_es` left as p. 72), 3 (Play: "Hecha añicos"), 5 (Play: "Activada", "activadas"), 6 (`cmpAp` "PA"), 7 (Canalización everywhere in `web/js`), 8 (`treasury` is now "Tesorería").
+Open: 4 (Fly "Vuelo" vs "Volar", owner decision), 9-13 unchanged. Data `_es` fields in `data/*.yaml` were not touched.

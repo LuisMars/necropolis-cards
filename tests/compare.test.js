@@ -33,7 +33,7 @@ test("the table lines up cost, card fields, cost change and rules", () => {
 test("fields no pinned row has are left out; Spanish follows the language", () => {
   const t = compareTable([{ value: "spells|spells/summon", key: "spells/summon", row: catalog.row("spells/summon"), price: "Gratis", fx: null }], "es");
   const labels = t.rows.map(r => r.label);
-  assert.ok(labels.includes("Escuela") && labels.includes("Canalizar"));
+  assert.ok(labels.includes("Escuela") && labels.includes("Canalización"));
   assert.ok(!labels.includes("Manos"));
   assert.deepEqual(compareFields("spells/summon").slice(0, 2), ["school", "ap"]);
 });

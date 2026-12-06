@@ -544,7 +544,7 @@ function changeSource(c, lang) {
 }
 
 const STAT_NAMES = {
-  ap: ["AP", "PA"], move: ["Move", "Mov"], violence: ["Violence", "Violencia"], ranged: ["Ranged", "A Dist."],
+  ap: ["AP", "PA"], move: ["Move", "Movimiento"], violence: ["Violence", "Violencia"], ranged: ["Ranged", "A Distancia"],
   hp: ["HP", "HP"], mana: ["Mana", "Maná"], spells: ["Spells", "Hechizos"],
 };
 const statName = (stat, lang) => (STAT_NAMES[stat] || [stat])[lang === "es" ? 1 : 0];

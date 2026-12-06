@@ -5,7 +5,7 @@
  *
  * All of it follows the Language setting. Spanish game terms follow the
  * official Spanish rulebook, as transcribed in the `_es` fields of data/*.yaml
- * (Séquito, esbirro, óbolos, Guarida, Mejora de la Guarida…). Item names come
+ * (Séquito, secuaz, óbolos, Guarida, Mejora de la Guarida…). Item names come
  * from the card rows (`name_es`), so they always match the printed cards.
  *
  * A label written "one|other" is a count: read it with `plural()`.
@@ -137,8 +137,8 @@ const UI = {
   cmpArmour:      ["Armour", "Armadura"],
   cmpEffect:      ["Effect", "Efecto"],
   cmpSchool:      ["School", "Escuela"],
-  cmpAp:          ["AP", "AP"],
-  cmpChannel:     ["Channel", "Canalizar"],
+  cmpAp:          ["AP", "PA"],
+  cmpChannel:     ["Channel", "Canalización"],
   cmpRestrictions:["Restrictions", "Restricciones"],
   done:           ["Done", "Hecho"],
   attacksShort:   ["Attacks", "Ataques"],
@@ -165,7 +165,7 @@ const UI = {
   greaterOwedNote: ["Greater treasures owed from ambitions: {n}. Claim them rather than rolling here.",
                     "Tesoros mayores pendientes por ambiciones: {n}. Reclámalos en vez de tirar aquí."],
   claimIt:        ["Claim it", "Reclamarlo"],
-  channelBonus:   ["+{n} channelling", "+{n} a canalizar"],
+  channelBonus:   ["+{n} channelling", "+{n} de canalización"],
   noMatches:      ["No matches", "Sin resultados"],
   addLeader:      ["Add a leader…", "Añadir un líder…"],
   duplicate:      ["Duplicate", "Duplicar"],
@@ -195,7 +195,7 @@ const UI = {
   linkCopied:     ["Companion App link copied.", "Enlace de la Companion App copiado."],
   addModel:       ["Add a model…", "Añadir una miniatura…"],
   leaders:        ["Leaders", "Líderes"],
-  minions:        ["Minions", "Esbirros"],
+  minions:        ["Minions", "Secuaces"],
   remove:         ["Remove", "Quitar"],
   modelName:      ["Model name", "Nombre de la miniatura"],
   affinity:       ["Keyword", "Palabra clave"],
@@ -231,8 +231,8 @@ const UI = {
   playReset:      ["Reset game", "Reiniciar partida"],
   playHp:         ["HP", "HP"],
   playAp:         ["AP", "PA"],
-  playActivated:  ["Activated", "Activado"],
-  playShattered:  ["Shattered", "Destrozado"],
+  playActivated:  ["Activated", "Activada"],
+  playShattered:  ["Shattered", "Hecha añicos"],
   playHpLose:     ["Lose 1 HP:", "Perder 1 HP:"],
   playHpRestore:  ["Restore 1 HP:", "Recuperar 1 HP:"],
   playApSpend:    ["Spend 1 AP:", "Gastar 1 PA:"],
@@ -241,7 +241,7 @@ const UI = {
   playManaBid:    ["Use 1 die:", "Usar 1 dado:"],
   playManaGain:   ["Gain 1 die:", "Ganar 1 dado:"],
   playOpen:       ["Play", "Jugar"],
-  playActivatedN: ["{n} of {total} activated", "{n} de {total} activados"],
+  playActivatedN: ["{n} of {total} activated", "{n} de {total} activadas"],
   // Header and navigation
   mainNav:        ["Main", "Principal"],
   navGatherings:  ["Gatherings", "Séquitos"],
@@ -454,14 +454,14 @@ const UI = {
   "field-header":       ["Header", "Cabecera"],
   "field-hp":           ["HP", "HP"],
   "field-keyword":      ["Keyword", "Palabra clave"],
-  "field-m":            ["Move", "Mov"],
+  "field-m":            ["Move", "Movimiento"],
   "field-mana":         ["Mana", "Maná"],
   "field-name":         ["Name", "Nombre"],
   "field-objectives":   ["Objectives", "Objetivos"],
   "field-range":        ["Range", "Alcance"],
   "field-restrictions": ["Restrictions", "Restricciones"],
   "field-reward":       ["Reward", "Recompensa"],
-  "field-rngd":         ["Ranged", "A Dist."],
+  "field-rngd":         ["Ranged", "A Distancia"],
   "field-school":       ["School", "Escuela"],
   "field-special":      ["Special", "Especial"],
   "field-special_rules":["Special rules", "Reglas especiales"],
@@ -484,7 +484,7 @@ const UI = {
   "cat-basic-leader-traits":     ["Basic Leader Traits", "Rasgos básicos de líder"],
   "cat-wretched-undead-traits":  ["Wretched Undead Traits", "Rasgos de No Muertos Miserables"],
   "cat-spells":                  ["Spells", "Hechizos"],
-  "cat-minions":                 ["Minions", "Esbirros"],
+  "cat-minions":                 ["Minions", "Secuaces"],
   "cat-melee-weapons":           ["Melee Weapons", "Armas cuerpo a cuerpo"],
   "cat-colossal-weapons":        ["Colossal Weapons", "Armas colosales"],
   "cat-ranged-weapons":          ["Ranged Weapons", "Armas a distancia"],
@@ -510,10 +510,10 @@ const UI = {
   "group-Reference":             ["Reference", "Referencia"],
   "group-Scenarios":             ["Scenarios", "Escenarios"],
   notStarted:     ["The campaign hasn't started. Starting it turns the obols left from the 300 into your treasury:",
-                   "La campaña no ha empezado. Al empezarla, los óbolos que sobran de los 300 pasan a tu tesoro:"],
+                   "La campaña no ha empezado. Al empezarla, los óbolos que sobran de los 300 pasan a tu tesorería:"],
   startCampaign:  ["Start campaign", "Empezar campaña"],
   alreadyBuilt:   ["Already built? Start its campaign", "¿Ya está creado? Empieza su campaña"],
-  treasury:       ["Treasury", "Tesoro"],
+  treasury:       ["Treasury", "Tesorería"],
   deployBase:     ["Base deployment limit", "Límite de despliegue base"],
   lairBonus:      ["from the lair", "por la Guarida"],
   fielded:        ["fielded", "desplegados"],
@@ -521,7 +521,7 @@ const UI = {
   oppHigher:      ["The opponent's deployment limit is 100 or more higher", "El límite de despliegue del rival supera al tuyo en 100 o más"],
   sinceLastBattle:["Since the last battle", "Desde la última batalla"],
   campaignShop:   ["Campaign started: equipment and minions added here are bought at Bazaar prices, and weapons or armour removed are sold for half (p.72).",
-                   "Campaña empezada: el equipo y los esbirros que añadas aquí se compran a precio del Bazar, y las armas o armaduras que quites se venden por la mitad (p.72)."],
+                   "Campaña empezada: el equipo y los secuaces que añadas aquí se compran a precio del Bazar, y las armas o armaduras que quites se venden por la mitad (p.72)."],
   "tx-buy":       ["Bought", "Comprado"],
   "tx-sell":      ["Sold", "Vendido"],
   "tx-recruit":   ["Recruited", "Reclutado"],
@@ -569,7 +569,7 @@ const UI = {
   addTreasure:    ["Add a treasure…", "Añadir un tesoro…"],
   improvements:   ["Model improvements", "Mejoras de las miniaturas"],
   improvementsHint: ["Every number with the changes behind it. Ambition changes are undone in the history below; malady changes with the Soul Binder. Campaign limits: AP +1, Move/Violence/Ranged +2, HP +5.",
-                   "Cada valor con los cambios que lo forman. Las ambiciones se deshacen en el historial de abajo; las dolencias, con el Remienda Almas. Límites de campaña: PA +1, Mov/Violencia/A Dist. +2, HP +5."],
+                   "Cada valor con los cambios que lo forman. Las ambiciones se deshacen en el historial de abajo; las dolencias, con el Remienda Almas. Límites de campaña: PA +1, Movimiento/Violencia/A Distancia +2, HP +5."],
   battleLog:      ["Battle log", "Registro de batallas"],
   date:           ["Date", "Fecha"],
   environment:    ["Environment", "Entorno"],
@@ -643,7 +643,7 @@ const UI = {
   bothAgree:      ["Both players agree to a dread omen", "Ambos jugadores acuerdan un augurio siniestro"],
   rerollOmen:     ["Reroll (Read the Omens)", "Repetir (Leer los Augurios)"],
   afterBattleLead:["When a game ends, run the after-battle steps here. The Bazaar and the next scenario are below, open any time.", "Cuando acabe una partida, sigue aquí los pasos tras la batalla. El Bazar y el próximo escenario están abajo, siempre disponibles."],
-  treasuryAndBattle: ["Treasury and next battle", "Tesoro y próxima batalla"],
+  treasuryAndBattle: ["Treasury and next battle", "Tesorería y próxima batalla"],
   ownedCount:     ["owned", "compradas"],
   changesCount:   ["changes", "cambios"],
   changesCount1:  ["change", "cambio"],
@@ -675,9 +675,9 @@ const UI = {
   makeActive:     ["Make active", "Activar"],
   inactiveProgress: ["Progress on inactive ambitions", "Progreso de ambiciones inactivas"],
   ap:             ["AP", "PA"],
-  move:           ["Move", "Mov"],
+  move:           ["Move", "Movimiento"],
   violence:       ["Violence", "Violencia"],
-  ranged:         ["Ranged", "A Dist."],
+  ranged:         ["Ranged", "A Distancia"],
   hp:             ["HP", "HP"],
   // Errors campaign.js throws (`err.code`), for the UI to show.
   invalidDie:     ["Enter each die as a whole number from 1 to 10.", "Introduce cada dado como un número entero del 1 al 10."],
@@ -709,7 +709,7 @@ const UI = {
   // Names for fields that show no label
   itemToBuy:      ["Item to buy", "Objeto a comprar"],
   buyFor:         ["Buy for", "Comprar para"],
-  minionToRecruit:["Minion to recruit", "Esbirro a reclutar"],
+  minionToRecruit:["Minion to recruit", "Secuaz a reclutar"],
   treasureFor:    ["Give {item} to", "Dar {item} a"],
   // Import
   backupReplacedDraft: ["Its unsaved changes on this device were replaced by the backup.",
@@ -799,7 +799,7 @@ export function describe(w, catalog, lang = "en") {
     case "duplicate-greater":   return es ? "Los tesoros mayores que lleve un líder deben ser distintos." : "A leader's greater treasures must be different.";
     case "deployment-cap":      return es ? `Límite de despliegue ${p.limit}; el máximo es ${p.max}.` : `Deployment limit ${p.limit}; the most it can reach is ${p.max}.`;
     case "too-many-sellswords": return es ? `${p.count} ${p.count === 1 ? "mercenario desplegado" : "mercenarios desplegados"}; solo se permite 1 por escenario.` : `${p.count} ${p.count === 1 ? "sellsword" : "sellswords"} fielded; only 1 per scenario.`;
-    case "treasury-negative":   return es ? `El tesoro está en ${p.treasury} óbolos. Vende algo o deshaz una compra para volver a 0 o más.`
+    case "treasury-negative":   return es ? `La tesorería está en ${p.treasury} óbolos. Vende algo o deshaz una compra para volver a 0 o más.`
                                           : `The treasury is at ${p.treasury} obols. Sell something or undo a purchase to get back to 0 or more.`;
     case "duplicate-upgrade":   return es ? `${item} solo puede comprarse una vez.` : `${item} can only be bought once.`;
     case "channel-spell-missing": return es ? `El líder ya no conoce ${item}, el hechizo con +1 a canalizar.`

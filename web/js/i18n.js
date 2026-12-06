@@ -24,7 +24,7 @@
 export const LABELS = {
   // Profile banner defaults (overridden by a model name when one is set).
   "Leader":    "Líder",
-  "Minion":    "Esbirro",
+  "Minion":    "Secuaz",
   "Sellsword": "Mercenario",
   "Equipment": "Equipo",
 
@@ -33,9 +33,9 @@ export const LABELS = {
 
   // Stat-block labels (leader / minion / sellsword frames).
   "AP":       "PA",
-  "Move":     "Mov",
+  "Move":     "M",
   "Violence": "Violencia",
-  "Ranged":   "A Dist.",
+  "Ranged":   "A Distancia",
 
   // Meta-row labels.
   "COST": "COSTE",
@@ -129,16 +129,16 @@ export const ROSTER = {
   attacksAbbr:   { en: "A",              es: "Atq" },
   damageAbbr:    { en: "D",              es: "Dñ" },
   apAbbr:        { en: "AP",             es: "PA" },
-  moveAbbr:      { en: "Mov",            es: "Mov" },
-  violAbbr:      { en: "Viol",           es: "Viol" },
-  rngdAbbr:      { en: "Rngd",           es: "Dist" },
+  moveAbbr:      { en: "Mov",            es: "M" },
+  violAbbr:      { en: "Viol",           es: "Violencia" },
+  rngdAbbr:      { en: "Rngd",           es: "A Distancia" },
   hpAbbr:        { en: "HP",             es: "HP" },
   manaAbbr:      { en: "Mana",           es: "Maná" },
   model:         { en: "MODEL",          es: "MINIATURA" },
   stats:         { en: "STATS",          es: "ATRIBUTOS" },
   gear:          { en: "GEAR",           es: "EQUIPO" },
-  channelAbbr:   { en: "CH",             es: "Can" },
-  channelling:   { en: "channelling",    es: "a canalizar" },
+  channelAbbr:   { en: "CH",             es: "Canalización" },
+  channelling:   { en: "channelling",    es: "de canalización" },
   page:          { en: "Page",           es: "Página" },
   of:            { en: "of",             es: "de" },
   // Roster screen only (never printed).
