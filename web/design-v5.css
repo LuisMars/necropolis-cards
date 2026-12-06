@@ -61,6 +61,11 @@
     outline:2px solid var(--nc-bone);outline-offset:2px;
   }
   main{max-width:1520px;padding:var(--s4) var(--s5)}
+  /* One sheet: the builder is at most 72rem wide and centred; text fields and prose keep a measure.
+     The Library grid and the print queue keep the wide main. */
+  .tab[data-tab="builder"]{max-width:72rem;margin-inline:auto}
+  #bd-body .bd-ghead input.bd-gname,#bd-body .bd-model-head input[type=text].bd-model-name{max-width:34rem}
+  #bd-body .bd-hint,#bd-body ul.bd-warn{max-width:36rem}
   /* Native selects keep their keyboard/AT behavior.
      15px chevron is centered in a reserved 44px end cap. */
   #bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
