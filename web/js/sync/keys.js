@@ -18,6 +18,7 @@ export const KEYS = {
   "necropolis-ui-saveink-v1":          { sync: false, note: "light-ink card printing on this device" },
   "necropolis-ui-route-v1":             { sync: false, note: "which tab this device last showed" },
   "necropolis-builder-fold-v1":         { sync: false, note: "which model cards and lists are folded: interface state of this device, per model uid; never in a gathering, export or link" },
+  "necropolis-builder-play-v1":         { sync: false, note: "play mode tally (turn, HP lost, AP spent, activated) per gathering id and model uid: this device only, never in a gathering" },
   "necropolis-sync-v1":                 { sync: false, note: "sync's own bookkeeping (user name, revisions)" },
   "necropolis-sync-backups-v1":         { sync: false, note: "local copies of data a sync replaced" },
 };
@@ -34,6 +35,7 @@ export const LS = {
   palette: "necropolis-ui-palette-v56",
   rosterSkip: "necropolis-ui-roster-skip-v1",
   fold: "necropolis-builder-fold-v1",
+  play: "necropolis-builder-play-v1",
   meta: "necropolis-sync-v1",
   backups: "necropolis-sync-backups-v1",
 };

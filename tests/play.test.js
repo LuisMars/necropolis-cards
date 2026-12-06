@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as P from "../web/js/builder/play.js";
+
+const base = () => P.clean({ turn: 1, models: {} }, ["a", "b"]);
+
+test("HP lost and AP spent clamp to the model's maximum and restore", () => {
+  let s = P.loseHp(base(), "a", 3, 5);
+  assert.equal(P.hpLeft(s, "a", 5), 2);
+  s = P.loseHp(s, "a", 9, 5);
+  assert.equal(P.hpLeft(s, "a", 5), 0);
+  assert.ok(P.isShattered(s, "a", 5));
+  s = P.loseHp(s, "a", -99, 5);
+  assert.equal(P.hpLeft(s, "a", 5), 5);
+  assert.deepEqual(s.models, {});
+  s = P.spendAp(P.spendAp(base(), "b", 1, 2), "b", 5, 2);
+  assert.equal(P.apLeft(s, "b", 2), 0);
+});
+
+test("next turn clears activated and AP, keeps HP lost, adds one turn", () => {
+  let s = P.loseHp(base(), "a", 2, 10);
+  s = P.spendAp(s, "a", 1, 2);
+  s = P.toggleActivated(s, "a");
+  s = P.toggleActivated(P.spendAp(s, "b", 2, 2), "b");
+  const n = P.nextTurn(s);
+  assert.equal(n.turn, 2);
+  assert.deepEqual(n.models, { a: { hp: 2 } });
+  assert.equal(s.turn, 1, "input not mutated");
+  assert.equal(P.activatedCount(s, ["a", "b"]), 2);
+});
+
+test("lurk: a model activated again keeps its spent AP until the turn ends", () => {
+  let s = P.spendAp(base(), "a", 1, 2);
+  s = P.toggleActivated(s, "a");
+  s = P.toggleActivated(s, "a");
+  assert.equal(P.apLeft(s, "a", 2), 1);
+});
+
+test("reset gives turn 1 and an empty state", () => {
+  const s = P.nextTurn(P.loseHp(base(), "a", 1, 3));
+  assert.ok(!P.isFresh(s));
+  assert.ok(P.isFresh(P.reset()));
+});
+
+test("clean drops removed models and bad values", () => {
+  const s = P.clean({ turn: "x", models: { a: { hp: -4, ap: 2.7, act: 1 }, gone: { hp: 1 }, b: null } }, ["a", "b"]);
+  assert.equal(s.turn, 1);
+  assert.deepEqual(s.models, { a: { ap: 2, act: 1 } });
+  assert.deepEqual(P.clean(null, ["a"]), { turn: 1, models: {} });
+});

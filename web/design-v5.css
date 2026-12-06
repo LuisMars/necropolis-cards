@@ -1214,3 +1214,21 @@
   .bd-draft{bottom:var(--nc-botbar-h)}
   html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
 }
+
+/* Play view: tally of turn, HP, AP and activated models. Palette variables only. */
+@media screen {
+  .bd-play-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}
+  .bd-play-turn{font-size:1.25rem;margin-right:auto}
+  .bd-play-count{color:var(--nc-secondary)}
+  .bd-play-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .bd-play-row{border:1px solid var(--nc-line);background:var(--nc-raised);border-radius:3px;padding:10px 12px;display:grid;gap:6px}
+  .bd-play-row.done{opacity:.7}
+  .bd-play-row.shattered .bd-play-name{text-decoration:line-through}
+  .bd-play-name{margin:0;font-size:1.05rem}
+  .bd-play-tag{color:var(--nc-error);font-size:.8rem}
+  .bd-play-ctl{display:flex;align-items:center;gap:8px}
+  .bd-play-lbl{min-width:2.5em;color:var(--nc-secondary)}
+  .bd-play-val{min-width:3.5em;text-align:center;font-size:1.25rem}
+  .bd-play-of{color:var(--nc-secondary);font-size:.85rem;font-weight:normal}
+  .bd-play-btn{min-height:var(--nc-target);min-width:var(--nc-target)}
+}

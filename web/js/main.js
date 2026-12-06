@@ -45,6 +45,7 @@ const L = (k) => label(k, state.lang || "en");
 const ROUTES = {
   "gatherings":          { dest: "gatherings", tabs: ["builder"], view: "gathering" },
   "gatherings/campaign": { dest: "gatherings", tabs: ["builder"], view: "campaign" },
+  "gatherings/play":     { dest: "gatherings", tabs: ["builder"], view: "play" },
   "gatherings/roster":   { dest: "gatherings", tabs: ["builder", "warband"], view: "roster", part: "sheet" },
   "gatherings/roster/list": { dest: "gatherings", tabs: ["builder", "warband"], view: "roster", part: "list" },
   "gatherings/roster/cards": { dest: "gatherings", tabs: ["builder", "warband"], view: "roster", part: "cards" },
