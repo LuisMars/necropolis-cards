@@ -4,12 +4,12 @@ Adapted from `sword-weirdos/builder/research/ux-best-practices.md` (sources and 
 
 ## How Necropolis differs from a points-list game
 
-- **Two budgets, not one.** 300 obols to build, 350 to deploy, and the roster may be worth more than either (p. 17). A single "points used / limit" bar misleads. [NEC]
-- **Few models, deep models.** 1–8 models (p. 6), each with a keyword, traits, gear, and for the leader spells and a mana split. Model cards carry the weight, not a long list. [NEC]
-- **Lower is better for two stats.** Violence and Ranged are target numbers (7+ → 6+ is an improvement). Every modifier must show the result, not only "+1". [NEC]
-- **A campaign changes the same gathering for months.** Treasury replaces the 300 budget; maladies, ambitions, lair upgrades and treasures change stats. Losing a save loses a campaign, not a list. [NEC]
-- **The rules are a WIP PDF with errors** (its own example on p. 18 is 10 obols out). Warn, never block, and cite the page so a player can check. [NEC]
-- **It is used at the table.** HP, AP, activations and a shared mana pool are tracked every turn on a phone lying on a table edge. [NEC]
+- Two budgets, not one. 300 obols to build, 350 to deploy, and the roster may be worth more than either (p. 17). A single "points used / limit" bar misleads. [NEC]
+- Few models, deep models. 1–8 models (p. 6), each with a keyword, traits, gear, and for the leader spells and a mana split. Model cards carry the weight, not a long list. [NEC]
+- Lower is better for two stats. Violence and Ranged are target numbers (7+ → 6+ is an improvement). Every modifier must show the result, not only "+1". [NEC]
+- A campaign changes the same gathering for months. Treasury replaces the 300 budget; maladies, ambitions, lair upgrades and treasures change stats. Losing a save loses a campaign, not a list. [NEC]
+- The rules are a WIP PDF with errors (its own example on p. 18 is 10 obols out). Warn, never block, and cite the page so a player can check. [NEC]
+- It is used at the table. HP, AP, activations and a shared mana pool are tracked every turn on a phone lying on a table edge. [NEC]
 
 ## 1. Always-visible state
 

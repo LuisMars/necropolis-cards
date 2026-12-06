@@ -626,7 +626,7 @@ const UI = {
   markets:        ["Markets", "Mercados"],
   bazaarT:        ["The Bazaar", "El Bazar"],
   nextScenarioT:  ["Next scenario", "Próximo escenario"],
-  nextScenarioHint: ["Roll or pick the next battle's environment and mission. The after-battle steps fill the battle from it.", "Tira o elige el entorno y la misión de la próxima batalla. Los pasos tras la batalla rellenan la batalla con ellos."],
+  nextScenarioHint: ["Roll or pick the next battle's environment and mission. The after-battle steps use them.", "Tira o elige el entorno y la misión de la próxima batalla. Los pasos tras la batalla los usan."],
   buyGear:        ["Buy", "Comprar"],
   forModel:       ["for", "para"],
   recruit:        ["Recruit", "Reclutar"],
