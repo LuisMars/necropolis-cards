@@ -433,6 +433,7 @@ const UI = {
   printOptions:   ["Options:", "Opciones:"],
   optGap:         ["Gap between cards", "Separación"],
   optBacks:       ["Card backs", "Reversos"],
+  inkShort:       ["Save ink", "Ahorrar tinta"],
   inkToggle:      ["Save ink (no banner, watermark or splotches)", "Ahorrar tinta (sin banner, marca de agua ni manchas)"],
   optInk:         ["Save ink", "Ahorrar tinta"],
   optNeed:        ["Only what I still need", "Solo lo que falta"],

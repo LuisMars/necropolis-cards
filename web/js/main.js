@@ -305,8 +305,8 @@ window.addEventListener("beforeprint", () => {
   // sheets. `printing-warband` is what the print CSS keys off.
   const roster = ROUTES[current]?.dest === "gatherings";
   document.body.classList.toggle("printing-warband", roster);
-  // The roster sheet is A4 only; card sheets follow the chosen paper.
-  applyPageSize(roster && ROUTES[current].part !== "cards" ? "a4" : paper());
+  // Roster sheet, List and card sheets all follow the chosen paper.
+  applyPageSize(paper());
   renderPrint();
 });
 
@@ -320,7 +320,7 @@ initLibrary({ onChange });
 initWarband();
 initSwipe();
 initBuilder({ onChange, navigate, onRender: syncRoster, rosterInfo, setRosterSkip });
-initPrint({ onChange });
+initPrint({ onChange, onPaper: () => { renderWarband(); renderRosterParts(); } });
 // "Only what I still need" changes how many cards print.
 $("need-toggle").addEventListener("change", refreshHeader);
 
