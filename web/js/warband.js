@@ -26,7 +26,7 @@ import { paper } from "./print.js";
 import { pageMm } from "./paper.js";
 import { ownRuleText } from "./builder/appjson.js";
 
-const $summary   = $("wb-summary");
+const $summary   = $("wb-summary");   // gone since K7: the strip and the page carry the figures
 const $pagesWrap = $("wb-pages");
 /** Printing it is the header's Print roster button (main.js), which sets
  *  `printing-warband` on <body>; it comes off again after the dialog. */
@@ -402,6 +402,7 @@ function obols(n, lang) {
 }
 
 function renderSummary(roster) {
+  if (!$summary) return;
   const lang = state.lang || "en";
   if (!roster) {
     $summary.innerHTML = `<span class="wb-empty">${t("noGathering", lang)}</span>`;

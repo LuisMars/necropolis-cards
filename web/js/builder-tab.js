@@ -839,12 +839,16 @@ function rosterBarHtml(g) {
   const cards = info.part === "cards" ? `
         <label class="bd-check"><input type="checkbox" data-act="roster-skip" data-fid="roster-skip"${info.skip ? " checked" : ""}> ${esc(L("skipOwned"))}</label>
         <span class="bd-roster-count">${esc(L("cardsSheets").replace("{cards}", info.cards).replace("{sheets}", info.sheets))}</span>` : "";
+  // One strip: the switch, then the options of the chosen part. Paper, Save
+  // ink, the print button and the "Before you print" box are static nodes that
+  // main.js moves into the slot after each redraw (they keep their listeners).
   return `
-    <div class="bd-roster-bar">
+    <div class="bd-roster-bar roster-strip" role="group" aria-label="${esc(L("rosterPart"))}">
       <div class="bd-roster-actions">
         <div class="bd-views nav-local" role="group" aria-label="${esc(L("rosterPart"))}">${b("sheet", "gatherings/roster", "rosterSheet")}${b("list", "gatherings/roster/list", "rosterList")}${b("cards", "gatherings/roster/cards", "rosterCards")}</div>
         ${boxes}${cards}
         ${queueButtonHtml(g)}
+        <span class="roster-slot" id="roster-slot"></span>
         ${status ? `<div class="bd-status" role="status">${status}</div>` : ""}
       </div>
     </div>`;
@@ -940,7 +944,7 @@ function gatheringHeadHtml(g, ev) {
           <select data-act="lair-pick" data-fid="g-lair-pick" aria-label="${esc(L("pickLair"))}"><option value="">${esc(L("pickLairShort"))}</option>${lairs}</select>
         </div>
       </div>` : ""}
-      <dl class="bd-figs">${figures}</dl>
+      ${view === "roster" ? "" : `<dl class="bd-figs">${figures}</dl>`}
       ${first && full ? `<p class="bd-hint">${over ? "" : `${esc(L("firstBuildNote"))} `}<button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button></p>` : ""}
       ${warnings}
       <div class="bd-actions">
