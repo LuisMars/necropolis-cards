@@ -138,5 +138,11 @@ test("K8/L2 one structural breakpoint: every screen width query is 860 px", () =
   }
   assert.deepEqual([...widths], [860]);
 });
-test.todo("K5/L1 one sheet width");
+test("K5/L3 totals band is fixed to the bottom and holds the draft actions", () => {
+  const css = read("../web/design-v5.css"), tab = read("../web/js/builder-tab.js");
+  assert.match(css, /\.bd-bar\{\s*position:fixed;[^}]*bottom:0/);
+  assert.doesNotMatch(css, /\.bd-bar\{[^}]*white-space:nowrap/);
+  assert.match(tab, /\$\{draftHtml\(g\)\}\s*<div class="bd-bar-row">/);
+  assert.match(css, /\.bd-bar\{bottom:var\(--nc-botbar-h\)/);
+});
 test.todo("N5 every label on the printed roster is the screen's label for that figure");

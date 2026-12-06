@@ -700,12 +700,12 @@
     .bd-side .bd-add-model{border-top:0;padding-top:var(--s2);margin-top:0}
   }
   @media (max-width:860px){
-    /* The jump row: one scrolling line that sticks under the summary bar (48px).
+    /* The jump row: one scrolling line that sticks under the header.
        The aside dissolves so the list's containing block is the whole layout. */
     .bd-layout{display:flex;flex-direction:column}
     .bd-layout > *,.bd-side .bd-nav-list{min-width:0;max-width:100%}
     .bd-side,.bd-side .bd-nav{display:contents}
-    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--nc-bar-h,48px));z-index:7;margin:0 0 var(--s2);padding:var(--s2);
+    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--s2));z-index:7;margin:0 0 var(--s2);padding:var(--s2);
       flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--nc-surface);border:1px solid var(--nc-line-soft);border-radius:0}
     .bd-side .bd-nav-list > li{flex:none}
     .bd-side .bd-add-model{order:-1;margin:0 0 var(--s2);padding:0;border:0}
@@ -1027,24 +1027,17 @@
   /* Draft bar: sticky at the foot of #bd-body, a neutral raised surface with a
      top rule (not a rule warning). Below the header menus and dialogs. */
   .bd-draft{
-    position:sticky;bottom:0;z-index:5;margin:var(--s4) 0 0;
-    display:flex;align-items:center;gap:var(--s2) var(--s3);
-    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-    background:var(--nc-raised);border-top:1px solid var(--nc-line);
+    display:flex;align-items:center;gap:var(--s2) var(--s3);padding:var(--s1) 0;
+    border-bottom:1px solid var(--nc-line-soft);
   }
-  /* The bar lives after every tab (Roster is a sibling of the Builder), so its
-     sticky range covers the roster pages too; it shows only with the Builder. */
-  #bd-draft-slot{display:contents}
-  main:not(:has(> section.tab.active[data-tab="builder"])) #bd-draft-slot{display:none}
   .bd-draft p{margin:0;flex:1 1 auto;font-size:var(--fs-s);color:var(--nc-bone)}
   .bd-draft button{min-height:44px;min-width:44px}
   .bd-draft .short{display:none}
-  html:has(.bd-draft){scroll-padding-bottom:84px}
   .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:0;
     background:var(--nc-bone);border:2px solid var(--nc-surface);box-shadow:0 0 0 1px var(--nc-bone);vertical-align:middle}
 }
 @media screen and (max-width:860px) {
-  .bd-draft{gap:var(--s2);padding-left:var(--s3);padding-right:var(--s3)}
+  .bd-draft{gap:var(--s2)}
   .bd-draft p{font-size:var(--fs-s)}
   .bd-draft .long{display:none}
   .bd-draft .short{display:inline}
@@ -1123,40 +1116,52 @@
 }
 @media print{dialog.settings-sheet,dialog.nc-dialog{display:none !important}}
 /* ==== Summary bar (own block) ====================================================
- * Sticks to the top of the viewport in the Gathering, Campaign and Roster views:
- * spend against budget (or treasury), model count, warning count. Wide: it sticks
- * under the sticky header, whose height library.js publishes as --nc-header-h
- * (0 on phones, where the header scrolls away). Below dialogs, menus, the select
- * sheet and the header (z-index 10); above the page and the draft bar (5). */
+ * One band fixed to the foot of the sheet (72rem, centred) in the Gathering,
+ * Campaign, Roster and Play views. Row 1 (only while a draft exists): the draft
+ * message with Undo, Save and Discard. Row 2: cells with the number over its
+ * label: spent of limit (or treasury), models, problems (or "Valid list"), Play.
+ * On a phone it sits above the bottom nav (--nc-botbar-h). library.js publishes
+ * the header height as --nc-header-h; builder-tab.js measures the band's height
+ * into --nc-bar-h. Below dialogs, menus and the select sheet; above the page. */
 @media screen {
   .bd-bar{
-    position:sticky;top:var(--nc-header-h,0px);z-index:8;box-sizing:border-box;
-    display:flex;align-items:center;gap:0 var(--s3);height:48px;margin:0 0 var(--s3);padding:0 var(--s3);
-    background:var(--nc-raised);border:1px solid var(--nc-line-soft);border-radius:0;
-    font-size:var(--fs-s);color:var(--nc-secondary);white-space:nowrap;overflow:hidden;
+    position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:8;box-sizing:border-box;
+    width:min(100%,72rem);display:flex;flex-direction:column;margin:0;
+    padding:0 var(--s3) env(safe-area-inset-bottom);
+    background:var(--nc-raised);border:1px solid var(--nc-line);border-bottom:0;border-radius:0;
+    font-size:var(--fs-s);color:var(--nc-secondary);
   }
+  .bd-bar-row{display:flex;align-items:stretch;gap:0 var(--s3);min-height:52px}
   .bd-bar b{color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
-  .bd-bar-cost{display:flex;align-items:center;gap:var(--s1);flex:1 1 auto;min-width:0}
-  .bd-bar .bd-meter{display:inline-block;width:60px;height:4px;margin:0 0 0 var(--s1);background:var(--nc-line-soft);flex:none}
+  .bd-bar-cost,.bd-bar-models,.bd-bar-warn,.bd-bar-ok{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
+  .bd-bar-cost{flex:1 1 auto}
+  .bd-bar-cost > b{font-size:var(--fs-m)}
+  .bd-bar-models,.bd-bar-warn,.bd-bar-ok{flex:none;align-items:center;text-align:center}
+  .bd-bar-models b{font-size:var(--fs-m)}
+  .bd-bar-lbl{display:block;font-size:var(--fs-s);overflow-wrap:anywhere}
+  .bd-bar-num{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--fs-m)}
+  .bd-bar .bd-meter{display:block;width:60px;max-width:100%;height:4px;margin:var(--s1) 0 0;background:var(--nc-line-soft)}
   .bd-bar .bd-meter span{display:block;height:100%;background:var(--nc-bone)}
   .bd-bar-cost.over b,.bd-bar-over{color:var(--nc-error)}
   .bd-bar-cost.over .bd-meter span{background:var(--nc-error)}
   .bd-bar-over{font-weight:700}
-  .bd-bar-models{flex:none}
-  .bd-bar-warn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);flex:none;
-    min-height:44px;min-width:44px;margin-right:-8px;padding:0 var(--s2);background:transparent;border:0;
-    cursor:pointer;color:var(--nc-warning);font:inherit}
+  .bd-bar-warn{min-height:44px;min-width:44px;padding:0 var(--s2);background:transparent;border:0;cursor:pointer;color:var(--nc-warning);font:inherit}
   .bd-bar-warn b{color:inherit}
-  .bd-bar-play{flex:none;min-height:44px;min-width:44px;padding:0 var(--s3);background:transparent;border:1px solid var(--nc-line);border-radius:0;color:inherit;font:inherit;cursor:pointer}
-  .bd-bar-play.on{background:var(--nc-raised);font-weight:700}
-  .bd-bar-ok{display:inline-flex;align-items:center;flex:none;color:var(--nc-secondary)}
-  html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
-  .bd-side{top:calc(var(--nc-header-h,0px) + 60px);max-height:calc(100vh - var(--nc-header-h,0px) - 76px)}
+  .bd-bar-warn .bd-bar-lbl{color:var(--nc-secondary)}
+  .bd-bar-play{flex:none;align-self:center;min-height:44px;min-width:44px;padding:0 var(--s3);background:transparent;border:1px solid var(--nc-line);border-radius:0;color:inherit;font:inherit;cursor:pointer}
+  .bd-bar-play.on{background:var(--nc-surface);font-weight:700}
+  .bd-bar-ok{color:var(--nc-secondary)}
+  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-bar-h,0px) + 16px)}
+  .tab[data-tab="builder"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
+  .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - var(--nc-bar-h,0px) - 32px)}
+  /* Toast and update notice rise above the band while the Builder shows it. */
+  html:has(main > section.tab.active[data-tab="builder"] .bd-bar){--nc-stack-h:var(--nc-bar-h,0px)}
+  .nc-update,.nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px)}
   @media (max-width:860px){
-    .bd-bar{padding:0 var(--s3);gap:0 var(--s3);font-size:var(--fs-s)}
-    .bd-bar .bd-meter{width:32px}
-    .bd-bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding-top:var(--s1);padding-bottom:var(--s1)}
-    .bd-bar-cost{flex-wrap:wrap}
+    .bd-bar{bottom:var(--nc-botbar-h);width:100%;padding-bottom:0;border-left:0;border-right:0}
+    .bd-bar-row{gap:0 var(--s2)}
+    .bd-bar .bd-meter{width:100%}
+    html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
   }
 }
 @media print{.bd-bar{display:none !important}}
@@ -1285,9 +1290,8 @@
   .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
   footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
-  .bd-draft{bottom:var(--nc-botbar-h)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px);left:12px;right:12px;transform:none;max-width:none}
-  html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
+  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 12px);left:12px;right:12px;transform:none;max-width:none}
+  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-botbar-h) + var(--nc-bar-h,0px) + 16px)}
 }
 
 /* Play view: tally of turn, HP, AP and activated models. Palette variables only. */

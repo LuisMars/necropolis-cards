@@ -58,6 +58,8 @@ const UI = {
   rosterValue:    ["Model value", "Valor de las miniaturas"],
   deploymentLimit:["Deployment limit", "Límite de despliegue"],
   modelsLabel:    ["Models", "Miniaturas"],
+  problemsBar:    ["Problem|Problems", "Problema|Problemas"],
+  validBar:       ["Valid list", "Lista válida"],
   modelsBar:      ["Model|Models", "Miniatura|Miniaturas"],
   warningsAll:    ["{n} problem: show it|{n} problems: show them all", "{n} problema: verlo|{n} problemas: verlos todos"],
   warningsGo:     ["{n} problem: go to it|{n} problems: go to the first one", "{n} problema: ir a él|{n} problemas: ir al primero"],

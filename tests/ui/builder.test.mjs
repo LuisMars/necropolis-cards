@@ -1373,11 +1373,13 @@ test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus n
   await page.waitForTimeout(100);
   const box = await page.locator(".bd-draft").boundingBox();
   assert.ok(box.y >= 0 && box.y + box.height <= 801, "bar is in view");
-  assert.ok(box.y + box.height >= 790 - 56, "bar sits on the bottom edge, above the 56 px bottom bar");
+  assert.ok(box.y + box.height >= 790 - 56 - 60, "draft row sits in the band above the 56 px bottom bar");
   const btns = await page.locator(".bd-draft button:visible").evaluateAll(b => b.map(x => x.getBoundingClientRect().height));
   assert.equal(btns.length, 3, "Undo, Save, Discard");
   for (const h of btns) assert.ok(h >= 43.5);
   assert.ok(box.height < 80, "one compact row");
+  const band = await page.locator(".bd-bar").boundingBox();
+  assert.ok(band.y <= box.y + 1 && band.y + band.height >= box.y + box.height - 1, "the draft row is inside the totals band");
 
   // A focused field is never behind the bar.
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -1410,8 +1412,8 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   await page.waitForTimeout(150);
   const bar = page.locator(".bd-bar");
   const box = await bar.boundingBox();
-  assert.ok(box.y >= -0.5 && box.y <= 1, "bar is at the top of the viewport");
-  assert.ok(box.height <= 100, "at most two compact rows (it wraps rather than overlapping)");
+  assert.ok(box.y + box.height <= 844 - 56 + 1 && box.y + box.height >= 844 - 56 - 1, "bar sits on the bottom nav (56 px)");
+  assert.ok(box.height <= 100, "one compact row (cells wrap rather than overlapping)");
   const text = await text_(bar);
   assert.match(text, /345 of 300 obols/);
   assert.match(await text_(bar.locator(".bd-bar-over")), /^Over$/);       // not colour alone
@@ -1427,10 +1429,10 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   await page.waitForTimeout(200);
   const at = await page.evaluate(() => {
     const a = document.activeElement, r = a.getBoundingClientRect();
-    return { warn: !!a.closest(".bd-warn, .bd-sum"), top: r.top, bar: document.querySelector(".bd-bar").getBoundingClientRect().bottom };
+    return { warn: !!a.closest(".bd-warn, .bd-sum"), top: r.top, bar: 0 };
   });
   assert.ok(at.warn, "focus is on the warnings");
-  assert.ok(at.top >= at.bar - 1, "the warning is not under the bar");
+  assert.ok(at.top >= at.bar - 1 && at.top < 844 - 100, "the warning is on screen, clear of the bottom band");
   // Print: no bar.
   await page.emulateMedia({ media: "print" });
   assert.equal(await bar.isVisible(), false);

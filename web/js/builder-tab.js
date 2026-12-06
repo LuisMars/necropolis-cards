@@ -808,7 +808,7 @@ function draw() {
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
       </div>`;
   }
-  $draft.innerHTML = draftHtml(g);
+  $draft.innerHTML = "";
   watchModels();
   syncRequired($body);
 
@@ -828,12 +828,12 @@ function draw() {
 /* The summary bar wraps on a phone, so the jump row sticks under its real height. */
 function measureBar() {
   const bar = document.querySelector(".bd-bar");
-  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 48}px`);
+  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 0}px`);
 }
 window.addEventListener("resize", measureBar);
 
 /**
- * The bar that sticks to the top of the viewport in every view: the same
+ * The bar fixed to the bottom of the sheet (merged with the draft actions) in every view: the same
  * figures the header opens with (spend against the first build's budget, or
  * the treasury once the campaign has started), the model count and the
  * warning count. Only the warning count is a button. It has no live region:
@@ -845,17 +845,20 @@ function summaryBarHtml(g, ev) {
   const over = first ? ev.total > ev.budget : Number(g.treasury) < 0;
   const pct = first ? Math.min(100, Math.round(ev.total / ev.budget * 100)) : 0;
   const cost = first
-    ? `<b>${ev.total}</b> ${esc(L("of"))} ${ev.budget} ${esc(L("obols"))}<span class="bd-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`
-    : `<span class="bd-bar-lbl">${esc(L("treasury"))}</span> <b>${Number(g.treasury) || 0}</b> ${esc(L("obols"))}`;
+    ? `<b>${ev.total}</b> <span class="bd-bar-lbl">${esc(L("of"))} ${ev.budget} ${esc(L("obols"))}</span><span class="bd-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`
+    : `<b>${Number(g.treasury) || 0} ${esc(L("obols"))}</b> <span class="bd-bar-lbl">${esc(L("treasury"))}</span>`;
   const n = ev.warnings.length;
   return `
     <section class="bd-bar" aria-label="${esc(L("summary"))}">
-      <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? ` <strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
-      <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
-      <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
-      ${n
-        ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}">${icon("triangle-alert")}<b>${n}</b></button>`
-        : `<span class="bd-bar-ok">${icon("check")}<span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}
+      ${draftHtml(g)}
+      <div class="bd-bar-row">
+        <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? ` <strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
+        <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
+        ${n
+          ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}"><span class="bd-bar-num">${icon("triangle-alert")}<b>${n}</b></span><span class="bd-bar-lbl">${esc(plural("problemsBar", n, lang()))}</span></button>`
+          : `<span class="bd-bar-ok"><span class="bd-bar-num">${icon("check")}</span><span class="bd-bar-lbl">${esc(L("validBar"))}</span><span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}
+        <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
+      </div>
     </section>`;
 }
 
