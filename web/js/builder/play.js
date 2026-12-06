@@ -6,7 +6,7 @@
  * turn ends (p.7). A model spends AP on actions; Lurk ends its activation, and
  * it may activate again later in the turn WITHOUT restoring AP (p.8). So AP
  * spent and "activated" both clear on a new turn, and HP lost does not. A model
- * at 0 HP is Shattered (p.9).
+ * at 0 HP is Shattered (p.10).
  *
  * The state lives beside a gathering, keyed by its id and by model uid, never
  * inside the gathering. Mana dice are a pool shared by the gathering, not per

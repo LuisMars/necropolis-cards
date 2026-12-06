@@ -25,6 +25,7 @@ import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
+import { playHtml, playAction } from "./builder-play.js";
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
@@ -127,7 +128,7 @@ export function rosterPayload() {
 
 /** The view the address asks for; main.js renders afterwards. */
 export function setView(v) {
-  view = ["gathering", "campaign", "roster"].includes(v) ? v : "gathering";
+  view = ["gathering", "campaign", "roster", "play"].includes(v) ? v : "gathering";
 }
 
 /** Ask for a view: through the address when main.js routes, else directly. */
@@ -408,6 +409,14 @@ function onClick(e) {
       if (firstCov) { setCovenant(g0, firstCov); firstCov = null; }
       store.save(g0); status = ""; goView("gathering"); renderBuilder(); return;
     }
+    case "pl-reset":
+      if (g) confirmDialog(L("playReset") + "?", { okLabel: L("playReset"), danger: true }).then((ok) => {
+        if (ok && working()?.id === g.id && playAction(g, evaluate(g, catalog()), act)) renderBuilder();
+      });
+      return;
+    case "pl-hp-": case "pl-hp+": case "pl-ap-": case "pl-ap+": case "pl-act": case "pl-next":
+      if (g && playAction(g, evaluate(g, catalog()), act, uid)) renderBuilder();
+      return;
     case "view":    goView(el.dataset.view); return;
     case "fold":    setFolded(uid, el.dataset.sec, el.getAttribute("aria-expanded") === "true"); renderBuilder(); return;
     case "t-open":  toggleTreasure(el.dataset.tid); renderBuilder(); return;
@@ -717,6 +726,8 @@ function draw() {
   const head = `${viewTabsHtml()}${gatheringHeadHtml(g, ev)}${summaryOpen && hiddenWarnings(ev) ? warningSummaryHtml(g, ev) : ""}`;
   if (view === "roster") {
     $body.innerHTML = `${bar}<div class="bd-roster-head">${head}${rosterBarHtml(g)}</div>`;
+  } else if (view === "play") {
+    $body.innerHTML = `${bar}${head}${playHtml(g, ev, lang(), (m) => m.name || itemName(catalog(), m.profile, lang()))}`;
   } else if (view === "campaign") {
     // The Campaign view has its own lists: no models sidebar.
     $body.innerHTML = `${bar}${head}<div class="bd-main bd-campaign">${g.campaign?.afterBattle ? afterBattleHtml(g, ev) : abOpenIn(g) ? afterBattleHtml(abPreviewOf(g), evaluate(abPreviewOf(g), catalog())) : campaignHtml(g, ev)}</div>`;
@@ -767,7 +778,7 @@ function summaryBarHtml(g, ev) {
 function viewTabsHtml() {
   const b = (v, k) => `<button type="button" class="secondary" data-act="view" data-view="${v}" aria-pressed="${view === v}">${esc(L(k))}</button>`;
   return `<div class="bd-views" role="group" aria-label="${esc(L("workspace"))}">` +
-    `${b("gathering", "viewGathering")}${b("campaign", "viewCampaign")}${b("roster", "viewRosterTab")}</div>`;
+    `${b("gathering", "viewGathering")}${b("campaign", "viewCampaign")}${b("roster", "viewRosterTab")}${b("play", "viewPlay")}</div>`;
 }
 
 /** Above the roster: the Sheet / Cards switch (the A4 roster, or the
