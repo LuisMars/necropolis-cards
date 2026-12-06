@@ -1386,3 +1386,71 @@
 /* K9: the cost sum under the total (open editor) and under the folded row */
 .bd-cost-sum{display:block;font-size:var(--fs-xs);white-space:normal;max-width:22rem;margin-left:auto}
 .bd-fold-sum{flex-basis:100%;font-size:var(--fs-xs);color:var(--nc-secondary);text-align:left;padding-left:1.6rem}
+
+/* V1: visibility. The list is on the first screen (L5) and a folded model is
+   a row of at most 88 px (L6). The toolbar sits in the head's first line, the
+   gathering's own problems are one line with a count, the folded row has no
+   cost sum, and the bar's first cell is the figure over a label. */
+@media screen {
+  .bd-ghead .bd-tools-slot{display:contents}
+  .bd-ghead .bd-brk{display:none}
+  .bd-ghead .bd-toolbar{flex:none;margin:0;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s2)}
+  .bd-ghead .bd-toolbar .nc-select,.bd-ghead .bd-toolbar select:not(.nc-select-src){max-width:12rem}
+  #bd-body .bd-ghead.compact input.bd-gname{flex:1 1 6rem}
+  .bd-ghead.compact .bd-gsum{flex:1 1 0;min-width:0}
+  .bd-ghead.compact{row-gap:0}
+  .bd-ghead.compact .bd-ledger-warn{display:contents}
+  .bd-ghead .bd-ledger-warn .bd-warn{order:5;flex:1 1 100%;margin:var(--s1) 0}
+  .bd-ghead .bd-status{order:6}
+  .bd-ghead .bd-t-short{display:none}
+  .bd-ghead .bd-foldall{flex:none;min-height:var(--nc-target);padding:0 var(--s2);display:inline-flex;align-items:center;gap:var(--s1);text-decoration:none}
+  .bd-ghead .bd-foldall .nc-icon{width:var(--ic-m);height:var(--ic-m)}
+  .bd-ghead .bd-foldall span{text-decoration:underline;text-underline-offset:3px}
+  .bd-ghead .bd-ledger-warn .bd-warn-toggle{display:inline-flex;flex:none;align-items:center;gap:var(--s1);min-height:var(--nc-target);padding:0 var(--s2);text-decoration:none}
+  .bd-ghead .bd-ledger-warn .bd-warn-toggle .nc-icon{width:var(--ic-s);height:var(--ic-s);color:var(--nc-warning)}
+  .bd-ghead .bd-ledger-warn .bd-warn-toggle[aria-expanded] span{text-decoration:underline;text-underline-offset:3px}
+  /* a folded model: tight padding, and the cost sum waits for the open editor */
+  .bd-model:has(.bd-model-fold.folded){padding:var(--s2) var(--s3);margin-bottom:var(--s2)}
+  .bd-model-fold.folded{align-items:center;min-height:var(--nc-target)}
+  /* the bar: number over label, one line each */
+  .bd-bar-fig{display:block;white-space:nowrap}
+  .bd-bar-fig .bd-bar-lbl{display:inline}
+  .bd-bar-fig b{font-size:var(--fs-m)}
+  .bd-bar-cost .bd-bar-over{display:block;line-height:1.2}
+  .bd-bar-cost.over .bd-bar-fig b,.bd-bar-cost.over .bd-bar-fig{color:var(--nc-error)}
+}
+@media screen and (max-width:860px){
+  /* head, first line: name, then Edit, New gathering and the more menu as 44 px icons */
+  .bd-ghead .bd-gedit{min-width:var(--nc-target);min-height:var(--nc-target);padding:0}
+  .bd-ghead .bd-gedit-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bd-ghead #bd-new{font-size:0;min-width:var(--nc-target);min-height:var(--nc-target);padding:0}
+  .bd-ghead #bd-new::before{content:"+";font:400 26px/1 var(--caps,serif)}
+  .bd-ghead .bd-toolbar .nc-select,.bd-ghead .bd-toolbar select:not(.nc-select-src){max-width:7rem}
+  /* with every model folded, five rows are the list: no jump row, and
+     "Add a model" follows the last row */
+  .bd-layout.all-folded .bd-side .bd-nav-list{display:none}
+  .bd-ghead .bd-t-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bd-ghead .bd-t-short{display:inline}
+  .bd-ghead .bd-brk{display:block;flex:1 1 100%;height:0;margin:0}
+  header.app{padding-block:var(--s2)}
+  main{padding-top:var(--s1)}
+  .bd-views{margin-bottom:var(--s1)}
+  .bd-ghead.compact{margin-bottom:var(--s2)}
+  .bd-model:has(.bd-model-fold.folded){padding:4px var(--s3)}
+  .bd-model-fold.folded .bd-fold-cost{padding:0 var(--s2)}
+  .bd-side .bd-add-model{order:90;margin:var(--s2) 0 0}
+  .bd-model:has(.bd-model-fold.folded) .bd-model-head{align-items:center;gap:var(--s2)}
+  .bd-model-fold.folded{gap:0 var(--s2)}
+  .bd-model-fold.folded .bd-fold-name{font-size:var(--fs-xl)}
+  .bd-model-fold.folded .bd-fold-name[data-len="m"]{font-size:var(--fs-m)}
+  .bd-model-fold.folded .bd-fold-name[data-len="l"]{font-size:var(--fs-s)}
+  .bd-model-fold.folded .bd-fold-text{flex-wrap:nowrap}
+  .bd-model-fold.folded .bd-fold-type{display:none}
+  .bd-model-fold.folded .bd-fold-text{flex:1 1 0;order:0}
+  .bd-model-fold.folded .bd-fold-cost{order:1;margin-left:auto}
+  .bd-model-fold.folded .bd-fold-warn{order:2}
+  .bd-model-fold.folded .bd-fold-stats{order:3;flex:1 1 100%;margin-top:2px}
+  .bd-model-fold.folded .bd-fold-stat{flex:1;min-width:0;padding-inline:0}
+  .bd-model-fold.folded .bd-fold-stat i{font:normal 400 9px/1.3 'Alegreya SC',Georgia,serif;letter-spacing:0;white-space:nowrap;max-width:100%;overflow:hidden}
+  .bd-model-fold.folded .bd-fold-stats{grid-auto-columns:minmax(0,1fr)}
+}

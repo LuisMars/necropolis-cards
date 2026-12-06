@@ -117,7 +117,7 @@ test("K2/L6 a model with no stored fold state is folded; opening one folds the o
 test("K9/N3 the model cost shows its sum and every figure has its unit", () => {
   const tab = read("../web/js/builder-tab.js");
   assert.ok(/export function costSumHtml/.test(tab));
-  assert.ok(/costSumHtml\(m, e, typeName, "bd-fold-sum"\)/.test(tab), "folded row shows the sum");
+  assert.ok(!/costSumHtml\(m, e, typeName, "bd-fold-sum"\)/.test(tab), "the folded row is one short row: the sum waits for the open editor");
   assert.ok(/costSumHtml\(m, e, typeName, "bd-cost-sum"\)/.test(tab), "open editor shows the sum");
   assert.ok(/<small>\$\{cost\} \$\{esc\(L\("obols"\)\)\}<\/small>/.test(tab), "chip cost has its unit");
   assert.ok(/bd-nav-cost">\$\{e\.cost\} \$\{esc\(L\("obols"\)\)\}/.test(tab), "jump row cost has its unit");

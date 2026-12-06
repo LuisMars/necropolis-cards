@@ -65,6 +65,7 @@ const $importBtn = $("bd-import");
 let hooks = {};
 let retypeNote = 0;       // obols the last type change took from the treasury
 let status = "";          // one line of feedback from the last action (HTML)
+let ownOpen = false;      // the gathering's own problems, listed under their count
 let summaryOpen = false;  // every warning listed, opened from the ledger
 /* Opening "After the battle" only shows the wizard. The sequence is written to
  * the gathering (and so makes a draft) with the player's first action in it. */
@@ -585,6 +586,7 @@ function onClick(e) {
     case "export":     download(`${fileStem(g)}.json`, toAppJson(g, catalog())); break;
     case "backup":     download(`${fileStem(g)}-backup.json`, g); break;
     case "summary":    summaryOpen = !summaryOpen; renderBuilder(); break;
+    case "own-warn":   ownOpen = !ownOpen; renderBuilder(); break;
     case "goto":       gotoModel(uid); break;
     case "bar-warn":   jumpToWarning(g); break;
   }
@@ -595,7 +597,9 @@ function onClick(e) {
  *  next one, and after the last comes the first. */
 let warnAt = -1;   // the warning the summary bar's button last went to
 function jumpToWarning(g) {
-  if (hiddenWarnings(evaluate(g, catalog())) && !summaryOpen) { summaryOpen = true; renderBuilder(); }
+  const evw = evaluate(g, catalog());
+  if (hiddenWarnings(evw) && !summaryOpen) { summaryOpen = true; renderBuilder(); }
+  else if (!hiddenWarnings(evw) && evw.warnings.some(w => !w.model) && !ownOpen) { ownOpen = true; renderBuilder(); }
   const all = [...$body.querySelectorAll(".bd-warn li, .bd-sum-group ul li")];
   if (!all.length) return;
   // Pressing the button moves focus to it first, so remember where we were.
@@ -757,10 +761,16 @@ function restoreFocus(mark) {
   list[Math.min(Math.max(mark.index, 0), list.length - 1)]?.focus();
 }
 
+/** The toolbar (New gathering, the picker, the more menu) sits in the
+ *  gathering head's slot while one is drawn, so it costs no row of its own;
+ *  it goes home before each redraw, since the redraw replaces the head. */
+const $toolbar = $pick.closest(".bd-toolbar");
+const toolbarHome = $toolbar.parentElement;
 function draw() {
   // Keep focus on the same control across the redraw.
   const focused = focusMark();
   const menuUid = $body.querySelector('[data-act="m-menu"][aria-expanded="true"]')?.dataset.uid;
+  if ($toolbar.parentElement !== toolbarHome) toolbarHome.prepend($toolbar);
 
   const all = store.list();
   const g = working();
@@ -805,16 +815,16 @@ function draw() {
     $body.innerHTML = `${bar}${head}<div class="bd-main bd-campaign">${g.campaign?.afterBattle ? afterBattleHtml(g, ev) : abOpenIn(g) ? afterBattleHtml(abPreviewOf(g), evaluate(abPreviewOf(g), catalog())) : campaignHtml(g, ev)}</div>`;
   } else {
     $body.innerHTML = `${bar}${head}
-      <div class="bd-layout">
+      <div class="bd-layout${g.models.every(m => isFolded(m.uid, "model")) ? " all-folded" : ""}">
         <div class="bd-main">
           ${campaignStarted(g) ? `<p class="bd-hint">${esc(L("campaignShop"))}</p>` : ""}
-          ${g.models.length > 1 ? `<p class="bd-listtools"><button type="button" class="link" data-act="fold-all" data-fid="fold-all">${esc(L(g.models.some(m => isFolded(m.uid, "model")) ? "expandAll" : "collapseAll"))}</button></p>` : ""}
           ${g.models.length ? g.models.map((m, i) => modelHtml(g, m, ev.models[i], i)).join("") : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
         </div>
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
       </div>`;
   }
   $draft.innerHTML = "";
+  $body.querySelector(".bd-tools-slot")?.append($toolbar);
   watchModels();
   syncRequired($body);
 
@@ -854,14 +864,14 @@ function summaryBarHtml(g, ev) {
   const over = first ? ev.total > ev.budget : Number(g.treasury) < 0;
   const pct = first ? Math.min(100, Math.round(ev.total / ev.budget * 100)) : 0;
   const cost = first
-    ? `<b>${ev.total}</b> <span class="bd-bar-lbl">${esc(L("of"))} ${ev.budget} ${esc(L("obols"))}</span><span class="bd-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`
+    ? `<span class="bd-bar-fig"><b>${ev.total}</b>/${ev.budget} <span class="bd-bar-lbl">${esc(L("obols"))}</span></span>${over ? "" : `<span class="bd-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`}`
     : `<b>${Number(g.treasury) || 0} ${esc(L("obols"))}</b> <span class="bd-bar-lbl">${esc(L("treasury"))}</span>`;
   const n = ev.warnings.length;
   return `
     <section class="bd-bar" aria-label="${esc(L("summary"))}">
       ${draftHtml(g)}
       <div class="bd-bar-row">
-        <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? ` <strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
+        <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? `<strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
         <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
         ${n
           ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}"><span class="bd-bar-num">${icon("triangle-alert")}<b>${n}</b></span><span class="bd-bar-lbl">${esc(plural("problemsBar", n, lang()))}</span></button>`
@@ -966,20 +976,27 @@ function gatheringHeadHtml(g, ev) {
 
   const own = ev.warnings.filter(w => !w.model);
   const n = ev.warnings.length;
+  // One line with the count; the list opens under it (the bar's count opens it too).
+  const ownN = full ? own.length : 0;
   const warnings = n ? `
       <div class="bd-ledger-warn">
-        ${full ? warnList(own) : ""}
-        ${full && over ? `<button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button>` : ""}
+        ${ownN ? `<button type="button" class="link bd-warn-toggle" data-act="own-warn" aria-expanded="${ownOpen}">
+          ${icon("triangle-alert")}<span class="bd-t-long">${esc(plural("problemsN", ownN, lang()))}</span><span class="bd-t-short" aria-hidden="true">${ownN}</span>${icon(ownOpen ? "chevron-up" : "chevron-down")}</button>` : ""}
+        ${ownN && ownOpen ? warnList(own) : ""}
         ${hiddenWarnings(ev) ? `<button type="button" class="link bd-warn-toggle" data-act="summary" aria-expanded="${summaryOpen}">
           ${icon("triangle-alert")}<span>${esc(summaryOpen ? L("hideWarnings") : plural("warningsAll", n, lang()))}</span></button>` : ""}
       </div>` : "";
+  const foldAll = full && g.models.length > 1
+    ? (() => { const some = g.models.some(m => isFolded(m.uid, "model"));
+        return `<button type="button" class="link bd-foldall" data-act="fold-all" data-fid="fold-all">${icon(some ? "chevrons-up-down" : "chevrons-down-up")}<span class="bd-t-long">${esc(L(some ? "expandAll" : "collapseAll"))}</span></button>`; })() : "";
 
   return `
     <section class="bd-ghead compact" aria-label="${esc(L("gathering"))}">
       <input type="text" class="bd-gname" data-act="name" data-fid="g-name" value="${esc(g.name)}"
              placeholder="${esc(L("untitled"))}" aria-label="${esc(L("name"))}">
-      <button type="button" class="secondary bd-gedit" data-act="sheet-open" data-fid="g-edit" aria-haspopup="dialog">${icon("pencil")} ${esc(L("editGathering"))}</button>
-      <p class="bd-gsum">${esc(summary)}</p>
+      <button type="button" class="secondary bd-gedit" data-act="sheet-open" data-fid="g-edit" aria-haspopup="dialog">${icon("pencil")}<span class="bd-gedit-lbl">${esc(L("editGathering"))}</span></button>
+      <span class="bd-tools-slot"></span><span class="bd-brk" aria-hidden="true"></span>
+      <p class="bd-gsum">${esc(summary)}</p>${foldAll}
       ${warnings}
       ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
     </section>`;
@@ -1244,10 +1261,9 @@ function modelHtml(g, m, e, idx) {
   const modelToggle = foldButton({
     uid, sec: "model", folded, cls: "bd-model-fold",
     label: fill(L(folded ? "expandModel" : "collapseModel"), { name }),
-    text: folded ? `<span class="bd-fold-name">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
+    text: folded ? `<span class="bd-fold-name" data-len="${name.length > 20 ? "l" : name.length > 13 ? "m" : "s"}">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
     summary: folded ? `<span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
-      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` +
-      costSumHtml(m, e, typeName, "bd-fold-sum") : "",
+      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
   });
 
   return `

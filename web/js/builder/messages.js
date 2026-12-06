@@ -61,6 +61,7 @@ const UI = {
   problemsBar:    ["Problem|Problems", "Problema|Problemas"],
   validBar:       ["Valid list", "Lista válida"],
   modelsBar:      ["Model|Models", "Miniatura|Miniaturas"],
+  problemsN:      ["{n} problem|{n} problems", "{n} problema|{n} problemas"],
   warningsAll:    ["{n} problem: show it|{n} problems: show them all", "{n} problema: verlo|{n} problemas: verlos todos"],
   warningsGo:     ["{n} problem: go to it|{n} problems: go to the first one", "{n} problema: ir a él|{n} problemas: ir al primero"],
   firstBuildNote: ["A new gathering has 300 obols to spend.", "Un Séquito nuevo tiene 300 óbolos para gastar."],

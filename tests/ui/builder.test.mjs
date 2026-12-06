@@ -94,8 +94,9 @@ test("an imported link shows its models, cost and warnings", async () => {
   const { page, errors } = await open();
   await importLink(page);
   assert.equal(await page.locator(".bd-model").count(), 6);
-  const side = await text(page, ".bd-ghead");
-  assert.match(side, /345 obols spent of the 300 for the first build/);
+  assert.match(await text(page, ".bd-ghead"), /1 problem/);          // one line with the count
+  await page.click('.bd-ghead [data-act="own-warn"]');                 // opens the list
+  assert.match(await text(page, ".bd-ghead"), /345 obols spent of the 300 for the first build/);
   assert.ok(!(await text(page, "#bd-model-m1")).includes("Mana points split"));   // locked mana is prefilled
   assert.deepEqual(errors, []);
 });
@@ -1416,11 +1417,11 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   assert.ok(box.y + box.height <= 844 - 56 + 1 && box.y + box.height >= 844 - 56 - 1, "bar sits on the bottom nav (56 px)");
   assert.ok(box.height <= 100, "one compact row (cells wrap rather than overlapping)");
   const text = await text_(bar);
-  assert.match(text, /345 of 300 obols/);
+  assert.match(text, /345\/300 obols/);
   assert.match(await text_(bar.locator(".bd-bar-over")), /^Over$/);       // not colour alone
   // The total follows an edit (Skeletal Husk is 50).
   await choose(page, '[data-act="add-model"]', "minions/skeletal-husk");
-  assert.match(await text_(bar), /395 of 300 obols.*7 Models/);
+  assert.match(await text_(bar), /395\/300 obols.*7 Models/);
   // The warning count is a 44px button that lands on the first warning, clear of the bar.
   const btn = bar.locator('[data-act="bar-warn"]');
   const bb = await btn.boundingBox();

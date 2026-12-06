@@ -33,16 +33,16 @@ async function open(viewport) {
   await page.waitForFunction(() => document.querySelector("#bd-body > *"));
   return page;
 }
-async function importLink(page) {
+async function importLink(page, link = LINK, expand = true) {
   await page.click('nav.tabs a[data-dest="gatherings"]');
   if (await page.isHidden("#bd-import-panel")) {
     if (await page.isVisible("#bd-more") && await page.isHidden("#bd-import")) await page.click("#bd-more > summary");
     await page.locator('#bd-import:visible, #bd-body [data-act="import"]').first().click();
   }
-  await page.fill("#json-in", LINK);
+  await page.fill("#json-in", link);
   await page.click("#load-warband-btn");
   await page.waitForSelector(".bd-bar");
-  await expandAll(page);
+  if (expand) await expandAll(page);
 }
 /** Models start folded; the old all-open view is the "Expand all" action. */
 async function expandAll(page) {
@@ -221,3 +221,56 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     assert.equal(await hp(), before, "HP and mana are back");
   });
 }
+
+/* L5, L6 and the bar: the list is on the first screen, a folded model is a
+   row of at most 88 px, the bar's first cell is the figure over a label.
+   Measured on a normal gathering and on the over-budget link. */
+const NORMAL = "c1;pl0,a1,tc2,tb6,sn0,sn3,sn1,sb3,sb1;pm4,a1,ewm8;pm3,a1,ewm1;pm1,a1,ewm4,ea0";
+for (const [vp, top] of [[{ width: 390, height: 800 }, 240], [{ width: 360, height: 800 }, 240], [{ width: 1280, height: 900 }, 260]]) {
+  for (const [name, link] of [["normal", NORMAL], ["over budget", LINK]]) {
+    test(`visibility: first model, folded rows and the bar, ${name} gathering at ${vp.width} px`, async () => {
+      const page = await open(vp);
+      await importLink(page, link, false);
+      await page.evaluate(() => scrollTo(0, 0));
+      const m = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("section.bd-model")];
+        const bar = document.querySelector(".bd-bar-fig");
+        const lh = parseFloat(getComputedStyle(bar).lineHeight) || 16;
+        return { first: Math.round(cards[0].getBoundingClientRect().top + scrollY), heights: cards.map(c => Math.round(c.getBoundingClientRect().height)),
+          barLines: Math.round(bar.getBoundingClientRect().height / lh) + (document.querySelector(".bd-bar-over") ? Math.round(document.querySelector(".bd-bar-over").getBoundingClientRect().height / lh) : 0), barText: bar.closest(".bd-bar-cost").innerText.replace(/\s+/g, " ") };
+      });
+      assert.ok(m.first <= top, `first model top ${m.first} > ${top}`);
+      assert.ok(m.heights.every(h => h <= 88), `folded rows ${m.heights} > 88`);
+      assert.ok(m.barLines <= 2 && m.barLines >= 1, `the bar's first cell is ${m.barLines} lines: ${m.barText}`);
+      assert.ok(await noSideways(page), "no sideways overflow");
+    });
+  }
+}
+
+test("visibility: the roster page preview starts within 340 px at 1280", async () => {
+  const page = await open({ width: 1280, height: 900 });
+  await importLink(page, LINK, false);
+  await page.click('[data-act="view"][data-view="roster"]');
+  await page.waitForSelector(".wb-page");
+  await page.evaluate(() => scrollTo(0, 0));
+  const top = await page.evaluate(() => Math.round(document.querySelector(".wb-page").getBoundingClientRect().top + scrollY));
+  assert.ok(top <= 340, `roster page preview starts at ${top}`);
+});
+
+test("visibility: Spanish at 360 px keeps the bar cell to two lines and the first model on screen", async () => {
+  const page = await open({ width: 360, height: 800 });
+  await importLink(page, LINK, false);
+  await page.evaluate(() => { const e = document.getElementById("lang-select"); e.value = "es"; e.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => scrollTo(0, 0));
+  const m = await page.evaluate(() => {
+    const bar = document.querySelector(".bd-bar-fig");
+    return { first: Math.round(document.querySelector("section.bd-model").getBoundingClientRect().top + scrollY),
+      lines: Math.round(bar.getBoundingClientRect().height / (parseFloat(getComputedStyle(bar).lineHeight) || 16)) + Math.round(document.querySelector(".bd-bar-over").getBoundingClientRect().height / (parseFloat(getComputedStyle(bar).lineHeight) || 16)),
+      heights: [...document.querySelectorAll("section.bd-model")].map(c => Math.round(c.getBoundingClientRect().height)) };
+  });
+  assert.ok(m.first <= 300, `Spanish first model top ${m.first}`);
+  assert.ok(m.lines <= 2, `Spanish bar cell is ${m.lines} lines`);
+  assert.ok(m.heights.every(h => h <= 88), `Spanish folded rows ${m.heights}`);
+  assert.ok(await noSideways(page));
+});
