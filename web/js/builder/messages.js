@@ -272,6 +272,7 @@ const UI = {
   playShowReserve: ["Show {n} in reserve", "Mostrar {n} en reserva"],
   playHideReserve: ["Hide {n} in reserve", "Ocultar {n} en reserva"],
   playManaLoose:  ["{n} mana point not split by type yet: assign it in the Gathering view.|{n} mana points not split by type yet: assign them in the Gathering view.", "{n} punto de maná sin repartir por tipo: asígnalo en la vista del Séquito.|{n} puntos de maná sin repartir por tipo: asígnalos en la vista del Séquito."],
+  playRules:      ["Special rules", "Reglas especiales"],
   playActivatedN: ["{n} of {total} activated", "{n} de {total} activadas"],
   // Header and navigation
   mainNav:        ["Main", "Principal"],
@@ -798,7 +799,7 @@ export function itemName(catalog, key, lang) {
 }
 
 /** A keyword ("Blood", "Beast") in the given language. */
-function keyword(k, lang) {
+export function keyword(k, lang) {
   if (lang !== "es") return k;
   const aff = String(k).toLowerCase();
   if (UI[aff]) return UI[aff][1];

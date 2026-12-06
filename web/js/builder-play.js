@@ -6,7 +6,8 @@
  */
 import * as P from "./builder/play.js";
 import { LS } from "./sync/keys.js";
-import { label, plural } from "./builder/messages.js";
+import { label, plural, keyword } from "./builder/messages.js";
+import { icon } from "./lucide.js";
 import { ruleLines, openKey, playItems } from "./builder/rulehelp.js";
 import { pickField } from "./i18n.js";
 
@@ -100,6 +101,28 @@ export function playAction(g, ev, act, uid, value) {
   return true;
 }
 
+
+const target = (n) => (n == null ? "—" : `${n}+`);
+const clean = (v) => { const s = String(v ?? "").trim(); return s === "—" || s === "-" ? "" : s; };
+/** The five profile stats as aligned cells (AP, Move, Violence, Ranged, HP max). */
+const statStrip = (st, L) => `<span class="bd-play-stats">${[["ap", st.ap], ["move", st.move], ["violence", target(st.violence)],
+  ["ranged", target(st.ranged)], ["hp", st.hp]].map(([k, v]) => `<span class="bd-play-stat"><i>${esc(L(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("")}</span>`;
+/** What a player reads mid-game from a card row: weapon attacks/damage/range, spell AP/channel, armour value. */
+function numsOf(row, lang, L) {
+  if (!row) return "";
+  const g = (k) => clean(pickField(row, k, lang));
+  const out = [], s = (gl, v) => `<span class="bd-play-n">${gl ? icon(gl) : ""}${esc(v)}</span>`;
+  if (row.damage != null && (row.range != null || row.attacks != null)) {
+    if (g("attacks")) out.push(s("diamond", g("attacks")));
+    if (g("damage")) out.push(s("", g("damage").replace(/\s+/g, "")));
+    if (g("range")) out.push(s("", `${g("range")}"`));
+  } else if (row.channel != null || (row.ap != null && row.school != null)) {
+    if (g("ap")) out.push(s("bolt", g("ap")));
+    if (g("channel")) out.push(s("", `${L("channelShort")} ${g("channel")}`));
+  } else if (clean(row.armour)) out.push(s("shield", clean(row.armour)));
+  return out.join("");
+}
+
 const btn = (act, uid, text, aria, extra = "") =>
   `<button type="button" class="secondary bd-play-btn" data-act="${act}"${uid ? ` data-uid="${esc(uid)}"` : ""} aria-label="${esc(aria)}"${extra}>${text}</button>`;
 
@@ -110,19 +133,33 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
   const shown = P.onTable(g.models, showReserve);
   const uids = shown.flatMap(slotsOf);
   const nReserve = g.models.filter(P.isReserve).length;
-  const chips = (m) => {
-    if (!catalog) return "";
-    const items = playItems(m);
-    return items.map((key, i) => {
-      const row = catalog.row(key);
-      const lines = ruleLines(row, lang, L);
-      if (!lines.length) return "";
-      const rk = openKey(m.uid, "play", key), open = openRules.has(rk), id = `bd-play-rule-${esc(m.uid)}-${i}`;
-      const name = pickField(row, "name", lang) || key;
-      return `<span class="bd-item has-rule${open ? " open" : ""}"><button type="button" class="bd-term" data-act="pl-rule" data-rk="${esc(rk)}" aria-expanded="${open}" aria-controls="${id}">${esc(name)}</button>` +
-        `<span class="bd-rule" id="${id}"${open ? "" : " hidden"}>${lines.map((t) => `<span>${esc(t)}</span>`).join("")}</span></span>`;
-    }).join("");
+  const one = (m, key, list, i) => {
+    const row = catalog.row(key);
+    const lines = ruleLines(row, lang, L);
+    const name = (row && pickField(row, "name", lang)) || key;
+    const nums = numsOf(row, lang, L);
+    if (!lines.length) return `<span class="bd-item bd-play-item"><span class="bd-play-iname">${esc(name)}</span>${nums}</span>`;
+    const rk = openKey(m.uid, list, key), open = openRules.has(rk), id = `bd-play-rule-${esc(m.uid)}-${list}-${i}`;
+    return `<span class="bd-item bd-play-item has-rule${open ? " open" : ""}"><button type="button" class="bd-term bd-play-iname" data-act="pl-rule" data-rk="${esc(rk)}" aria-expanded="${open}" aria-controls="${id}">${esc(name)}</button>${nums}` +
+      `<span class="bd-rule" id="${id}"${open ? "" : " hidden"}>${lines.map((t) => `<span>${esc(t)}</span>`).join("")}</span></span>`;
   };
+  const group = (m, list, keys, lbl) => keys.length
+    ? `<div class="bd-play-grp"><h4>${esc(L(lbl))}</h4><div class="bd-play-items">${keys.map((k, i) => one(m, k, list, i)).join("")}</div></div>` : "";
+  const ownRules = (m) => {
+    const row = catalog.row(m.profile);
+    const t = clean(row && pickField(row, "special_rules", lang));
+    if (!t) return "";
+    const rk = openKey(m.uid, "play-own", m.profile), open = openRules.has(rk), id = `bd-play-own-${esc(m.uid)}`;
+    return `<span class="bd-item bd-play-item has-rule${open ? " open" : ""}"><button type="button" class="bd-term bd-play-iname" data-act="pl-rule" data-rk="${esc(rk)}" aria-expanded="${open}" aria-controls="${id}">${esc(L("playRules"))}</button>` +
+      `<span class="bd-rule" id="${id}"${open ? "" : " hidden"}>${t.split(/\n+/).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("")}</span></span>`;
+  };
+  const chips = (m) => !catalog ? "" : [
+    group(m, "weapons", m.weapons || [], "weapons"), group(m, "spells", m.spells || [], "spells"),
+    group(m, "armour", m.armour || [], "armourShort"),
+    group(m, "equipment", [...(m.equipment || []), ...(m.treasures || [])], "equipment"),
+    group(m, "traits", m.traits || [], "traits"),
+    ownRules(m) ? `<div class="bd-play-grp"><div class="bd-play-items">${ownRules(m)}</div></div>` : "",
+  ].join("");
   const rows = g.models.flatMap((m0, i) => shown.includes(m0)
     ? slotsOf(m0).map((id, n, all) => ({ m: { ...m0, uid: id, _real: m0.uid }, i, n, many: all.length > 1 })) : []).map(({ m, i, n, many }) => {
     const st = ev.models[i].stats || {};
@@ -130,8 +167,10 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
     const hp = st.hp || 0, ap = st.ap || 0, mk = P.mark(s, m.uid);
     const dead = P.isShattered(s, m.uid, hp);
     return `<li class="bd-play-row${P.isReserve(m) ? " reserve" : ""}${mk.act ? " done" : ""}${dead ? " shattered" : ""}">
-      <div class="bd-play-head"><h3 class="bd-play-name">${esc(name)}${dead ? ` <span class="bd-play-tag">${esc(L("playShattered"))}</span>` : ""}${P.isReserve(m) ? ` <span class="bd-play-tag">${esc(L("playReserve"))}</span>` : ""}</h3>
+      <div class="bd-play-head"><div class="bd-play-id"><h3 class="bd-play-name">${esc(name)}${dead ? ` <span class="bd-play-tag">${esc(L("playShattered"))}</span>` : ""}${P.isReserve(m) ? ` <span class="bd-play-tag">${esc(L("playReserve"))}</span>` : ""}</h3>
+        <span class="bd-play-kw">${esc([...(ev.models[i].keywords || []).map((k) => keyword(k, lang)), ev.models[i].affinity ? label(ev.models[i].affinity, lang) : ""].filter(Boolean).filter((v, j, a) => a.indexOf(v) === j).join(" · "))}</span></div>
       ${btn("pl-act", m.uid, esc(L("playActivated")), `${L("playActivated")}: ${name}`, ` aria-pressed="${!!mk.act}"`)}</div>
+      ${statStrip(st, L)}
       <div class="bd-play-ctls"><div class="bd-play-ctl"><span class="bd-play-lbl">${esc(L("playHp"))}</span>
         ${btn("pl-hp-", m.uid, "&minus;", `${L("playHpLose")} ${name}`)}
         <button type="button" class="bd-play-val bd-play-set" data-act="pl-hp-set" data-uid="${esc(m.uid)}" data-max="${hp}" aria-label="${esc(`${L("playHpSet")} ${name}`)}">${P.hpLeft(s, m.uid, hp)}<span class="bd-play-of">/${hp}</span></button>
@@ -140,7 +179,7 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
         ${btn("pl-ap-", m.uid, "&minus;", `${L("playApSpend")} ${name}`)}
         <b class="bd-play-val">${P.apLeft(s, m.uid, ap)}<span class="bd-play-of">/${ap}</span></b>
         ${btn("pl-ap+", m.uid, "+", `${L("playApBack")} ${name}`)}</div></div>
-      ${chips({ ...m, uid: m._real }) ? `<div class="bd-chips bd-play-rules">${chips({ ...m, uid: m._real })}</div>` : ""}
+      ${(() => { const c = chips({ ...m, uid: m._real }); return c ? `<div class="bd-play-gear">${c}</div>` : ""; })()}
     </li>`;
   }).join("");
   const lm = leaderMana(g);
