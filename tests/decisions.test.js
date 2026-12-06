@@ -23,23 +23,31 @@ function campaign(treasury = 100) {
   return g;
 }
 
-/* D3: the covenant's leader trait comes "in addition to any others" (p.19). */
+/* p.17: a leader has "a maximum of 3 traits, including their basic leader trait". */
 
-test("the covenant's own leader trait doesn't count towards the 3", () => {
+test("the covenant's own leader trait counts towards the 3, as a warning", () => {
   const g = newGathering({ covenant: "covenants/cairn-born" });
   const leader = newModel(g, { profile: "leaders/lich", affinity: "bone", spells: ["spells/summon"], traits: [
     "covenant-leader-traits/osseous-sacrifice",
-    "basic-leader-traits/unyielding-will", "wretched-undead-traits/acolyte", "wretched-undead-traits/purloiner",
+    "basic-leader-traits/unyielding-will", "wretched-undead-traits/acolyte",
   ] });
   g.models.push(leader);
   const over = () => evaluate(g, catalog).warnings.filter(w => w.code === "too-many-traits");
-  assert.deepEqual(over(), []);                                     // 3 + the covenant's
-  leader.traits.push("wretched-undead-traits/skitter");
+  assert.deepEqual(over(), []);                                     // 3 with the covenant's
+  leader.traits.push("wretched-undead-traits/purloiner");
   assert.equal(over()[0].params.count, 4);
-  // Another covenant's leader trait gets no such pass.
-  leader.traits = ["covenant-leader-traits/moonlight-flit", "basic-leader-traits/unyielding-will",
-                   "wretched-undead-traits/acolyte", "wretched-undead-traits/purloiner"];
-  assert.equal(over()[0].params.count, 4);
+});
+
+test("a Revenant with Great Weapon + Blade has no hands warning (p.36); shield with only a two-hander does", () => {
+  const g = newGathering({ covenant: "covenants/cairn-born" });
+  g.models.push(newModel(g, { profile: "leaders/revenant", affinity: "bone", spells: ["spells/summon"],
+    weapons: ["melee-weapons/great-weapon", "melee-weapons/blade"] }));
+  const codes = () => evaluate(g, catalog).warnings.map(w => w.code);
+  assert.ok(!codes().includes("too-many-hands"));
+  g.models[0].armour = ["armours/shield"];
+  assert.ok(!codes().includes("too-many-hands"));
+  g.models[0].weapons = ["melee-weapons/great-weapon"];
+  assert.ok(codes().includes("too-many-hands"));
 });
 
 /* D4: beasts start with Claws and Fangs; what a link says stays as it is. */

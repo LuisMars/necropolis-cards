@@ -31,12 +31,12 @@ import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
 import { pushUndo, popUndo, canUndo, clearUndo } from "./builder/undo.js";
 import { applyPayload, payloadCards } from "./import.js";
-import { evaluate, campaignStarted, AFFINITIES, allowedAffinities as allowedFor, forcedAffinity, covenantAllows, applyForcedAffinities, lockMana } from "./builder/rules.js";
+import { evaluate, campaignStarted, AFFINITIES, allowedAffinities as allowedFor, forcedAffinity, covenantAllows, applyForcedAffinities, lockMana, switchCovenantAffinities } from "./builder/rules.js";
 import { newGathering, newModel } from "./builder/gathering.js";
 import { toAppJson } from "./builder/appjson.js";
 import { linkUrl, defaultWeapon } from "./builder/codec.js";
 import { categoryOf, slug } from "./builder/catalog.js";
-import { describe, covenantReason, label, itemName, plural, fill } from "./builder/messages.js";
+import { describe, describeAffinityChanges, covenantReason, label, itemName, plural, fill } from "./builder/messages.js";
 import {
   ensureCampaign, buyGear, sellGear, discardGear, recruitPrice, recruit, record, stashGear, takeGear, channelBonuses, startingWeapon,
   weaponLocked, buyPrice, deployCosts, payDeployment, startAfterBattle,
@@ -222,6 +222,7 @@ function edit(fn, act = "") {
   const cur = working();
   if (!cur) return;
   const g = structuredClone(cur);
+  affinityNote = null;
   try {
     const before = manaAllowances(g);
     fn(g);
@@ -239,8 +240,11 @@ function edit(fn, act = "") {
   if (sameForPlayer(g, cur)) { redraw(); return; }
   pushUndo(cur.id, cur, store.get(cur.id));
   keep(g);
+  if (affinityNote?.length) status = esc(describeAffinityChanges(affinityNote, catalog(), lang()));
+  affinityNote = null;
   redraw();
 }
+let affinityNote = null;   // models whose keyword the last covenant change moved
 /** Each leader's mana allowance, as a string to compare before and after an edit. */
 const manaAllowances = (g) => evaluate(g, catalog()).models.map(e => e.isLeader ? e.mana : "").join();
 const redraw = () => whenPointerFree(renderBuilder);
@@ -284,8 +288,9 @@ function setCovenant(g, key) {
     leader.traits = leader.traits.filter(t => t !== old?.leader_trait);
     if (cov?.leader_trait && !leader.traits.includes(cov.leader_trait)) leader.traits.unshift(cov.leader_trait);
   }
-  // A covenant that locks the affinity sets it wherever the model allows it.
-  applyForcedAffinities(g, catalog());
+  // A covenant that locks the affinity sets it wherever the model allows it;
+  // never silently: edit() shows which models changed.
+  affinityNote = switchCovenantAffinities(g, catalog());
 }
 
 function changeProfile(g, m, key) {

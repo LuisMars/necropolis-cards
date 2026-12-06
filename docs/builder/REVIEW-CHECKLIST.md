@@ -50,12 +50,12 @@ Per model **20 / 105 / 80 / 50 / 50 = 305**. The book prints 15 / 100 / 80 / 50 
 - [ ] Recusant Maleficar: a Revenant leader warns; a non-Necromancy spell warns before the campaign starts and not after (p. 22).
 - [ ] Wretched Undead: 2 traits allowed in total, both on one model only if its own limit allows (p. 24).
 - [ ] Deployment: models set inactive leave the fielded value; over 350 warns; limit never shows above 500.
-- [ ] **(known gap)** Leader with Great Weapon + Blade must **not** warn about hands (p. 36: handedness does not limit the number of weapons). Today it warns "3 hands".
-- [ ] **(known gap)** A leader with basic + covenant leader trait + 2 more traits should warn (p. 17: 3 including the basic trait). Today it does not.
+- [x] Leader with Great Weapon + Blade does not warn about hands (p. 36); a shield with only two-handed weapons does.
+- [x] A leader with basic + covenant leader trait + 2 more traits warns (p. 17: 3 including the basic trait).
 - [ ] **(owner decision)** Sellswords under a keyword covenant; Crawling-Dark barring Aberrant Husk and Gigantic Horror; repeating a completed ambition.
 
 ## 3. Cascades
-- [ ] **Covenant change.** On A, switch Cairn-born → The Crescent of Mourn. Expected today: Ealdor, Tall and Scrap become Plasm (Ealdor 5+ and HP 15, Tall 6+ and HP 10, Scrap HP 5, all gain Fly); Archer stays Bone and warns; Osseous Sacrifice and Adamant Structure warn as another covenant's trait; Moonlight Flit is reported missing; Ealdor's mana stays 3 Bone. Pass only if the screen **says which models changed keyword**, nothing is deleted, and one Undo restores A exactly.
+- [ ] **Covenant change.** On A, switch Cairn-born → The Crescent of Mourn. Expected today: Ealdor, Tall and Scrap become Plasm (Ealdor 5+ and HP 15, Tall 6+ and HP 10, Scrap HP 5, all gain Fly); Archer stays Bone and warns; Osseous Sacrifice and Adamant Structure warn as another covenant's trait; Moonlight Flit is reported missing; Ealdor's mana stays 3 Bone. Now the status line says which models changed keyword and a leader's mana moves with it (needs a browser check). Pass only if the screen **says which models changed keyword**, nothing is deleted, and one Undo restores A exactly.
 - [ ] Switch A to Crawling-Dark: Tall and Archer warn (need Leader, Beast or Remnant); no keyword changes.
 - [ ] Switch A to Wretched Undead: only the two covenant traits warn.
 - [ ] Change Ealdor from Revenant to Lich: Shield warns, "2 spells; should have 4", "3 mana of 4"; gear and traits are kept.

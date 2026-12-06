@@ -60,6 +60,41 @@ export function applyForcedAffinities(gathering, catalog) {
   }
   return changed;
 }
+/**
+ * A covenant change that moves a model's keyword (Cairn-born -> Crescent of
+ * Mourn turns Bone models into Plasm). The book only restricts models; it never
+ * converts them, so the player must be told. Sets the forced keywords, moves a
+ * leader's mana that sat wholly in its old keyword to the new one (so it still
+ * matches the affinity), and reports each changed model. In place.
+ * @returns {{uid, profile, from, to, manaMoved, before, after}[]}  `before` / `after`
+ *   hold the stats that differ (violence, hp, ...) as {stat: [old, new]}.
+ */
+export function switchCovenantAffinities(gathering, catalog) {
+  const evBefore = evaluate(gathering, catalog).models;
+  const olds = new Map((gathering.models || []).map(m => [m.uid, m.affinity]));
+  applyForcedAffinities(gathering, catalog);
+  const moved = new Set();
+  for (const m of gathering.models || []) {
+    const from = olds.get(m.uid);
+    if (!m.affinity || from === m.affinity || !m.mana) continue;
+    const total = AFFINITIES.reduce((n, a) => n + (Number(m.mana[a]) || 0), 0);
+    const inOld = from && AFFINITIES.every(a => a === from || !(Number(m.mana[a]) || 0));
+    if (total && inOld) { m.mana = { [m.affinity]: total }; moved.add(m.uid); }
+  }
+  const evAfter = evaluate(gathering, catalog).models;
+  const out = [];
+  (gathering.models || []).forEach((m, i) => {
+    const from = olds.get(m.uid);
+    if (from === m.affinity) return;
+    const a = evBefore[i]?.stats || {}, b = evAfter[i]?.stats || {};
+    const diff = {};
+    for (const k of Object.keys(b)) if (a[k] !== b[k]) diff[k] = [a[k], b[k]];
+    out.push({ uid: m.uid, profile: m.profile, from: from || null, to: m.affinity,
+               manaMoved: moved.has(m.uid), stats: diff });
+  });
+  return out;
+}
+
 const STATS = ["ap", "move", "violence", "ranged", "hp"];
 const APPRENTICE = "covenant-wretched-traits/apprentice";
 
@@ -223,6 +258,7 @@ export function evaluateModel(model, catalog, gathering = {}) {
   const forbid = [...(pr.forbid || []), ...(affMods.forbid || [])];
   const except = pr.except || [];
   let hands = 0, bodies = 0, shields = 0, misc = 0, weapons = 0;
+  let minWeaponHands = Infinity;
   for (const g of gearOf(model)) {
     const gr = catalog.row(g);
     if (!gr) { warn("unknown-item", { item: g }); continue; }
@@ -242,14 +278,19 @@ export function evaluateModel(model, catalog, gathering = {}) {
       // Thrown weapons are Miscellaneous Equipment (p.41, which prints no
       // handedness for them; the Companion App files them under equipment
       // too), so they don't take a hand.
-      if (cat !== "thrown-weapons") hands += Number(gr.hands) || 0;
+      if (cat !== "thrown-weapons") minWeaponHands = Math.min(minWeaponHands, Number(gr.hands) || 0);
     }
     if (gr.slot === "body") bodies++;
-    if (gr.slot === "shield") { shields++; hands++; }
+    if (gr.slot === "shield") shields++;
     // p.41: "Each model may only have 1 piece of Miscellaneous Equipment",
     // and the Wardart and Throwing Axe are printed under that heading.
     if (cat === "miscellaneous-equipment" || cat === "thrown-weapons") misc++;
   }
+  // p.36: handedness "does not change the amount of weapons a model can
+  // have"; p.40: a shield is only unusable while using a two-handed weapon.
+  // So hands are not summed over weapons: a shield warns only when every
+  // weapon the model carries needs both hands (none is left to use with it).
+  if (shields && Number.isFinite(minWeaponHands)) hands = minWeaponHands + 1;
   if (hands > 2) warn("too-many-hands", { params: { hands } });
   if (bodies > 1) warn("multiple-armour");
   if (shields > 1) warn("multiple-shields");
@@ -261,10 +302,11 @@ export function evaluateModel(model, catalog, gathering = {}) {
   // Traits per model: leaders up to 3 (one Basic Leader Trait), minions 1.
   const maxTraits = isLeader ? (rules.gathering?.leader_max_traits ?? 3)
                              : (rules.gathering?.minion_max_traits ?? 1);
-  // The covenant's own leader trait comes "in addition to any others" (p.19),
-  // so it doesn't count towards the 3.
-  const ownLeaderTrait = isLeader ? catalog.covenant(gathering.covenant)?.leader_trait : null;
-  const counted = traitRows.filter(t => t.key !== ownLeaderTrait).length;
+  // p.17: a leader may have "a maximum of 3 traits, including their basic
+  // leader trait". The covenant's own leader trait is a trait too, so it counts
+  // (a covenant's free slot lets a new leader start with it; it is a warning,
+  // not a block, if a campaign pushes the leader past 3).
+  const counted = traitRows.length;
   if (counted > maxTraits) {
     warn("too-many-traits", { params: { count: counted, max: maxTraits } });
   }
