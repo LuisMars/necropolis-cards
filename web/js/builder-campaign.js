@@ -17,11 +17,11 @@ import { escapeHtml } from "./util.js";
 import { pickField } from "./i18n.js";
 import { slug } from "./builder/catalog.js";
 import { campaignStarted, treasureKind, lairMods } from "./builder/rules.js";
-import { label, itemName } from "./builder/messages.js";
+import { label, itemName, fill } from "./builder/messages.js";
 import {
   ensureCampaign, startCampaign, buyUpgrade, refundUpgrade, tickAmbition, completeAmbition,
   greaterOwed, rewardTargets, rollTreasure, treasureTable, giveTreasure, moveTreasure,
-  freeSellsword, hireSellsword, addBattle, removeBattle, undoAmbition, addManualEntry, removeLedgerEntry, completedCount,
+  freeSellsword, hireSellsword, addBattle, getPendingTreasure, setPendingTreasure, removeBattle, undoAmbition, addManualEntry, removeLedgerEntry, completedCount,
   takeGear, sellStashedGear, discardStashedGear, sellValue, spellTargets,
   setDeploymentBase, today, deployCosts,
 } from "./builder/campaign.js";
@@ -37,12 +37,10 @@ const name = (key) => itemName(catalog(), key, lang());
 const rows = (cat) => (catalog().bundle.categories[cat]?.rows || []).map(r => [`${cat}/${slug(r.name)}`, r]);
 const modelTitle = (m) => (m.name ? `${m.name} (${name(m.profile)})` : name(m.profile));
 
-/** A treasure waiting to be given out, by gathering id:
- *  {kind, choices?, greater?, source?}. Another gathering never sees it. */
-const pendings = new Map();
-const pendingOf = (g) => pendings.get(g.id) || null;
+/** A treasure waiting to be given out lives in the gathering's campaign state. */
+const pendingOf = (g) => getPendingTreasure(g);
 /** Queue a treasure to roll or pick (the after-battle rewards step uses it). */
-export function setPending(g, p) { if (p) pendings.set(g.id, p); else pendings.delete(g.id); }
+export function setPending(g, p) { setPendingTreasure(g, p); }
 export const pendingTreasure = (g) => pendingOf(g);
 /** Model (or spell) chosen for each completed ambition's reward, by
  *  gathering id and ambition key. */
@@ -376,9 +374,9 @@ function ambitionsPanel(g) {
         <div class="bd-amb-head">
           <b>${esc(name(key))}</b>${doneMark(g, key)} <small>${esc(pickField(r, "restrictions", lang()) || "")}</small>
           <span class="spacer"></span>
-          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="-1">−</button>
+          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="-1" aria-label="${esc(fill(L("ambDecrease"), { ambition: name(key) }))}">−</button>
           <span class="bd-prog">${prog} / ${goal}</span>
-          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="1">+</button>
+          <button type="button" class="secondary" data-act="amb-tick" data-key="${esc(key)}" data-step="1" aria-label="${esc(fill(L("ambIncrease"), { ambition: name(key) }))}">+</button>
           <button type="button" class="secondary" data-act="amb-drop" data-key="${esc(key)}" title="${esc(L("remove"))}" aria-label="${esc(L("remove"))}">${icon("x")}</button>
         </div>
         <div class="bd-amb-text">${esc(pickField(r, "condition", lang()) || "")} → ${esc(pickField(r, "reward", lang()) || "")}</div>

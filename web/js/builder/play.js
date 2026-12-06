@@ -90,3 +90,11 @@ export function changeMana(s, type, d, base) {
 export const reset = () => fresh();
 export const isFresh = (s) => s.turn === 1 && !Object.keys(s.models).length && !Object.keys(s.mana || {}).length;
 export const activatedCount = (s, uids) => uids.filter((u) => mark(s, u).act).length;
+
+/** After a battle every model is restored to full HP (p.66) and the next game starts fresh. */
+export const afterBattle = reset;
+/** Models on the table: reserve models are not deployed (p.17: players choose whom to field). */
+export const isReserve = (m) => (m.status || "active") === "reserve";
+export const onTable = (models, showReserve) => models.filter((m) => showReserve || !isReserve(m));
+/** Mana points the leader has but has not split among the types (reward mana). */
+export const unassignedMana = (allowed, split) => Math.max(0, (Number(allowed) || 0) - (Number(split) || 0));

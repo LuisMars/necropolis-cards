@@ -246,6 +246,9 @@ export function undoAmbition(g, logId, catalog) {
     if (list) list.splice(list.indexOf(key), 1);
   }
   g.ambitions.completed = Math.max(0, g.ambitions.completed - 1);
+  // A greater treasure already taken stays taken: lower the claimed count with
+  // the completed one, so "owed" never goes below zero.
+  g.ambitions.greaterClaimed = Math.min(g.ambitions.greaterClaimed || 0, Math.floor(g.ambitions.completed / 5));
   g.ambitions.progress[e.ambition] = Number(catalog.row(e.ambition)?.goal) || 1;
   // Back to active when a slot is free. With four already active it stays
   // out (progress kept at the goal, "Make active" in History), so Undo never
@@ -371,13 +374,35 @@ export function addBattle(g, entry, catalog) {
     transactions: takeTransactions(g),
   });
   g.treasury += Number(entry.obols) || 0;
+  endBattle(g);
 }
+
+/** What ending a battle does, whichever way it was logged (quick form or Finish):
+ *  the scenario picked for it is used up, the Alchemy Workshop reopens. */
+export function endBattle(g) {
+  ensureCampaign(g);
+  g.campaign.nextScenario = null;
+  g.campaign.omenAgreed = false;
+  g.campaign.omenRerolled = false;
+  g.campaign.alchemyBought = false;
+}
+
+/** A treasure waiting to be given out ({kind, choices?, greater?, source?, ambition?}),
+ *  kept in the gathering's campaign state so it syncs, undoes and survives a reload. */
+export function setPendingTreasure(g, p) {
+  ensureCampaign(g);
+  if (p) g.campaign.pendingTreasure = p; else delete g.campaign.pendingTreasure;
+}
+export const getPendingTreasure = (g) => g.campaign?.pendingTreasure || null;
 
 /** Remove a log entry, taking its obols back out of the treasury. */
 export function removeBattle(g, index) {
   ensureCampaign(g);
   const [e] = g.history.splice(index, 1);
   if (e) g.treasury = (Number(g.treasury) || 0) - (Number(e.obols) || 0);
+  // Its purchases and sales were already paid: keep them in the pending list
+  // (they join the next log entry) so the spending stays traceable.
+  if (e?.transactions?.length) g.campaign.transactions.push(...e.transactions);
 }
 
 /* ---- after-battle sequence (p.65) ------------------------------------------
@@ -431,6 +456,7 @@ export const maladyFor = (catalog, roll) => (catalog.rules.maladies || []).find(
 export function applyMalady(g, catalog, roll, { stat = null, treasure = null } = {}) {
   const a = ab(g);
   if (a.done.maladies) return null;
+  roll = d10(roll);
   const def = maladyFor(catalog, roll);
   const leader = leaderOf(g);
   if (!def || !leader) return null;
@@ -472,8 +498,27 @@ export function applyVictoryRewards(g, catalog, dice) {
   const n = r.obols + rolled.reduce((s, x) => s + x, 0);
   gain(g, n);
   a.treasuresLeft += r.treasures;
-  a.done.rewards = { dice: rolled, obols: n };
+  a.done.rewards = { dice: rolled, obols: n, result: a.battle.result };
   return n;
+}
+
+/**
+ * Change the battle's result. Rewards already applied were for the old result
+ * (p.66: a win and a loss pay differently), so they come back out and the
+ * step can be applied again. Returns true when that happened.
+ */
+export function setBattleResult(g, catalog, result) {
+  const a = ab(g);
+  if (a.battle.result === result) return false;
+  const done = a.done.rewards;
+  a.battle.result = result;
+  if (!done) return false;
+  const old = catalog.rules.victory_rewards?.[done.result === "loss" ? "loss" : "win"] || { treasures: 0 };
+  g.treasury = (Number(g.treasury) || 0) - done.obols;
+  a.obols -= done.obols;
+  a.treasuresLeft = Math.max(0, a.treasuresLeft - (old.treasures || 0));
+  delete a.done.rewards;
+  return true;
 }
 
 /** Lair upgrades that bring +d10 obols after each scenario (p.71). */
@@ -511,8 +556,9 @@ const discounted = (g, catalog, key) => {
   const cat = categoryOf(key);
   const off = (g.lair?.upgrades || []).reduce((n, k) => n + (catalog.row(k)?.modifiers?.gear_discount || 0), 0);
   const base = price(catalog.row(key));
-  // Forgotten Forge: weapons and armour cost 20% less, rounding down.
-  if (off && (cat.endsWith("-weapons") || cat === "armours")) return Math.floor(base * (100 - off) / 100);
+  // Forgotten Forge: weapons and armour cost 20% less, rounding down (p.71).
+  // Thrown weapons are miscellaneous equipment (p.41), so no discount.
+  if (off && (cat.endsWith("-weapons") || cat === "armours") && cat !== "thrown-weapons") return Math.floor(base * (100 - off) / 100);
   return base;
 };
 export const buyPrice = discounted;
@@ -531,10 +577,14 @@ function unequip(catalog, m, list, index) {
   return key;
 }
 
+/** A sellsword's armaments are fixed (pp.74-76): the Markets sell it nothing. */
+export const canBuyGear = (m) => !!m && categoryOf(m.profile) !== "sellswords";
+
 /** Buy gear for a model in the Markets. */
 export function buyGear(g, catalog, uid, list, key) {
   if (!GEAR_LISTS[list]) throw new Error("Not a gear list");
   const m = g.models.find(x => x.uid === uid);
+  if (!canBuyGear(m)) throw Object.assign(new Error("A sellsword's armaments are fixed"), { code: "sellswordGear" });
   const cost = discounted(g, catalog, key);
   equip(m, list, key);
   pay(g, -cost);
@@ -676,6 +726,31 @@ export function stashGear(g, catalog, uid, list, index) {
   return key;
 }
 
+/**
+ * What a model takes with it when it leaves: its treasures (they belong to the
+ * gathering, pp.66-68) and its gear (a sellsword's armaments are its own, not loot;
+ * the free Improvised Weapon is never kept).
+ * @returns {{treasures: string[], gear: {key: string, list: string}[]}}
+ */
+export function carriedBy(m) {
+  const gear = categoryOf(m.profile) === "sellswords" ? [] :
+    Object.keys(GEAR_LISTS).flatMap(list => (m[list] || []).filter(k => !isImprovised(k)).map(key => ({ key, list })));
+  return { treasures: [...(m.treasures || [])], gear };
+}
+
+/** Remove a model; its treasures go to the treasure stash and its gear to the gear stash. */
+export function dismissModel(g, catalog, uid) {
+  const m = g.models.find(x => x.uid === uid);
+  if (!m) return null;
+  ensureCampaign(g, catalog);
+  const { treasures, gear } = carriedBy(m);
+  g.stash.push(...treasures);
+  g.gearStash.push(...gear);
+  record(g, "dismiss", { item: m.profile, uid });
+  g.models = g.models.filter(x => x.uid !== uid);
+  return { treasures, gear };
+}
+
 /** Move gear from the stash to a model, for free (it replaces a lone Improvised Weapon). */
 export function takeGear(g, uid, stashIndex) {
   ensureCampaign(g);
@@ -788,9 +863,6 @@ export function finishAfterBattle(g) {
     transactions: takeTransactions(g),
   });
   // The scenario picked in the Campaign view was this battle's; the next one starts blank.
-  g.campaign.nextScenario = null;
-  g.campaign.omenAgreed = false;
-  g.campaign.omenRerolled = false;
-  g.campaign.alchemyBought = false;
+  endBattle(g);
   delete g.campaign.afterBattle;
 }

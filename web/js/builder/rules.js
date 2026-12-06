@@ -230,10 +230,17 @@ export function evaluateModel(model, catalog, gathering = {}) {
     ranged: base.ranged == null ? null : base.ranged - total("ranged"),
     hp: base.hp + total("hp"),
   };
-  // Frail Reformation (p.66): -1 max HP, but never below 10.
-  const frail = ledger.filter(e => e.source?.type === "malady" && e.source.key === "frail" && e.stat === "hp")
-                      .reduce((n, e) => n - e.amount, 0);
-  if (frail) stats.hp = Math.max(Math.min(stats.hp + frail, 10), stats.hp);
+  // Frail Reformation (p.66): -1 max HP, to a minimum of 10. Taken in order,
+  // so a Frail the minimum absorbed costs nothing against later gains.
+  if (ledger.some(e => e.source?.type === "malady" && e.source.key === "frail" && e.stat === "hp")) {
+    const hpEntries = ledger.filter(e => e.stat === "hp");
+    let run = stats.hp - hpEntries.reduce((n, e) => n + e.amount, 0);
+    for (const e of hpEntries) {
+      const isFrail = e.source?.type === "malady" && e.source.key === "frail";
+      run = isFrail ? Math.max(run + e.amount, Math.min(run, 10)) : run + e.amount;
+    }
+    stats.hp = run;
+  }
 
   // Improvement limits (p.65): what the campaign adds to a stat (ambitions,
   // Perfect Reconstitution, manual entries) caps at AP +1, Move/Violence/
@@ -336,13 +343,19 @@ export function evaluateModel(model, catalog, gathering = {}) {
   const lm = lairMods(gathering, catalog);
   if (isLeader) {
     spellsAllowed = 1 + (pr.spells || 0) + (traitMods.spells || 0) + (imp.spells || 0) + (lm.spells || 0);
-    if (pr.max_spells) spellsAllowed = Math.min(spellsAllowed, pr.max_spells);
+    if (pr.max_spells && spellsAllowed > pr.max_spells) {
+      warn("stat-capped", { params: { what: "spells", max: pr.max_spells } });
+      spellsAllowed = pr.max_spells;
+    }
     if (spells.length !== spellsAllowed) {
       warn("spell-count", { params: { count: spells.length, allowed: spellsAllowed } });
     }
     if (!spells.includes("spells/summon")) warn("summon-missing");
     let manaAllowed = (pr.mana_points || 0) + (traitMods.mana || 0) + (imp.mana || 0) + (lm.mana || 0);
-    if (pr.max_mana) manaAllowed = Math.min(manaAllowed, pr.max_mana);
+    if (pr.max_mana && manaAllowed > pr.max_mana) {
+      warn("stat-capped", { params: { what: "mana", max: pr.max_mana } });
+      manaAllowed = pr.max_mana;
+    }
     mana = manaAllowed;
     const split = AFFINITIES.reduce((n, a) => n + (Number(model.mana?.[a]) || 0), 0);
     if (split !== manaAllowed) warn("mana-split", { params: { count: split, allowed: manaAllowed } });

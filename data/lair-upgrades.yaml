@@ -54,7 +54,7 @@
     El coste de compra de armas y armaduras se reduce en un 20% redondeando hacia abajo.
 
 - name: Dank Culvert
-  name_es: Alcantarilla Humeda
+  name_es: Alcantarilla Húmeda
   obols: 50
   modifiers: { income: d10 }
   category: PURCHASE ONCE
