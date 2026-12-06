@@ -25,7 +25,7 @@ import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
-import { playHtml, playAction } from "./builder-play.js";
+import { playHtml, playAction, toggleRule as togglePlayRule, keepAwake } from "./builder-play.js";
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
@@ -415,7 +415,8 @@ function onClick(e) {
         if (ok && working()?.id === g.id && playAction(g, evaluate(g, catalog()), act)) renderBuilder();
       });
       return;
-    case "pl-hp-": case "pl-hp+": case "pl-ap-": case "pl-ap+": case "pl-act": case "pl-next":
+    case "pl-rule": togglePlayRule(el.dataset.rk); renderBuilder(); return;
+    case "pl-hp-": case "pl-hp+": case "pl-mana-": case "pl-mana+": case "pl-ap-": case "pl-ap+": case "pl-act": case "pl-next":
       if (g && playAction(g, evaluate(g, catalog()), act, uid)) renderBuilder();
       return;
     case "view":    goView(el.dataset.view); return;
@@ -695,6 +696,7 @@ function draw() {
 
   const all = store.list();
   const g = working();
+  keepAwake(view === "play" && !!g);
   $newBtn.textContent = L("newGathering");
   $importBtn.textContent = L("import");
   $dupBtn.textContent = L("duplicate");
@@ -729,7 +731,7 @@ function draw() {
   if (view === "roster") {
     $body.innerHTML = `${bar}<div class="bd-roster-head">${head}${rosterBarHtml(g)}</div>`;
   } else if (view === "play") {
-    $body.innerHTML = `${bar}${head}${playHtml(g, ev, lang(), (m) => m.name || itemName(catalog(), m.profile, lang()))}`;
+    $body.innerHTML = `${bar}${head}${playHtml(g, ev, lang(), (m) => m.name || itemName(catalog(), m.profile, lang()), catalog())}`;
   } else if (view === "campaign") {
     // The Campaign view has its own lists: no models sidebar.
     $body.innerHTML = `${bar}${head}<div class="bd-main bd-campaign">${g.campaign?.afterBattle ? afterBattleHtml(g, ev) : abOpenIn(g) ? afterBattleHtml(abPreviewOf(g), evaluate(abPreviewOf(g), catalog())) : campaignHtml(g, ev)}</div>`;
@@ -771,6 +773,7 @@ function summaryBarHtml(g, ev) {
     <section class="bd-bar" aria-label="${esc(L("summary"))}">
       <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? ` <strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
       <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
+      <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
       ${n
         ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}">${icon("triangle-alert")}<b>${n}</b></button>`
         : `<span class="bd-bar-ok">${icon("check")}<span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}

@@ -29,6 +29,7 @@ import { initImport }         from "./import.js";
 import { initLibrary, renderLibrary } from "./library.js";
 import { initWarband, renderWarband, renderCompact } from "./warband.js";
 import { initBuilder, renderBuilder, setView, rosterPayload, hasDraft } from "./builder-tab.js";
+import { keepAwake } from "./builder-play.js";
 import { applyPageSize, paper, initPrint, renderPrint, printList, renderSheetsInto, sheetCount, stillNeeded } from "./print.js";
 import { payloadCards }       from "./import.js";
 import { store }              from "./gatherings.js";
@@ -82,6 +83,7 @@ function applyRoute(name) {
   const r = ROUTES[name];
   if (r.view) setView(r.view);
   showSections();
+  if (r.dest !== "gatherings") keepAwake(false);   // the screen may sleep outside Play
   if (r.dest === "gatherings") renderBuilder();   // its onRender refreshes the header
   if (name === "cards") renderLibrary();
   refreshHeader();

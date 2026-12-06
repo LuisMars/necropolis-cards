@@ -1097,6 +1097,8 @@
     min-height:44px;min-width:44px;margin-right:-8px;padding:0 8px;background:transparent;border:0;
     cursor:pointer;color:var(--nc-warning);font:inherit}
   .bd-bar-warn b{color:inherit}
+  .bd-bar-play{flex:none;min-height:44px;min-width:44px;padding:0 10px;background:transparent;border:1px solid var(--nc-line);border-radius:3px;color:inherit;font:inherit;cursor:pointer}
+  .bd-bar-play.on{background:var(--nc-raised);font-weight:700}
   .bd-bar-ok{display:inline-flex;align-items:center;flex:none;color:var(--nc-secondary)}
   html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
   .bd-side{top:calc(var(--nc-header-h,0px) + 60px);max-height:calc(100vh - var(--nc-header-h,0px) - 76px)}
@@ -1230,5 +1232,7 @@
   .bd-play-lbl{min-width:2.5em;color:var(--nc-secondary)}
   .bd-play-val{min-width:3.5em;text-align:center;font-size:1.25rem}
   .bd-play-of{color:var(--nc-secondary);font-size:.85rem;font-weight:normal}
+  .bd-play-mana{border:1px solid var(--nc-line);background:var(--nc-raised);border-radius:3px;padding:10px 12px;display:grid;gap:6px;margin:0 0 12px}
+  .bd-play-rules{display:flex;flex-wrap:wrap;gap:6px}
   .bd-play-btn{min-height:var(--nc-target);min-width:var(--nc-target)}
 }

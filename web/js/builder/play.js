@@ -9,18 +9,26 @@
  * at 0 HP is Shattered (p.10).
  *
  * The state lives beside a gathering, keyed by its id and by model uid, never
- * inside the gathering. Mana dice are a pool shared by the gathering, not per
- * model, and are not tracked here.
+ * inside the gathering.
+ *
+ * Mana (p.6-7, p.10-11): at deployment the gathering gets mana dice of each type
+ * equal to its leader's mana points; they are one pool shared by the whole
+ * gathering, not per model. Bid dice are lost (p.7); a leader crossing a mana
+ * token from a Shattered model adds a die of that type (p.10). So the pool is
+ * stored as a signed change per type against the leader's points: `mana`.
+ * A new turn leaves it alone.
  */
-const fresh = () => ({ turn: 1, models: {} });
+export const MANA_TYPES = ["blood", "bone", "plasm"];
+const fresh = () => ({ turn: 1, models: {}, mana: {} });
 const int = (v, lo, hi) => { v = Math.floor(+v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
-const copy = (s) => ({ turn: s.turn, models: JSON.parse(JSON.stringify(s.models)) });
+const copy = (s) => ({ turn: s.turn, models: JSON.parse(JSON.stringify(s.models)), mana: { ...(s.mana || {}) } });
 
 /** Whatever was stored becomes a valid state for models with ids `uids`. */
 export function clean(s, uids = []) {
   const o = fresh();
   if (!s || typeof s !== "object") return o;
   o.turn = int(s.turn, 1, 999);
+  for (const t of MANA_TYPES) { const d = s.mana?.[t] ? int(s.mana[t], -99, 99) : 0; if (d) o.mana[t] = d; }
   const src = s.models && typeof s.models === "object" ? s.models : {};
   for (const [uid, m] of Object.entries(src)) {
     if (!uids.includes(uid) || !m || typeof m !== "object") continue;
@@ -69,7 +77,16 @@ export function nextTurn(s) {
   }
   return o;
 }
+/** Dice left of one type, given the leader's points `base` of it. */
+export const manaLeft = (s, type, base) => Math.max(0, base + (s.mana?.[type] || 0));
+/** One die more (d > 0) or fewer (d < 0) of a type; never below 0 dice, never above 99. */
+export function changeMana(s, type, d, base) {
+  const o = copy(s);
+  const v = Math.min(99, Math.max(0, manaLeft(s, type, base) + d)) - base;
+  if (v) o.mana[type] = v; else delete o.mana[type];
+  return o;
+}
 /** A new game: turn 1, everyone at full HP and AP, nobody activated. */
 export const reset = () => fresh();
-export const isFresh = (s) => s.turn === 1 && !Object.keys(s.models).length;
+export const isFresh = (s) => s.turn === 1 && !Object.keys(s.models).length && !Object.keys(s.mana || {}).length;
 export const activatedCount = (s, uids) => uids.filter((u) => mark(s, u).act).length;

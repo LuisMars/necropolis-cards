@@ -237,6 +237,10 @@ const UI = {
   playHpRestore:  ["Restore 1 HP:", "Recuperar 1 HP:"],
   playApSpend:    ["Spend 1 AP:", "Gastar 1 PA:"],
   playApBack:     ["Give back 1 AP:", "Devolver 1 PA:"],
+  playMana:       ["Mana dice", "Dados de maná"],
+  playManaBid:    ["Use 1 die:", "Usar 1 dado:"],
+  playManaGain:   ["Gain 1 die:", "Ganar 1 dado:"],
+  playOpen:       ["Play", "Jugar"],
   playActivatedN: ["{n} of {total} activated", "{n} de {total} activados"],
   // Header and navigation
   mainNav:        ["Main", "Principal"],

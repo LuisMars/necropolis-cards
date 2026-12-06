@@ -7,6 +7,8 @@
 import * as P from "./builder/play.js";
 import { LS } from "./sync/keys.js";
 import { label, plural } from "./builder/messages.js";
+import { ruleLines, openKey } from "./builder/rulehelp.js";
+import { pickField } from "./i18n.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -27,6 +29,32 @@ export function savePlay(g, s) {
   } catch { /* the tally just isn't remembered */ }
 }
 
+/** The leader's mana points per type: the gathering's starting mana dice (p.7). */
+const leaderMana = (g) => g.models.find((m) => m.mana && Object.values(m.mana).some(Number))?.mana || {};
+
+/** Rule chips open in memory only, like the model card's. */
+const openRules = new Set();
+export function toggleRule(k) { if (openRules.has(k)) openRules.delete(k); else openRules.add(k); }
+
+/** Keep the screen on while the Play view is shown: Wake Lock where it exists,
+ *  asked again when the page comes back to the front, released on leave. */
+let lock = null, wanted = false;
+async function acquire() {
+  if (!wanted || lock || document.visibilityState !== "visible" || !navigator.wakeLock) return;
+  try {
+    lock = await navigator.wakeLock.request("screen");
+    lock.addEventListener?.("release", () => { lock = null; });
+    if (!wanted) release();
+  } catch { lock = null; }
+}
+function release() { const l = lock; lock = null; try { l?.release?.(); } catch { /* already gone */ } }
+export function keepAwake(on) {
+  if (on === wanted) return;
+  wanted = on;
+  if (on) { document.addEventListener("visibilitychange", acquire); acquire(); }
+  else { document.removeEventListener("visibilitychange", acquire); release(); }
+}
+
 /** Apply a play button (data-act pl-*) and save. Returns true if handled. */
 export function playAction(g, ev, act, uid) {
   const s = loadPlay(g);
@@ -40,6 +68,8 @@ export function playAction(g, ev, act, uid) {
     case "pl-ap-": n = P.spendAp(s, uid, 1, ap); break;
     case "pl-ap+": n = P.spendAp(s, uid, -1, ap); break;
     case "pl-act": n = P.toggleActivated(s, uid); break;
+    case "pl-mana-": case "pl-mana+":
+      n = P.changeMana(s, uid, act === "pl-mana+" ? 1 : -1, leaderMana(g)[uid] || 0); break;
     case "pl-next": n = P.nextTurn(s); break;
     case "pl-reset": n = P.reset(); break;
     default: return false;
@@ -52,10 +82,23 @@ const btn = (act, uid, text, aria, extra = "") =>
   `<button type="button" class="secondary bd-play-btn" data-act="${act}"${uid ? ` data-uid="${esc(uid)}"` : ""} aria-label="${esc(aria)}"${extra}>${text}</button>`;
 
 /** `nameOf(model)` gives the name to show (own name, else its profile). */
-export function playHtml(g, ev, lang, nameOf) {
+export function playHtml(g, ev, lang, nameOf, catalog = null) {
   const L = (k) => label(k, lang);
   const s = loadPlay(g);
   const uids = g.models.map((m) => m.uid);
+  const chips = (m) => {
+    if (!catalog) return "";
+    const items = [...(m.traits || []), ...(m.weapons || []), ...(m.spells || []), ...(m.armour || []), ...(m.equipment || [])];
+    return items.map((key, i) => {
+      const row = catalog.row(key);
+      const lines = ruleLines(row, lang, L);
+      if (!lines.length) return "";
+      const rk = openKey(m.uid, "play", key), open = openRules.has(rk), id = `bd-play-rule-${esc(m.uid)}-${i}`;
+      const name = pickField(row, "name", lang) || key;
+      return `<span class="bd-item has-rule${open ? " open" : ""}"><button type="button" class="bd-term" data-act="pl-rule" data-rk="${esc(rk)}" aria-expanded="${open}" aria-controls="${id}">${esc(name)}</button>` +
+        `<span class="bd-rule" id="${id}"${open ? "" : " hidden"}>${lines.map((t) => `<span>${esc(t)}</span>`).join("")}</span></span>`;
+    }).join("");
+  };
   const rows = g.models.map((m, i) => {
     const st = ev.models[i].stats || {};
     const name = nameOf(m);
@@ -72,7 +115,16 @@ export function playHtml(g, ev, lang, nameOf) {
         <b class="bd-play-val">${P.apLeft(s, m.uid, ap)}<span class="bd-play-of">/${ap}</span></b>
         ${btn("pl-ap+", m.uid, "+", `${L("playApBack")} ${name}`)}</div>
       ${btn("pl-act", m.uid, esc(L("playActivated")), `${L("playActivated")}: ${name}`, ` aria-pressed="${!!mk.act}"`)}
+      ${chips(m) ? `<div class="bd-chips bd-play-rules">${chips(m)}</div>` : ""}
     </li>`;
+  }).join("");
+  const lm = leaderMana(g);
+  const manaCtl = P.MANA_TYPES.map((t) => {
+    const base = lm[t] || 0, name = label(t, lang);
+    return `<div class="bd-play-ctl"><span class="bd-play-lbl">${esc(name)}</span>
+        ${btn("pl-mana-", t, "&minus;", `${L("playManaBid")} ${name}`)}
+        <b class="bd-play-val">${P.manaLeft(s, t, base)}</b>
+        ${btn("pl-mana+", t, "+", `${L("playManaGain")} ${name}`)}</div>`;
   }).join("");
   const done = P.activatedCount(s, uids);
   return `<section class="bd-play" aria-label="${esc(L("viewPlay"))}">
@@ -82,6 +134,7 @@ export function playHtml(g, ev, lang, nameOf) {
       ${btn("pl-next", "", esc(L("playNext")), L("playNext"))}
       ${btn("pl-reset", "", esc(L("playReset")), L("playReset"), P.isFresh(s) ? " disabled" : "")}
     </div>
+    <div class="bd-play-mana" role="group" aria-label="${esc(L("playMana"))}"><h3 class="bd-play-name">${esc(L("playMana"))}</h3>${manaCtl}</div>
     ${rows ? `<ul class="bd-play-list">${rows}</ul>` : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
   </section>`;
 }

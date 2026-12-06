@@ -46,5 +46,18 @@ test("clean drops removed models and bad values", () => {
   const s = P.clean({ turn: "x", models: { a: { hp: -4, ap: 2.7, act: 1 }, gone: { hp: 1 }, b: null } }, ["a", "b"]);
   assert.equal(s.turn, 1);
   assert.deepEqual(s.models, { a: { ap: 2, act: 1 } });
-  assert.deepEqual(P.clean(null, ["a"]), { turn: 1, models: {} });
+  assert.deepEqual(P.clean(null, ["a"]), { turn: 1, models: {}, mana: {} });
+});
+
+test("mana is a shared pool: changes are kept against the leader's points and survive a new turn", () => {
+  let s = P.changeMana(base(), "blood", -1, 2);
+  assert.equal(P.manaLeft(s, "blood", 2), 1);
+  s = P.nextTurn(s);
+  assert.equal(P.manaLeft(s, "blood", 2), 1);
+  s = P.changeMana(P.changeMana(s, "blood", -5, 2), "bone", 1, 0);
+  assert.equal(P.manaLeft(s, "blood", 2), 0);
+  assert.equal(P.manaLeft(s, "bone", 0), 1);
+  assert.ok(!P.isFresh(s));
+  assert.deepEqual(P.clean(JSON.parse(JSON.stringify(s)), []).mana, s.mana);
+  assert.ok(P.isFresh(P.reset()));
 });
