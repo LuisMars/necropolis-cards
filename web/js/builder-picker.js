@@ -73,25 +73,42 @@ export function addGroups(list, leader) {
   return [];
 }
 
-/** The few facts a player picks by, from the card row: kept to one line. */
-export function summary(key, r) {
+/**
+ * The facts a player picks by, in parts: `nums` are the number cells
+ * ({k, head, label, text}), `line` the joined text, `rules` the rule text.
+ */
+export function summaryParts(key, r) {
   const f = (k) => { const v = String(pickField(r, k, lang()) ?? "").trim(); return v === "—" || v === "-" ? "" : v; };
   const cat = key.split("/")[0];
-  const bits = [];
+  const nums = [];
+  const add = (k, head, label, text) => { if (text) nums.push({ k, head, label: L(label), text }); };
   if (cat.endsWith("-weapons") || cat === "throwing-pots") {
-    if (f("attacks")) bits.push(`${L("attacksShort")} ${f("attacks")}`);
-    if (f("damage")) bits.push(`${L("damageShort")} ${f("damage").replace(/\s+/g, "")}`);
-    if (f("range")) bits.push(`${L("rangeShort")} ${f("range")}"`);
-    if (f("hands")) bits.push(`${f("hands")}${L("handsShort")}`);
-    return [bits.join(" · "), f("special")];
+    add("hands", "cmpHands", "handsLabel", f("hands") && `${f("hands")}${L("handsShort")}`);
+    add("attacks", "cmpAttacks", "attacksShort", f("attacks"));
+    add("damage", "cmpDamage", "damageShort", f("damage").replace(/\s+/g, ""));
+    add("range", "cmpRange", "rangeShort", f("range") && `${f("range")}"`);
+    return { nums, rules: f("special"), rulesHead: "cmpSpecial", order: ["attacks", "damage", "range", "hands"] };
   }
-  if (cat === "armours") return [f("armour") ? `${L("armourShort")} ${f("armour")}` : "", f("effect")];
+  if (cat === "armours") {
+    add("armour", "cmpArmour", "armourShort", f("armour"));
+    return { nums, rules: f("effect"), rulesHead: "cmpEffect", order: ["armour"] };
+  }
   if (cat === "spells") {
-    if (f("ap")) bits.push(`${L("apShort")} ${f("ap")}`);
-    if (f("channel")) bits.push(`${L("channelShort")} ${f("channel")}`);
-    return [bits.join(" · "), f("effect")];
+    add("ap", "cmpAp", "apShort", f("ap"));
+    add("channel", "cmpChannel", "channelShort", f("channel"));
+    return { nums, rules: f("effect"), rulesHead: "cmpEffect", order: ["ap", "channel"] };
   }
-  return [f("restrictions"), f("effect")];
+  return { nums, lead: f("restrictions"), rules: f("effect"), rulesHead: "cmpEffect", order: [] };
+}
+
+/** The few facts a player picks by, from the card row: kept to one line. */
+export function summary(key, r) {
+  const p = summaryParts(key, r);
+  if (p.lead !== undefined) return [p.lead, p.rules];
+  const byK = new Map(p.nums.map(n => [n.k, n]));
+  const bits = p.order.map(k => byK.get(k)).filter(Boolean).map(n =>
+    n.k === "hands" ? n.text : `${n.label} ${n.text}`);
+  return [bits.join(" · "), p.rules];
 }
 
 /* ---- the picker ------------------------------------------------------------ */
@@ -230,6 +247,7 @@ function drawShell() {
              aria-controls="bd-picker-list" aria-label="${esc(L("pickerSearch"))}" placeholder="${esc(L("pickerSearch"))}"
              autocomplete="off" spellcheck="false"></div>
       ${chips}
+      <div class="bd-pk-head" aria-hidden="true" hidden></div>
       <div class="bd-picker-list" id="bd-picker-list" role="listbox" aria-label="${esc(L(ctx.list))}"></div>
       <p class="bd-picker-effect" role="status" aria-live="polite"></p>
       <section class="bd-cmp" hidden aria-labelledby="bd-cmp-title"></section>
@@ -278,10 +296,26 @@ function drawList() {
   const marked = new Set(shared && reasoned.length < values.length ? reasoned : []);
   if (shared) for (const v of reasoned) why.delete(v);
 
+  // Number columns: those any shown row has, in the cards' order. Several
+  // number columns turn the rows into a table on a wide screen (see CSS).
+  const allKeys = [...stash.map(([e]) => e.key), ...shown.flatMap(gr => gr.rows.map(([k]) => k))];
+  const seen = new Map();
+  for (const k of allKeys) { const p = summaryParts(k, catalog().row(k) || {}); for (const nn of p.nums) if (!seen.has(nn.k)) seen.set(nn.k, { k: nn.k, head: nn.head, o: p.order.indexOf(nn.k) }); }
+  const cols = [...seen.values()].sort((a, b) => a.o - b.o);
+  const headEl = dlg.querySelector(".bd-pk-head");
+  const wide = cols.length > 0;
+  const rulesHead = cols.some(c => ["attacks", "damage", "range", "hands"].includes(c.k)) ? "cmpSpecial" : "cmpEffect";
+  headEl.hidden = !wide;
+  headEl.innerHTML = wide ? `<span>${esc(L("name"))}</span>${cols.map(c => `<span class="num">${esc(L(c.head))}</span>`).join("")}<span>${esc(L(rulesHead))}</span><span class="num">${esc(L("cmpCost"))}</span>` : "";
+  dlg.querySelector(".bd-picker-list").style.setProperty("--pk-n", cols.length);
+  headEl.style.setProperty("--pk-n", cols.length);
+  dlg.querySelector(".bd-picker-list").classList.toggle("bd-pk-table", wide);
+
   let n = 0;
   const row = (value, key, cost) => {
     const r = catalog().row(key) || {};
     const [line, rules] = summary(key, r);
+    const parts = summaryParts(key, r);
     const reason = why.get(value);
     const id = `bd-pk-${n++}`;
     const pinned = ctx.pins.includes(value);
@@ -291,7 +325,9 @@ function drawList() {
               ${reason ? `aria-describedby="${id}-why"` : shared && (marked.size === 0 || marked.has(value)) ? 'aria-describedby="bd-pk-limit"' : ""}>
         <span class="bd-pk-name">${esc(pickField(r, "name", lang()) || key)}</span>
         <span class="bd-pk-cost">${esc(cost)}${pin}</span>
-        ${line || rules ? `<span class="bd-pk-sum">${line ? `<b>${esc(line)}</b>` : ""}${line && rules ? " " : ""}${esc(rules)}</span>` : ""}
+        ${cols.length ? `<span class="bd-pk-nums">${cols.map(c => { const n = parts.nums.find(x => x.k === c.k);
+          return `<span class="bd-pk-n" data-col="${c.k}">${n ? `<i class="bd-pk-nl">${esc(n.label)}</i> ${esc(n.text)}` : ""}</span>`; }).join("")}</span>
+        <span class="bd-pk-sum">${parts.lead ? `<b>${esc(parts.lead)}</b> ` : ""}${esc(rules)}</span>` : line || rules ? `<span class="bd-pk-sum">${line ? `<b>${esc(line)}</b>` : ""}${line && rules ? " " : ""}${esc(rules)}</span>` : ""}
         ${marked.has(value) ? `<span class="bd-pk-mark" aria-hidden="true">${icon("triangle-alert")}</span>` : ""}
         ${reason ? `<span class="bd-pk-why" id="${id}-why" data-reason="${esc(reason)}">${icon("triangle-alert")}<span>${esc(reason)}</span></span>` : ""}
       </div>`;
@@ -371,7 +407,7 @@ function togglePinned(value) {
 function showCompare(on) {
   ctx.view = on ? "compare" : "list";
   const box = dlg.querySelector(".bd-picker-box");
-  for (const sel of [".bd-picker-searchbox", ".bd-picker-chips", ".bd-picker-list", ".bd-picker-effect", ".bd-cmp-open"]) {
+  for (const sel of [".bd-picker-searchbox", ".bd-picker-chips", ".bd-pk-head", ".bd-picker-list", ".bd-picker-effect", ".bd-cmp-open"]) {
     const el = box.querySelector(sel);
     if (el) el.hidden = on || (sel === ".bd-cmp-open" && ctx.pins.length < 2);
   }

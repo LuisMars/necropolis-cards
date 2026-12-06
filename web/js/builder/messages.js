@@ -148,6 +148,7 @@ const UI = {
   damageShort:    ["Damage", "Daño"],
   rangeShort:     ["Range", "Alcance"],
   handsShort:     ["-handed", " mano(s)"],
+  handsLabel:     ["Hands", "Manos"],
   armourShort:    ["Armour", "Armadura"],
   apShort:        ["AP", "PA"],
   channelShort:   ["Channel", "Canalización"],
