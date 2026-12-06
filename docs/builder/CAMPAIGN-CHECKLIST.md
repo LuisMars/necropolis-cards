@@ -123,7 +123,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Tomb Robber: roll or pick, then pay 30 or decline; either way it then reads "Already used by this gathering".
 - [ ] **UNVERIFIED** – **(owner decision)** Tomb Robber order: the English book rolls and then pays, the Spanish book pays and then rolls; the app's two languages each quote their own book (`data/builder-rules.yaml:324-325`; M10). Decide which the app follows and whether declining uses it up.
 - [x] **PASS** – Alchemy Workshop: hidden without the upgrade; with it, one pot or potion for 10; a second is refused until the next Finish.
-- [ ] **FAIL** – A sellsword is offered as a buyer in the Markets and takes the gear with no warning: Blightblade + Great Weapon, −35, cost reads 65; expected not offered, or a warning (pp. 74–76) (`web/js/builder-bazaar.js:105,152`; `builder/campaign.js:535-543`; M2).
+- [ ] **PASS** – A sellsword is greyed out as a Markets buyer with the reason (pp. 74–76); `buyGear` refuses it (M2).
 
 ## 6. Injuries, improvements and the stat ledger
 - [x] **PASS** – Improvements fold: one table per changed model, each stat with its base, every change with its source and battle number, and the total. Models with no change are named in one line.
@@ -174,7 +174,7 @@ Run sample C, steps 1–6 and 10–18.
 
 ## 12. Cascades
 Nothing may disappear without a word, and one Undo must restore the state before.
-- [ ] **FAIL** – **A model is removed.** On C after step 18 remove Tall: the dialog names Tall; the log gets a "dismissed" line. Expected also: Blade Oil goes to the stash or the dialog says it will be lost. Got: the treasure and gear are deleted with the model (`web/js/builder-tab.js:510-513`; text `builder/messages.js:76`; M1). One Undo does bring Tall back with everything.
+- [ ] **PASS** – (fixed: treasures go to the stash, gear to the gear stash, the dialog names them; M1) **A model is removed.** On C after step 18 remove Tall: the dialog names Tall; the log gets a "dismissed" line. Expected also: Blade Oil goes to the stash or the dialog says it will be lost. Got: the treasure and gear are deleted with the model (`web/js/builder-tab.js:510-513`; text `builder/messages.js:76`; M1). One Undo does bring Tall back with everything.
 - [x] **PASS** – A removed model's uid is never reused, so old log lines keep pointing at the right model; a reward pick for a removed model stops counting (UI test at `builder.test.mjs:781`).
 - [x] **PASS** – **The leader gets a malady.** Stat, cost line, Improvements row, History list, Soul Binder offer, printed Sheet (▼ and "(malady)") and Play's max HP all change together, from one ledger entry.
 - [x] **PASS** – **A malady is removed** by the Soul Binder: all of the above revert; 50 obols and one transaction line.

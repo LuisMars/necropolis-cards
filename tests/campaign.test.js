@@ -5,7 +5,7 @@ import { decodeLink } from "../web/js/builder/codec.js";
 import { evaluate } from "../web/js/builder/rules.js";
 import {
   startCampaign, buyUpgrade, refundUpgrade, tickAmbition, completeAmbition, greaterOwed,
-  rollTreasure, treasureTable, giveTreasure, moveTreasure, hireSellsword, freeSellsword,
+  rollTreasure, treasureTable, giveTreasure, moveTreasure, hireSellsword, buyGear, carriedBy, dismissModel, canBuyGear, freeSellsword,
   addBattle, removeBattle, rewardTargets, undoAmbition, completedCount,
 } from "../web/js/builder/campaign.js";
 
@@ -241,4 +241,31 @@ test("a saved campaign's active ambition with a log entry is left as it is", () 
                   log: [{ id: "a1", ambition: k, to: null, applied: {} }] };
   assert.deepEqual(g.ambitions.active, [k]);
   assert.equal(completedCount(g, k), 1);
+});
+
+test("removing a model moves its treasures and gear to the stashes, and names them", () => {
+  const g = example();
+  startCampaign(g, catalog);
+  const m = g.models[1];
+  giveTreasure(g, "minor-treasures/blade-oil", m.uid);
+  const c = carriedBy(m);
+  assert.deepEqual(c.treasures, ["minor-treasures/blade-oil"]);
+  const n = (g.gearStash || []).length;
+  const out = dismissModel(g, catalog, m.uid);
+  assert.ok(!g.models.some(x => x.uid === m.uid));
+  assert.deepEqual(out.treasures, c.treasures);
+  assert.ok(g.stash.includes("minor-treasures/blade-oil"));
+  assert.equal(g.gearStash.length, n + c.gear.length);
+});
+
+test("a sellsword can't be bought gear at the Markets", () => {
+  const g = example();
+  startCampaign(g, catalog);
+  const s = hireSellsword(g, "sellswords/blightblade-beast-hunter", catalog);
+  const t = g.treasury;
+  assert.equal(canBuyGear(s), false);
+  assert.throws(() => buyGear(g, catalog, s.uid, "weapons", "melee-weapons/great-weapon"), { code: "sellswordGear" });
+  assert.equal(g.treasury, t);
+  assert.equal(canBuyGear(g.models[0]), true);
+  assert.deepEqual(carriedBy(s).gear, []);
 });

@@ -531,10 +531,14 @@ function unequip(catalog, m, list, index) {
   return key;
 }
 
+/** A sellsword's armaments are fixed (pp.74-76): the Markets sell it nothing. */
+export const canBuyGear = (m) => !!m && categoryOf(m.profile) !== "sellswords";
+
 /** Buy gear for a model in the Markets. */
 export function buyGear(g, catalog, uid, list, key) {
   if (!GEAR_LISTS[list]) throw new Error("Not a gear list");
   const m = g.models.find(x => x.uid === uid);
+  if (!canBuyGear(m)) throw Object.assign(new Error("A sellsword's armaments are fixed"), { code: "sellswordGear" });
   const cost = discounted(g, catalog, key);
   equip(m, list, key);
   pay(g, -cost);
@@ -656,6 +660,31 @@ export function stashGear(g, catalog, uid, list, index) {
   g.gearStash.push({ key, list });
   record(g, "stash", { item: key, uid, obols: 0 });
   return key;
+}
+
+/**
+ * What a model takes with it when it leaves: its treasures (they belong to the
+ * gathering, pp.66-68) and its gear (a sellsword's armaments are its own, not loot;
+ * the free Improvised Weapon is never kept).
+ * @returns {{treasures: string[], gear: {key: string, list: string}[]}}
+ */
+export function carriedBy(m) {
+  const gear = categoryOf(m.profile) === "sellswords" ? [] :
+    Object.keys(GEAR_LISTS).flatMap(list => (m[list] || []).filter(k => !isImprovised(k)).map(key => ({ key, list })));
+  return { treasures: [...(m.treasures || [])], gear };
+}
+
+/** Remove a model; its treasures go to the treasure stash and its gear to the gear stash. */
+export function dismissModel(g, catalog, uid) {
+  const m = g.models.find(x => x.uid === uid);
+  if (!m) return null;
+  ensureCampaign(g, catalog);
+  const { treasures, gear } = carriedBy(m);
+  g.stash.push(...treasures);
+  g.gearStash.push(...gear);
+  record(g, "dismiss", { item: m.profile, uid });
+  g.models = g.models.filter(x => x.uid !== uid);
+  return { treasures, gear };
 }
 
 /** Move gear from the stash to a model, for free (it replaces a lone Improvised Weapon). */
