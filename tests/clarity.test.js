@@ -143,7 +143,7 @@ test("K5/L3 totals band is fixed to the bottom and holds the draft actions", () 
   assert.match(css, /\.bd-bar\{\s*position:fixed;[^}]*bottom:0/);
   assert.doesNotMatch(css, /\.bd-bar\{[^}]*white-space:nowrap/);
   assert.match(tab, /\$\{draftHtml\(g\)\}\s*<div class="bd-bar-row">/);
-  assert.match(css, /\.bd-bar\{bottom:var\(--nc-botbar-h\)/);
+  assert.doesNotMatch(css, /nc-botbar-h/);
 });
 test.todo("N5 every label on the printed roster is the screen's label for that figure");
 
