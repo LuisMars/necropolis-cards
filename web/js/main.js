@@ -142,7 +142,6 @@ function refreshLabels() {
   $("settings-close").setAttribute("aria-label", L("close"));
   $("lang-label").textContent = L("language");
   $("lang-select").closest("label").title = L("languageHint");
-  $("theme-label").textContent = L("theme");
   $("bd-import-close").textContent = L("close");
 }
 
@@ -390,13 +389,11 @@ refreshLabels();
 
 // Device sync (Settings > Sync). Off until the player signs in. When a sync
 // brings in data from another device, read it all again and redraw.
-document.addEventListener("necropolis:palette-change", () => localChanged("prefs"));
 function refreshFromStorage() {
   loadLang();
   $langSelect.value = state.lang;
   loadQueue(); loadPrinted(); loadWarband();
   try { rosterSkip = localStorage.getItem(LS_SKIP) === "1"; } catch {}
-  try { dispatchEvent(new StorageEvent("storage", { key: LS.palette, newValue: localStorage.getItem(LS.palette) })); } catch {}
   refreshLabels();
   if (current === "cards") renderLibrary();
   renderBuilder();

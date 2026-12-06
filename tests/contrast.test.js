@@ -7,15 +7,11 @@ const palettes = read("design-palettes.css");
 const styles = read("styles.css");
 const v5 = read("design-v5.css");
 
-// palette name -> { --var: value }
-const PAL = {};
-for (const chunk of palettes.split('data-nc-palette="').slice(1)) {
-  const name = chunk.slice(0, chunk.indexOf('"'));
-  const body = chunk.slice(0, chunk.search(/color-scheme:(?:dark|light);/));
-  const vars = {};
-  for (const v of body.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) vars[v[1]] = v[2];
-  if (!PAL[name]) PAL[name] = vars;
-}
+// Vellum, the only theme: { --var: value }
+const vellum = palettes.slice(palettes.indexOf(":root {"));
+const VEL = {};
+for (const v of vellum.slice(0, vellum.search(/color-scheme:light;/)).matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) VEL[v[1]] = v[2];
+const PAL = { vellum: VEL };
 const lum = (hex) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
@@ -29,8 +25,9 @@ const rule = (css, sel) => {
 };
 const prop = (body, p) => body.match(new RegExp(`(?:^|[;\\s])${p}:\\s*var\\((--[\\w-]+)`))?.[1];
 
-test("two palettes were parsed", () => {
-  assert.deepEqual(Object.keys(PAL).sort(), ["obsidian", "vellum"]);
+test("Vellum was parsed and is the only palette", () => {
+  assert.ok(VEL["--nc-bg"] && VEL["--nc-bone"]);
+  assert.doesNotMatch(palettes, /obsidian|prefers-color-scheme|color-scheme:dark/);
 });
 
 // [label, css, selector, background selector]
@@ -54,7 +51,7 @@ const FILLED = [
   ["outlined active nav item", "--nc-bone", "--nc-bg"],
 ];
 
-test("ink-filled cells and filled buttons meet WCAG AA in every palette", () => {
+test("ink-filled cells and filled buttons meet WCAG AA in Vellum", () => {
   for (const [label, fgVar, bgVar] of FILLED) {
     for (const [name, vars] of Object.entries(PAL)) {
       const fg = vars[fgVar], bg = vars[bgVar];
@@ -72,7 +69,7 @@ test("the CSS really pairs those variables", () => {
   assert.match(palettes, /nav\.tabs \.nav-item\.active a\{color:var\(--nc-bg\)\}/);
 });
 
-test("toast, notice and update notice meet WCAG AA in every palette", () => {
+test("toast, notice and update notice meet WCAG AA in Vellum", () => {
   for (const [label, css, sel, bgSel] of SURFACES) {
     const fgVar = prop(rule(css, sel), "color");
     const bgVar = prop(rule(css, bgSel), "background");

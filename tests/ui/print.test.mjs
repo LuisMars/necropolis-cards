@@ -139,33 +139,6 @@ async function queueCards(p) {
   await p.click('dialog.bd-gsheet [data-act="cards"]');
 }
 
-test("printed sheets and the roster are identical in every palette", async () => {
-  const p = await withGathering();
-  await queueCards(p);
-  const palettes = await p.$$eval("#nc-theme-select option", os => os.map(o => o.value));
-  assert.ok(palettes.length >= 4);
-  const shoot = async (value) => {
-    await p.evaluate((v) => { const s = document.getElementById("nc-theme-select"); s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); }, value);
-    await p.goto(`${URL_}#cards/queue`); await p.waitForTimeout(700);
-    const cards = await sheets(p, "#sheets-wrap .sheet", false);
-    await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
-    const roster = await sheets(p, "#wb-pages .wb-page", true);
-    return { cards, roster, palette: await p.evaluate(() => document.documentElement.dataset.ncPalette) };
-  };
-  const base = await shoot(palettes[0]);
-  assert.ok(base.cards.length > 0 && base.roster.length > 0);
-  for (const value of palettes.slice(1)) {
-    const now = await shoot(value);
-    assert.ok(same(base.cards, now.cards), `card sheets differ in ${value}`);
-    assert.ok(same(base.roster, now.roster), `roster differs in ${value}`);
-  }
-  // Light device setting ("Match device" when the palette has it).
-  await p.emulateMedia({ colorScheme: "light" });
-  const light = await shoot(palettes.includes("auto") ? "auto" : palettes[0]);
-  assert.ok(same(base.cards, light.cards) && same(base.roster, light.roster), "prints differ with a light device setting");
-  await p.context().close();
-});
-
 test("print queue: summary and a More menu; options are real checkboxes with state shown beside the summary", async () => {
   const p = await withGathering();
   await queueCards(p);

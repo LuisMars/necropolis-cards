@@ -4,7 +4,7 @@
  * The trigger and popup carry the `hidden` attribute; only the display
  * rules below reveal them, so print (and a missing stylesheet) falls back
  * to the native select with no print rules at all.
- * Colours come only from --nc-* tokens (dark and light palettes);
+ * Colours come only from --nc-* tokens (Vellum);
  * chevron and tick are drawn in currentColor, never from data-URI colours.
  */
 @media screen {

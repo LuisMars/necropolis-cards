@@ -286,7 +286,6 @@ const UI = {
   settings:       ["Settings", "Ajustes"],
   language:       ["Language", "Idioma"],
   languageHint:   ["Language of the app and of the printed cards and roster", "Idioma de la app y de las cartas y la lista impresas"],
-  theme:          ["Theme", "Tema"],
   syncTitle:      ["Sync", "Sincronizar"],
   syncNote:       ["Sign in to keep your gatherings, drafts, printed counts, print queue, warband and preferences in step across devices. Your email and password are sent to {server}; the app never stores your password. Until you sign in, nothing leaves this device.", "Inicia sesión para mantener tus Séquitos, borradores, cantidades impresas, cola de impresión, banda y preferencias al día en todos tus dispositivos. Tu correo y contraseña se envían a {server}; la app nunca guarda tu contraseña. Hasta que inicies sesión, nada sale de este dispositivo."],
   syncEmail:      ["Email", "Correo electrónico"],
@@ -350,8 +349,6 @@ const UI = {
   close:          ["Close", "Cerrar"],
   // App chrome: page title, settings, Library, Import, print queue, footer.
   appTitle:       ["Necropolis Cards & Gatherings", "Necropolis: Cartas y Séquitos"],
-  themeObsidian:  ["Obsidian", "Obsidiana"],
-  themeVellum:    ["Vellum", "Vitela"],
   loadFailed:     ["Couldn't load the card data. Reload the page; if it keeps failing, try again later.",
                    "No se han podido cargar los datos de las cartas. Recarga la página; si sigue fallando, inténtalo más tarde."],
   loadFailedTech: ["Technical detail: {error}. Running the app from a copy of the project? Build data.json with python3 web/bundle.py.",

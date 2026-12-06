@@ -40,7 +40,7 @@ async function open(ctx = {}, query = "") {
 }
 const trig = id => `#${id} + .nc-select-trigger`;
 const shown = page => page.locator(".nc-select-pop .nc-select-option:not([hidden])");
-const changes = page => page.evaluate(() => window.__changes.filter(c => c.id !== "palette"));
+const changes = page => page.evaluate(() => window.__changes);
 const activeText = page => page.evaluate(() => {
   const t = document.activeElement;
   const id = t.getAttribute("aria-activedescendant");
@@ -55,7 +55,7 @@ test("enhances eligible selects and leaves the rest native", async () => {
     hidden: getComputedStyle(document.querySelector("#short")).opacity,
     ariaHidden: document.querySelector("#short").getAttribute("aria-hidden"),
   }));
-  assert.ok(["palette", "short", "placeholder", "grouped", "clipped", "disabled", "bottom"]
+  assert.ok(["short", "placeholder", "grouped", "clipped", "disabled", "bottom"]
     .every(id => info.wrapped.includes(id)));
   assert.equal(info.native, false);
   assert.equal(info.hidden, "0");
@@ -189,10 +189,6 @@ test("programmatic changes update the trigger", async () => {
   await page.waitForFunction(() => document.querySelector("#clipped + .nc-select-trigger").textContent === "Beta");
   await page.evaluate(() => { document.querySelector("#short").disabled = true; });
   await page.waitForFunction(() => document.querySelector("#short + .nc-select-trigger").getAttribute("aria-disabled") === "true");
-  // The palette control is synced by design-palettes.js through .value.
-  await page.evaluate(() => { const s = document.querySelector("#palette"); s.value = "vellum"; s.dispatchEvent(new Event("change", { bubbles: true })); });
-  assert.equal(await page.getAttribute("html", "data-nc-palette"), "vellum");
-  assert.equal(await page.locator(trig("palette")).textContent(), "Vellum");
   assert.deepEqual(errors, []);
 });
 

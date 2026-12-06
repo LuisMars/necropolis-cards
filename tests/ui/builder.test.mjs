@@ -312,17 +312,15 @@ test("the Settings sheet works from the keyboard", async () => {
   await page.focus("#nav-settings");
   await page.keyboard.press("Enter");
   assert.equal(await isOpen(), true);
-  // Language and Theme are themed dropdowns: focus lands on their triggers.
+  // Language is a themed dropdown: focus lands on its trigger.
   const focusedSelect = () => page.evaluate(() => document.activeElement.closest(".nc-select")?.querySelector("select")?.id);
   await page.focus("#settings-sheet .nc-select button, #settings-sheet .nc-select [role=combobox]");
   assert.equal(await focusedSelect(), "lang-select");
-  await page.keyboard.press("Tab");
-  assert.equal(await focusedSelect(), "nc-theme-select");
   // Choosing from the list (portalled into the sheet) keeps Settings open.
   await page.keyboard.press("ArrowDown");
-  await page.click('.nc-select-pop .nc-select-option:has-text("Vellum")');
+  await page.click('.nc-select-pop .nc-select-option:has-text("Español")');
   assert.equal(await isOpen(), true);
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.ncPalette), "vellum");
+  await page.selectOption("#lang-select", "en");
   await page.keyboard.press("Escape");
   assert.equal(await isOpen(), false);
   assert.ok(await page.evaluate(() => document.activeElement.matches("#nav-settings")));
@@ -336,9 +334,8 @@ test("the Settings sheet works from the keyboard", async () => {
   assert.equal(await page.getAttribute("#nav-settings", "aria-label"), "Ajustes");
   assert.equal(await page.getAttribute("#settings-close", "aria-label"), "Cerrar");
   assert.equal(await text(page, "#settings-title"), "Ajustes");
-  // Theme keeps its palette control.
-  await page.selectOption("#nc-theme-select", "vellum");
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.ncPalette), "vellum");
+  // There is no theme control: Vellum is the only theme.
+  assert.equal(await page.locator("#nc-theme-select").count(), 0);
   assert.equal(await isOpen(), true);
   // The close button closes it and focus returns to the trigger.
   await page.click("#settings-close");

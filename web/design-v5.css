@@ -938,7 +938,7 @@
    pointer), so a select looks the same at every width and language. */
 @media screen {
   html :is(select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
-    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select,.nc-theme-picker select:not(.nc-select-src)){
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
     background-image:var(--nc-chevron);background-repeat:no-repeat;
     background-size:16px 16px;background-position:right 14px center;
   }

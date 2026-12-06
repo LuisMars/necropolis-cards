@@ -1,17 +1,12 @@
-/* Necropolis v5.6 — two palettes: Obsidian (dark) and Vellum (light).
+/* Necropolis v5.6 — one theme, Vellum (light).
  * These are SCREEN-ONLY design tokens and component finishes.
  * Do not alter the game-card SVG, PDF artwork, roster sheets, or print CSS.
  * The standalone HTML reference shares these exact tokens and classes.
  */
 @media screen {
-  :root, html[data-nc-palette="obsidian"] {--bg:#101011;--panel:#232326;--panel2:#343438;--panel3:#45454b;--border:#a5a2a8;--text:#f4f1e9;--muted:#c4c0b9;--accent:#f0ebe1;--good:#94d2af;--warn:#efc181;--bad:#ec9d95;
---nc-bg:#101011;--nc-chrome:#0c0c0d;--nc-surface:#232326;--nc-raised:#343438;--nc-hover:#45454b;--nc-line:#a5a2a8;--nc-line-soft:#515157;--nc-bone:#f4f1e9;--nc-secondary:#e2dcd3;--nc-muted:#c4c0b9;--nc-primary:#f0ebe1;--nc-on-primary:#18181b;--nc-control-bg:#303034;--nc-control-line:#a5a2a8;--nc-success:#94d2af;--nc-success-bg:#22372d;--nc-warning:#efc181;--nc-warning-bg:#392d21;--nc-error:#ec9d95;--nc-error-bg:#392523;
---nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23f4f1e9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");color-scheme:dark;
-  --nc-scrim:rgb(0 0 0 / .55);
---nc-disabled:color-mix(in srgb,var(--nc-muted) 80%,var(--nc-surface));}
-  /* Vellum: dark ink on bone paper, the light palette. Accents stay ink;
+  /* Vellum: dark ink on bone paper, the only theme. Accents stay ink;
      semantic colours are deepened to reach 4.5:1 on their -bg and on paper. */
-  html[data-nc-palette="vellum"] {--bg:#e8e3d9;--panel:#f4f0e8;--panel2:#ebe6dd;--panel3:#ddd7cb;--border:#776e62;--text:#1e1b17;--muted:#5b544b;--accent:#29251f;--good:#1d6340;--warn:#7a4a06;--bad:#9a2a20;
+  :root {--bg:#e8e3d9;--panel:#f4f0e8;--panel2:#ebe6dd;--panel3:#ddd7cb;--border:#776e62;--text:#1e1b17;--muted:#5b544b;--accent:#29251f;--good:#1d6340;--warn:#7a4a06;--bad:#9a2a20;
 --nc-bg:#e8e3d9;--nc-chrome:#dcd6ca;--nc-surface:#f4f0e8;--nc-raised:#ebe6dd;--nc-hover:#ddd7cb;--nc-line:#776e62;--nc-line-soft:#c8c0b2;--nc-bone:#1e1b17;--nc-secondary:#3a352f;--nc-muted:#5b544b;--nc-primary:#29251f;--nc-on-primary:#f6f2ea;--nc-control-bg:#fbf9f4;--nc-control-line:#776e62;--nc-success:#1d6340;--nc-success-bg:#dceadf;--nc-warning:#7a4a06;--nc-warning-bg:#f4e4c8;--nc-error:#9a2a20;--nc-error-bg:#f6dcd6;
 --nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231e1b17' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");--nc-desk:#d3ccbf;color-scheme:light;}
 
@@ -60,31 +55,6 @@
   .match-row.fuzzy{border-left-color:var(--nc-warning)}
   .match-row.unmatched{border-left-color:var(--nc-error)}
   .queue-list{background:var(--nc-surface);border-color:var(--nc-line-soft)}
-  /* Inline, user-selectable palette switcher; never shown in print. */
-  .nc-theme-picker{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;
-     color:var(--nc-secondary);font:700 14px 'Alegreya SC',Georgia,serif}
-  .nc-theme-picker select{
-    appearance:none;-webkit-appearance:none;min-height:var(--nc-target);max-width:195px;
-    background-color:var(--nc-control-bg);
-    background-image:
-      linear-gradient(45deg,transparent 50%,currentColor 50%),
-      linear-gradient(135deg,currentColor 50%,transparent 50%);
-    background-position:calc(100% - 21px) 50%,calc(100% - 16px) 50%;
-    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-    border:1px solid var(--nc-control-line);border-radius:0;
-    padding:var(--s2) var(--s6) var(--s2) var(--s3);color:var(--nc-bone);
-    font:16px 'Alegreya',Georgia,serif;cursor:pointer;
-  }
-  .nc-theme-picker .nc-select{max-width:195px}
-  @media(max-width:860px){
-    .nc-theme-picker{order:2;font-size:var(--fs-s);gap:var(--s1)}
-    .nc-theme-picker :is(select,.nc-select){max-width:170px}
-    .nc-theme-picker select:not(.nc-select-src){font-size:var(--fs-s);padding-left:var(--s2);padding-right:var(--s6)}
-  }
-  /* In the Settings sheet the picker is a stacked label and field. */
-  .settings-sheet .nc-theme-picker{display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);font-size:var(--fs-s)}
-  .settings-sheet .nc-theme-picker :is(select,.nc-select){max-width:none}
-  .settings-sheet .nc-theme-picker select:not(.nc-select-src){min-height:44px;font-size:var(--fs-m);padding-left:var(--s3);padding-right:var(--s6)}
 }
 /* Control weight (CLARITY-RULES C1): a fill is only the one primary action.
    A chosen / current / count state is shown by a line and weight, never a fill. */
@@ -92,22 +62,22 @@
   /* One tab style for every tab-like control (top nav, view tabs, roster and
      cards switches, after-battle steps, picker categories, phone Play toggle):
      quiet words, a bone bar under the selected one, a grey bar on hover. */
-  html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button,
+  html:root :is(.bd-views,.bd-crumbs,.bd-picker-chips) button,
   html header.app nav.tabs .nav-item{
     background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;
     color:var(--nc-secondary);font-weight:700;
   }
   html header.app nav.tabs .nav-item a{color:var(--nc-secondary);text-decoration:none}
-  html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button[aria-pressed="true"],
-  html[data-nc-palette] :is(.bd-views,.bd-crumbs) button[aria-current="step"],
+  html:root :is(.bd-views,.bd-crumbs,.bd-picker-chips) button[aria-pressed="true"],
+  html:root :is(.bd-views,.bd-crumbs) button[aria-current="step"],
   html header.app nav.tabs .nav-item.active{
     background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-bone);
   }
   html header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:none}
   @media (hover:hover){
-    html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:hover,
+    html:root :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:hover,
     html header.app nav.tabs .nav-item:hover{background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-line)}
-    html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:is([aria-pressed="true"],[aria-current="step"]):hover,
+    html:root :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:is([aria-pressed="true"],[aria-current="step"]):hover,
     html header.app nav.tabs .nav-item.active:hover{border-bottom-color:var(--nc-bone)}
     html header.app nav.tabs .nav-item:hover a{color:var(--nc-bone)}
   }
