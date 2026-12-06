@@ -87,10 +87,10 @@ test("the palette is applied before first paint", async () => {
 
 test("a chosen palette is stored and wins over the device; Match device can be chosen again", async () => {
   const page = await open("light");
-  await choose(page, "#nc-theme-select", "slate");
-  assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), "slate");
+  await choose(page, "#nc-theme-select", "vellum");
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), "vellum");
   await page.reload();
-  assert.deepEqual(await theme(page), { palette: "slate", choice: "slate", control: "slate", scheme: "dark" });
+  assert.deepEqual(await theme(page), { palette: "vellum", choice: "vellum", control: "vellum", scheme: "light" });
 
   await choose(page, "#nc-theme-select", "auto");
   assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), "auto");
@@ -101,10 +101,18 @@ test("a chosen palette is stored and wins over the device; Match device can be c
   await page.context().close();
 });
 
+test("removed palettes migrate on load: dark ones to Obsidian, and the stored value is rewritten", async () => {
+  for (const old of ["ink-bone", "soft-ash", "slate"]) {
+    const page = await open("light", old);
+    assert.deepEqual(await theme(page), { palette: "obsidian", choice: "obsidian", control: "obsidian", scheme: "dark" });
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), "obsidian");
+    assert.equal(await page.getAttribute('meta[name="theme-color"]', "content"), "#0c0c0d");
+    await page.context().close();
+  }
+});
+
 test("stored values from before Match device still load; unknown ones fall back to it", async () => {
-  let page = await open("light", "ink-bone");
-  assert.deepEqual(await theme(page), { palette: "ink-bone", choice: "ink-bone", control: "ink-bone", scheme: "dark" });
-  await page.context().close();
+  let page;
   page = await open("light", "no-such-palette");
   assert.equal((await theme(page)).palette, "vellum");
   assert.equal((await theme(page)).choice, "auto");

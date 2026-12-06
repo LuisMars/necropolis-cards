@@ -29,8 +29,8 @@ const rule = (css, sel) => {
 };
 const prop = (body, p) => body.match(new RegExp(`(?:^|[;\\s])${p}:\\s*var\\((--[\\w-]+)`))?.[1];
 
-test("five palettes were parsed", () => {
-  assert.deepEqual(Object.keys(PAL).sort(), ["ink-bone", "obsidian", "slate", "soft-ash", "vellum"]);
+test("two palettes were parsed", () => {
+  assert.deepEqual(Object.keys(PAL).sort(), ["obsidian", "vellum"]);
 });
 
 // [label, css, selector, background selector]

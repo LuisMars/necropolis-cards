@@ -319,9 +319,9 @@ test("the Settings sheet works from the keyboard", async () => {
   assert.equal(await focusedSelect(), "nc-theme-select");
   // Choosing from the list (portalled into the sheet) keeps Settings open.
   await page.keyboard.press("ArrowDown");
-  await page.click('.nc-select-pop .nc-select-option:has-text("Slate")');
+  await page.click('.nc-select-pop .nc-select-option:has-text("Vellum")');
   assert.equal(await isOpen(), true);
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.ncPalette), "slate");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.ncPalette), "vellum");
   await page.keyboard.press("Escape");
   assert.equal(await isOpen(), false);
   assert.ok(await page.evaluate(() => document.activeElement.matches("#nav-settings")));
@@ -336,8 +336,8 @@ test("the Settings sheet works from the keyboard", async () => {
   assert.equal(await page.getAttribute("#settings-close", "aria-label"), "Cerrar");
   assert.equal(await text(page, "#settings-title"), "Ajustes");
   // Theme keeps its palette control.
-  await page.selectOption("#nc-theme-select", "slate");
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.ncPalette), "slate");
+  await page.selectOption("#nc-theme-select", "vellum");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.ncPalette), "vellum");
   assert.equal(await isOpen(), true);
   // The close button closes it and focus returns to the trigger.
   await page.click("#settings-close");

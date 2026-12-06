@@ -9,7 +9,10 @@
   "use strict";
   const KEY = "necropolis-ui-palette-v56";
   const AUTO = "auto", DARK = "obsidian", LIGHT = "vellum";
-  const PALETTES = new Set(["ink-bone", "obsidian", "soft-ash", "slate", "vellum"]);
+  const PALETTES = new Set(["obsidian", "vellum"]);
+  // Palettes that were removed: dark ones map to Obsidian, light ones to Vellum.
+  const REMOVED = { "ink-bone": DARK, "soft-ash": DARK, "slate": DARK };
+  const CHROME = { obsidian: "#0c0c0d", vellum: "#dcd6ca" };  // --nc-chrome of each palette
   const LABELS = { en: "Match device", es: "Según el dispositivo" };
   const root = document.documentElement;
   const light = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: light)") : null;
@@ -17,7 +20,11 @@
   const resolve = id => id === AUTO ? (light && light.matches ? LIGHT : DARK) : id;
 
   let choice = AUTO;
-  try { const value = localStorage.getItem(KEY); if (valid(value)) choice = value; } catch (_) {}
+  try {
+    let value = localStorage.getItem(KEY);
+    if (Object.prototype.hasOwnProperty.call(REMOVED, value)) { value = REMOVED[value]; localStorage.setItem(KEY, value); }
+    if (valid(value)) choice = value;
+  } catch (_) {}
 
   const label = () => {
     const text = LABELS[(root.lang || "en").slice(0, 2)] || LABELS.en;
@@ -35,6 +42,8 @@
       // A control without "Match device" shows the palette in use.
       if (control.value !== choice && control.value !== palette) control.value = palette;
     });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && meta.content !== CHROME[palette]) meta.content = CHROME[palette];
     if (persist) { try { localStorage.setItem(KEY, choice); } catch (_) {} }
     document.dispatchEvent(new CustomEvent("necropolis:palette-change", {detail:{palette, choice}}));
   };
@@ -48,7 +57,7 @@
     if (light.addEventListener) light.addEventListener("change", follow); else if (light.addListener) light.addListener(follow);
   }
   // Another tab changed the theme.
-  window.addEventListener("storage", event => { if (event.key === KEY) apply(event.newValue, false); });
+  window.addEventListener("storage", event => { if (event.key === KEY) apply(REMOVED[event.newValue] || event.newValue, false); });
   // The "Match device" option follows the page language (main.js sets <html lang>).
   new MutationObserver(label).observe(root, {attributes: true, attributeFilter: ["lang"]});
 
