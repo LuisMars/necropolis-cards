@@ -14,12 +14,16 @@
  * on screen and in the print dialog, exactly like the Print tab's sheets.
  */
 
+import { fitScale } from "./printfit.js";
 import { state } from "./state.js";
+import { LS } from "./sync/keys.js";
 import { $, escapeHtml } from "./util.js";
 import { findCard, keyHintFromSource, normName } from "./matching.js";
 import { icon } from "./icons.js";
 import { pickField, t, LABELS } from "./i18n.js";
 import { compactHtml } from "./rosterlist.js";
+import { paper } from "./print.js";
+import { pageMm } from "./paper.js";
 import { ownRuleText } from "./builder/appjson.js";
 
 const $summary   = $("wb-summary");
@@ -389,7 +393,7 @@ export function renderCompact() {
   const roster = buildRoster();
   const lang = state.lang || "en";
   $("wb-compact").innerHTML = roster && roster.members.length
-    ? compactHtml(roster, (k) => t(k, lang))
+    ? compactHtml(roster, (k) => t(k, lang), { pageMm: pageMm(paper()).list })
     : `<div class="empty-msg">${t("noModelsYet", lang)}</div>`;
 }
 
@@ -484,6 +488,14 @@ function renderPages(roster) {
       body = page.querySelector(".wb-page-body");
       body.appendChild(block);
     }
+    // a block taller than the page: shrink its type step by step, never clip
+    if (body.scrollHeight > body.clientHeight) {
+      const s = fitScale(sc => {
+        block.style.setProperty("--wb-scale", sc);
+        return body.scrollHeight <= body.clientHeight;
+      });
+      block.style.setProperty("--wb-scale", s);
+    }
   }
 
   const pages = $pagesWrap.querySelectorAll(".wb-page");
@@ -500,6 +512,28 @@ function renderPages(roster) {
     p.querySelector(".wb-page-num").textContent =
       `${t("page", lang)} ${i + 1} ${t("of", lang)} ${pages.length}`;
   });
+}
+
+/** Printed tick boxes for HP and the mana pool: off unless this device's
+ *  roster bar switched them on. */
+export function boxesOn() {
+  try { return localStorage.getItem(LS.rosterBoxes) === "1"; } catch { return false; }
+}
+export function setBoxesOn(on) {
+  try { localStorage.setItem(LS.rosterBoxes, on ? "1" : "0"); } catch {}
+}
+const MAX_BOXES = 40;
+/** One hollow box per point (wraps onto more rows for big values). */
+export function boxesRow(label, n) {
+  const k = Math.max(0, Math.min(MAX_BOXES, Math.floor(Number(n)) || 0));
+  if (!k) return "";
+  return `<div class="wb-boxes"><span class="wb-boxes-l">${escapeHtml(label)}</span>` +
+    `<span class="wb-boxes-b">${'<i class="wb-box"></i>'.repeat(k)}</span></div>`;
+}
+/** The pool's dice, one row per mana type. */
+export function poolBoxes(mp, lang) {
+  if (!mp) return "";
+  return ["bone", "blood", "plasm"].map(k => boxesRow(`${statName("mana", lang)} ${t(k, lang)}`, mp[k])).join("");
 }
 
 function buildHeaderBlock(roster, lang) {
@@ -530,6 +564,7 @@ function buildHeaderBlock(roster, lang) {
             ? `<p class="wb-subtitle">${escapeHtml(roster.covenant.raw)}</p>` : "")}
       <div class="wb-head-meta">${meta.join("")}</div>
       ${roster.problems ? `<p class="wb-legal">${escapeHtml(t(roster.problems === 1 ? "notLegal1" : "notLegal", lang).replace("{n}", roster.problems))}</p>` : ""}
+      ${boxesOn() ? poolBoxes(roster.manaPool, lang) : ""}
       <div class="wb-total">
         <span class="lbl">${escapeHtml(t("total", lang))}</span>
         <span class="val">${escapeHtml(String(roster.total))}${icon("obol", "big")}</span>
@@ -677,6 +712,7 @@ function buildMemberBlock(m, lang) {
         ${typeLine ? `<p class="wb-type">${escapeHtml(typeLine)}</p>` : ""}
       </div>
       <div class="wb-stats">${stats.join("")}</div>
+      ${boxesOn() ? boxesRow(statName("hp", lang), m.stats.hp) : ""}
       <div class="wb-cols">${sections}</div>
       <div class="wb-cost">
         <span class="lbl">${escapeHtml(t("modelCost", lang))}</span>

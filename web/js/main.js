@@ -27,7 +27,7 @@ import { LS }                 from "./sync/keys.js";
 import { loadFonts }          from "./fonts.js";
 import { initImport }         from "./import.js";
 import { initLibrary, renderLibrary } from "./library.js";
-import { initWarband, renderWarband, renderCompact } from "./warband.js";
+import { initWarband, renderWarband, renderCompact, boxesOn, setBoxesOn } from "./warband.js";
 import { initBuilder, renderBuilder, setView, rosterPayload, hasDraft } from "./builder-tab.js";
 import { keepAwake } from "./builder-play.js";
 import { applyPageSize, paper, initPrint, renderPrint, printList, renderSheetsInto, sheetCount, stillNeeded } from "./print.js";
@@ -250,7 +250,12 @@ function rosterCards() {
 function rosterInfo() {
   const cards = state.catalog ? payloadCards(rosterPayload()) : [];
   const shown = rosterSkip ? stillNeeded(cards) : cards;
-  return { part: ROUTES[current]?.part || "sheet", skip: rosterSkip, cards: shown.length, sheets: sheetCount(shown.length) };
+  return { part: ROUTES[current]?.part || "sheet", skip: rosterSkip, boxes: boxesOn(), cards: shown.length, sheets: sheetCount(shown.length) };
+}
+function setRosterBoxes(on) {
+  setBoxesOn(on);
+  renderWarband();
+  renderBuilder();
 }
 function setRosterSkip(on) {
   rosterSkip = !!on;
@@ -305,8 +310,8 @@ window.addEventListener("beforeprint", () => {
   // sheets. `printing-warband` is what the print CSS keys off.
   const roster = ROUTES[current]?.dest === "gatherings";
   document.body.classList.toggle("printing-warband", roster);
-  // The roster sheet is A4 only; card sheets follow the chosen paper.
-  applyPageSize(roster && ROUTES[current].part !== "cards" ? "a4" : paper());
+  // Roster sheet, List and card sheets all follow the chosen paper.
+  applyPageSize(paper());
   renderPrint();
 });
 
@@ -319,8 +324,8 @@ initImport({
 initLibrary({ onChange });
 initWarband();
 initSwipe();
-initBuilder({ onChange, navigate, onRender: syncRoster, rosterInfo, setRosterSkip });
-initPrint({ onChange });
+initBuilder({ onChange, navigate, onRender: syncRoster, rosterInfo, setRosterSkip, setRosterBoxes });
+initPrint({ onChange, onPaper: () => { renderWarband(); renderRosterParts(); } });
 // "Only what I still need" changes how many cards print.
 $("need-toggle").addEventListener("change", refreshHeader);
 

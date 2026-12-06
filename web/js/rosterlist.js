@@ -90,10 +90,10 @@ const itemHtml = (it) => `<span class="cl-it">${esc(it.name)}${it.facts.length
   ? ` <span class="cl-f">${it.facts.map(f => `${f.g ? icon(f.g) : ""}${f.k ? `<em>${esc(f.k)}</em> ` : ""}${esc(f.v)}`).join(" · ")}</span>` : ""}</span>`;
 
 /** The page's HTML. `head` is the gathering line above the table. */
-export function compactHtml(roster, tr, { pt } = {}) {
+export function compactHtml(roster, tr, { pt, pageMm } = {}) {
   const rows = compactRows(roster, tr);
   const rules = rulesSummary(roster);
-  const size = pt ?? fitFontPt(rows, { rules, headMm: 22 + 12 });
+  const size = pt ?? fitFontPt(rows, { rules, headMm: 22 + 12, ...(pageMm ? { pageMm } : {}) });
   const total = roster.total;
   const left = roster.budget != null ? roster.budget - (roster.counted ?? total) : null;
   const meta = [
