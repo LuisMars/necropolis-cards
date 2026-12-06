@@ -21,6 +21,7 @@
  * the buttons only ask for a new address.
  */
 
+import { enhanceSelects } from "./select.js";
 import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
@@ -765,8 +766,10 @@ function draw() {
   restoreFocus(focused);
   if (openLeaderNext) {
     openLeaderNext = false;
-    // The custom select is built a tick after the redraw.
-    setTimeout(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click(), 60);
+    // Build the custom select now (idempotent); its first sync is queued as a
+    // microtask, so a microtask queued after it runs once the trigger is shown.
+    enhanceSelects($body);
+    Promise.resolve().then(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click());
   }
   refreshPicker();
   measureBar();

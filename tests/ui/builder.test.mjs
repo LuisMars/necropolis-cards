@@ -910,6 +910,9 @@ test("the empty Gatherings page has no blank picker, and its buttons work", asyn
     // New gathering opens one; with only one there's still no picker.
     await page.click('#bd-body [data-act="start-first"]');
     await page.waitForSelector(".bd-ghead");
+    // Start opens the leader list straight away; close it.
+    await page.waitForSelector(".nc-select-pop:visible, .nc-select-sheet:visible, [role=listbox]:visible");
+    await page.keyboard.press("Escape");
     assert.ok(await page.isVisible("#bd-new"));
     assert.equal(await page.locator(".bd-toolbar .nc-select-trigger:visible").count(), 0);
     // A second one brings the picker.
