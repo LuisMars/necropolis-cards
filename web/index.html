@@ -154,7 +154,11 @@
   <section class="tab" data-tab="warband">
     <div class="wb-toolbar">
       <div class="wb-summary" id="wb-summary"></div>
+      <span class="spacer"></span>
+      <label class="wb-paper"><span data-i18n="paperLabel">Paper</span> <select id="roster-paper"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+      <label class="wb-paper"><input type="checkbox" id="roster-ink"> <span data-i18n="inkShort">Save ink</span></label>
     </div>
+    <p class="print-check print-toolbar" id="wb-check"><b data-i18n="checkTitle">Before you print</b><span id="wb-check-text"></span></p>
     <div class="wb-pages" id="wb-pages"></div>
     <div class="wb-compact" id="wb-compact" hidden></div>
     <!-- Roster view, Cards part: the gathering's own card sheets (print.js's

@@ -54,9 +54,9 @@ export function fitFontPt(rows, { pageMm = 250, max = 9, min = 6, gearChars = 78
 }
 
 /** The page's HTML. `head` is the gathering line above the table. */
-export function compactHtml(roster, tr, { pt } = {}) {
+export function compactHtml(roster, tr, { pt, pageMm } = {}) {
   const rows = compactRows(roster, tr);
-  const size = pt ?? fitFontPt(rows);
+  const size = pt ?? fitFontPt(rows, pageMm ? { pageMm } : {});
   const total = roster.total;
   const left = roster.budget != null ? roster.budget - (roster.counted ?? total) : null;
   const meta = [

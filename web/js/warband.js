@@ -21,6 +21,8 @@ import { findCard, keyHintFromSource, normName } from "./matching.js";
 import { icon } from "./icons.js";
 import { pickField, t, LABELS } from "./i18n.js";
 import { compactHtml } from "./rosterlist.js";
+import { paper } from "./print.js";
+import { pageMm } from "./paper.js";
 import { ownRuleText } from "./builder/appjson.js";
 
 const $summary   = $("wb-summary");
@@ -388,7 +390,7 @@ export function renderCompact() {
   const roster = buildRoster();
   const lang = state.lang || "en";
   $("wb-compact").innerHTML = roster && roster.members.length
-    ? compactHtml(roster, (k) => t(k, lang))
+    ? compactHtml(roster, (k) => t(k, lang), { pageMm: pageMm(paper()).list })
     : `<div class="empty-msg">${t("noModelsYet", lang)}</div>`;
 }
 
