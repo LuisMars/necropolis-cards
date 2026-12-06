@@ -15,6 +15,7 @@
  */
 
 import { state } from "./state.js";
+import { LS } from "./sync/keys.js";
 import { $, escapeHtml } from "./util.js";
 import { findCard, keyHintFromSource, normName } from "./matching.js";
 import { icon } from "./icons.js";
@@ -491,6 +492,28 @@ function renderPages(roster) {
   });
 }
 
+/** Printed tick boxes for HP and the mana pool: off unless this device's
+ *  roster bar switched them on. */
+export function boxesOn() {
+  try { return localStorage.getItem(LS.rosterBoxes) === "1"; } catch { return false; }
+}
+export function setBoxesOn(on) {
+  try { localStorage.setItem(LS.rosterBoxes, on ? "1" : "0"); } catch {}
+}
+const MAX_BOXES = 40;
+/** One hollow box per point (wraps onto more rows for big values). */
+export function boxesRow(label, n) {
+  const k = Math.max(0, Math.min(MAX_BOXES, Math.floor(Number(n)) || 0));
+  if (!k) return "";
+  return `<div class="wb-boxes"><span class="wb-boxes-l">${escapeHtml(label)}</span>` +
+    `<span class="wb-boxes-b">${'<i class="wb-box"></i>'.repeat(k)}</span></div>`;
+}
+/** The pool's dice, one row per mana type. */
+export function poolBoxes(mp, lang) {
+  if (!mp) return "";
+  return ["bone", "blood", "plasm"].map(k => boxesRow(`${statName("mana", lang)} ${t(k, lang)}`, mp[k])).join("");
+}
+
 function buildHeaderBlock(roster, lang) {
   const el = document.createElement("section");
   el.className = "wb-block wb-head";
@@ -518,6 +541,7 @@ function buildHeaderBlock(roster, lang) {
         : (roster.covenant.raw
             ? `<p class="wb-subtitle">${escapeHtml(roster.covenant.raw)}</p>` : "")}
       <div class="wb-head-meta">${meta.join("")}</div>
+      ${boxesOn() ? poolBoxes(roster.manaPool, lang) : ""}
       <div class="wb-total">
         <span class="lbl">${escapeHtml(t("total", lang))}</span>
         <span class="val">${escapeHtml(String(roster.total))}${icon("obol", "big")}</span>
@@ -665,6 +689,7 @@ function buildMemberBlock(m, lang) {
         ${typeLine ? `<p class="wb-type">${escapeHtml(typeLine)}</p>` : ""}
       </div>
       <div class="wb-stats">${stats.join("")}</div>
+      ${boxesOn() ? boxesRow(statName("hp", lang), m.stats.hp) : ""}
       <div class="wb-cols">${sections}</div>
       <div class="wb-cost">
         <span class="lbl">${escapeHtml(t("modelCost", lang))}</span>

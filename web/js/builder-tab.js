@@ -147,8 +147,8 @@ function goView(v) {
 const queuedHtml = (n) => `${esc(plural("cardsAddedN", n, lang()))} ` +
   `<button type="button" class="link" data-act="open-queue">${esc(L("openQueue"))}</button>`;
 
-export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRosterSkip }) {
-  hooks = { onChange, navigate, onRender, rosterInfo, setRosterSkip };
+export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRosterSkip, setRosterBoxes }) {
+  hooks = { onChange, navigate, onRender, rosterInfo, setRosterSkip, setRosterBoxes };
   $newBtn.addEventListener("click", () => { store.save(newGathering()); status = ""; goView("gathering"); renderBuilder(); });
   $dupBtn.addEventListener("click", () => {
     const g = working();
@@ -348,6 +348,7 @@ function onChange_(e) {
   if (!el) return;
   const { act, uid, aff } = el.dataset;
   const v = el.value;
+  if (act === "roster-boxes") { hooks.setRosterBoxes?.(el.checked); return; }
   if (act === "roster-skip") { hooks.setRosterSkip?.(el.checked); return; }
   edit(g => {
     if (act.startsWith("ab-")) { abBegin(g); abPreview = null; }
@@ -833,6 +834,8 @@ function viewTabsHtml() {
 function rosterBarHtml(g) {
   const info = hooks.rosterInfo?.() || { part: "sheet", skip: false, cards: 0, sheets: 0 };
   const b = (part, route, k) => `<button type="button" class="secondary" data-route="${route}" aria-pressed="${info.part === part}">${esc(L(k))}</button>`;
+  const boxes = info.part === "sheet" ? `
+        <label class="bd-check"><input type="checkbox" data-act="roster-boxes" data-fid="roster-boxes"${info.boxes ? " checked" : ""}> ${esc(L("trackBoxes"))}</label>` : "";
   const cards = info.part === "cards" ? `
         <label class="bd-check"><input type="checkbox" data-act="roster-skip" data-fid="roster-skip"${info.skip ? " checked" : ""}> ${esc(L("skipOwned"))}</label>
         <span class="bd-roster-count">${esc(L("cardsSheets").replace("{cards}", info.cards).replace("{sheets}", info.sheets))}</span>` : "";
@@ -840,7 +843,7 @@ function rosterBarHtml(g) {
     <div class="bd-roster-bar">
       <div class="bd-roster-actions">
         <div class="bd-views nav-local" role="group" aria-label="${esc(L("rosterPart"))}">${b("sheet", "gatherings/roster", "rosterSheet")}${b("list", "gatherings/roster/list", "rosterList")}${b("cards", "gatherings/roster/cards", "rosterCards")}</div>
-        ${cards}
+        ${boxes}${cards}
         ${queueButtonHtml(g)}
         ${status ? `<div class="bd-status" role="status">${status}</div>` : ""}
       </div>

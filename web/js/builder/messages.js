@@ -85,6 +85,7 @@ const UI = {
   rosterSheet:    ["Sheet", "Hoja"],
   rosterCards:    ["Cards", "Cartas"],
   rosterList:     ["List", "Resumen"],
+  trackBoxes:     ["Tracking boxes (HP, mana)", "Casillas de seguimiento (HP, maná)"],
   skipOwned:      ["Skip cards I already have", "Omitir las cartas que ya tengo"],
   cardsSheets:    ["Cards: {cards} · Sheets: {sheets}", "Cartas: {cards} · Hojas: {sheets}"],
   allOwned:       ["Every card of this gathering is already printed.", "Todas las cartas de este Séquito ya están impresas."],
