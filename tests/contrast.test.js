@@ -43,6 +43,35 @@ const SURFACES = [
 // Legacy aliases some rules still use, mapped to their --nc-* twins.
 const alias = { "--text": "--nc-bone", "--panel": "--nc-surface" };
 
+// Ink-filled selected cells (ink on --nc-bone) and filled buttons, every palette.
+// [label, text var, fill var]
+const FILLED = [
+  ["selected view / model-nav cell, active bottom-bar cell, covenant choice", "--nc-bg", "--nc-bone"],
+  ["primary button", "--nc-on-primary", "--nc-primary"],
+  ["danger dialog button", "--nc-on-primary", "--nc-error"],
+  ["secondary button text on the page", "--nc-bone", "--nc-bg"],
+  ["secondary text on a raised cell", "--nc-secondary", "--nc-raised"],
+  ["outlined active nav item", "--nc-bone", "--nc-bg"],
+];
+
+test("ink-filled cells and filled buttons meet WCAG AA in every palette", () => {
+  for (const [label, fgVar, bgVar] of FILLED) {
+    for (const [name, vars] of Object.entries(PAL)) {
+      const fg = vars[fgVar], bg = vars[bgVar];
+      assert.ok(fg && bg, `${label}/${name}: unresolved ${fgVar} ${bgVar}`);
+      const r = ratio(fg, bg);
+      assert.ok(r >= 4.5, `${label} in ${name}: ${r.toFixed(2)}:1`);
+    }
+  }
+});
+
+test("the CSS really pairs those variables", () => {
+  assert.match(v5, /\.bd-views button\[aria-pressed="true"\]\{\s*background:var\(--nc-bone\);color:var\(--nc-bg\)/);
+  assert.match(v5, /\.bd-nav-model\[aria-current="true"\]\{background:var\(--nc-bone\);border-color:var\(--nc-bone\);color:var\(--nc-bg\)/);
+  assert.match(v5, /button\.danger:hover\{background:var\(--nc-error\);color:var\(--nc-on-primary\)/);
+  assert.match(palettes, /nav\.tabs \.nav-item\.active a\{color:var\(--nc-bg\)\}/);
+});
+
 test("toast, notice and update notice meet WCAG AA in every palette", () => {
   for (const [label, css, sel, bgSel] of SURFACES) {
     const fgVar = prop(rule(css, sel), "color");

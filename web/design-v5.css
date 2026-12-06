@@ -1220,6 +1220,12 @@
   .bd-first-quiet{margin:var(--s4) 0 0}
   .bd-first-quiet .link + .link{margin-left:var(--s4)}
 }
+/* Wide screens: the solid Print button sits beside the nav, so the open
+   destination is an outlined, bold word, not a second solid block. */
+@media screen and (min-width:541px){
+  header.app nav.tabs .nav-item.active{background:transparent;border-color:var(--nc-bone)}
+  header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+}
 /* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
    The draft bar and the page end rise above it by the bar's height. */
 @media screen and (max-width:540px){
