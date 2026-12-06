@@ -148,13 +148,17 @@ export function buildRoster() {
   const members = (data.gathering || []).map(entry => buildMember(entry, lang));
   const total = members.reduce((s, m) => s + m.total, 0);
   const budget = data.totalObols != null ? parseObols(data.totalObols) : null;
+  // What counts against the budget: in a campaign, the fielded models only.
+  const counted = data.fielded != null ? Number(data.fielded) : total;
 
   return {
     covenant,
     members,
     total,
+    counted,
     budget,
     manaPool: data.manaPool || null,
+    campaign: data.builder?.campaign || null,
   };
 }
 
@@ -402,7 +406,7 @@ function renderSummary(roster) {
     `<span class="wb-chip accent"><b>${roster.total}</b> ${escapeHtml(t("obols", lang))}</span>`,
   ];
   if (roster.budget != null) {
-    const left = roster.budget - roster.total;
+    const left = roster.budget - roster.counted;
     chips.push(
       `<span class="wb-chip">${escapeHtml(t("budget", lang).toLowerCase())} <b>${roster.budget}</b></span>`,
       `<span class="wb-chip ${left < 0 ? "over" : "good"}">` +
@@ -463,7 +467,8 @@ function renderPages(roster) {
 
   const lang = state.lang || "en";
   const blocks = [buildHeaderBlock(roster, lang),
-                  ...roster.members.map(m => buildMemberBlock(m, lang))];
+                  ...roster.members.map(m => buildMemberBlock(m, lang)),
+                  ...buildCampaignBlocks(roster.campaign, lang)];
 
   let page = newPage();
   $pagesWrap.appendChild(page);
@@ -498,7 +503,7 @@ function buildHeaderBlock(roster, lang) {
   if (pool) meta.push(`<span><i>${t("manaPool", lang)}</i> ${pool}</span>`);
   meta.push(`<span><i>${t("models", lang)}</i> <b>${roster.members.length}</b></span>`);
   if (roster.budget != null) {
-    const left = roster.budget - roster.total;
+    const left = roster.budget - roster.counted;
     meta.push(`<span><i>${t("budget", lang)}</i> <b>${obols(roster.budget, lang)}</b></span>`);
     meta.push(`<span><i>${left < 0 ? t("over", lang) : t("remaining", lang)}</i> <b>${obols(Math.abs(left), lang)}</b></span>`);
   }
@@ -553,6 +558,52 @@ const statName = (stat, lang) => (STAT_NAMES[stat] || [stat])[lang === "es" ? 1 
 function target(n) {
   if (n == null) return null;
   return n === 0 ? "—" : `${n}+`;
+}
+
+/** Battle-log entries per block: a block never splits, so keep each one well inside a page. */
+const LOG_PER_BLOCK = 5;
+
+/** The campaign's printed lines, as `section()` items, in the given language. */
+export function campaignSections(c, lang) {
+  const pick = (o) => (lang === "es" && o.name_es) || o.name;
+  const line = (name, body = "") => ({ name, body });
+  const facts = [line(`${t("treasuryLbl", lang)}: ${c.treasury} ${t("obols", lang)}`)];
+  if (c.lair?.name || c.lair?.upgrades?.length) {
+    facts.push(line(`${t("lairLbl", lang)}${c.lair.name ? `: ${c.lair.name}` : ""}`,
+      (c.lair.upgrades || []).map(pick).join(" · ")));
+  }
+  const treasures = (c.treasures || []).map(x => line(pick(x), x.carrier || t("unassignedLbl", lang)));
+  const amb = c.ambitions || {};
+  const ambitions = (amb.active || []).map(a => line(pick(a), a.goal ? `${a.progress} / ${a.goal}` : ""));
+  if (amb.completed) ambitions.push(line(`${amb.completed} ${t("completedLbl", lang)}`));
+  const log = (c.log || []).map(h => line(
+    [h.date, h.result ? t(h.result, lang) : "", h.obols ? `${h.obols > 0 ? "+" : ""}${h.obols}` : ""].filter(Boolean).join(" · "),
+    [h.mission, h.environment, h.notes].filter(Boolean).join(" · ")));
+  return { facts, treasures, ambitions, log };
+}
+
+/**
+ * The campaign, below the models: treasury, lair, treasures, ambitions and the
+ * battle log. Text wraps (never cut); the log is chunked so no block outgrows a
+ * page. No blocks at all before the campaign starts.
+ */
+export function buildCampaignBlocks(c, lang) {
+  if (!c) return [];
+  const s = campaignSections(c, lang);
+  const mk = (inner, withBanner) => {
+    const el = document.createElement("section");
+    el.className = "wb-block wb-campaign";
+    el.innerHTML = `${withBanner ? banner(t("campaign", lang)) : ""}<div class="wb-head-body">${inner}</div>`;
+    return el;
+  };
+  const blocks = [mk([section(t("treasuryLbl", lang).toUpperCase(), s.facts, lang),
+    section(t("treasuresLbl", lang), s.treasures, lang),
+    section(t("ambitionsLbl", lang), s.ambitions, lang)].join(""), true)];
+  for (let i = 0; i < s.log.length; i += LOG_PER_BLOCK) {
+    blocks.push(mk(section(`${t("battleLogLbl", lang)} ${i + 1}–${Math.min(i + LOG_PER_BLOCK, s.log.length)}`,
+      s.log.slice(i, i + LOG_PER_BLOCK), lang), false));
+  }
+  return blocks;
 }
 
 function buildMemberBlock(m, lang) {

@@ -594,6 +594,24 @@ export function recruit(g, catalog, key, weapon = startingWeapon(catalog, key)) 
 }
 
 /**
+ * A model changes type in a campaign (p.72: minions are bought at the Bazaar):
+ * the treasury pays what the new type costs above the old one; a cheaper type
+ * refunds nothing. Returns the charge. Weapons and gear are not touched here.
+ */
+export function retypeCharge(catalog, from, to) {
+  return Math.max(0, price(catalog.row(to)) - price(catalog.row(from)));
+}
+export function retype(g, catalog, uid, to) {
+  const m = g.models.find(x => x.uid === uid);
+  const cost = retypeCharge(catalog, m.profile, to);
+  if (cost) {
+    pay(g, -cost);
+    record(g, "retype", { item: to, uid, obols: -cost });
+  }
+  return cost;
+}
+
+/**
  * Half the item's value, rounding down. House rule (the user's): anything
  * with a cost sells this way, miscellaneous equipment and thrown weapons too;
  * p.72 itself names only weapons and armour. A free item sells for nothing.

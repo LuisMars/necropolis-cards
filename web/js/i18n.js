@@ -141,6 +141,17 @@ export const ROSTER = {
   channelling:   { en: "channelling",    es: "de canalización" },
   page:          { en: "Page",           es: "Página" },
   of:            { en: "of",             es: "de" },
+  // Campaign section of the roster (printed once the campaign has started).
+  treasuryLbl:   { en: "Treasury",       es: "Tesorería" },
+  lairLbl:       { en: "Lair",           es: "Guarida" },
+  treasuresLbl:  { en: "TREASURES",      es: "TESOROS" },
+  unassignedLbl: { en: "Unassigned",     es: "Sin asignar" },
+  ambitionsLbl:  { en: "AMBITIONS",      es: "AMBICIONES" },
+  completedLbl:  { en: "completed",      es: "completadas" },
+  battleLogLbl:  { en: "BATTLE LOG",     es: "REGISTRO DE BATALLAS" },
+  win:           { en: "Win",            es: "Victoria" },
+  loss:          { en: "Loss",           es: "Derrota" },
+  draw:          { en: "Draw",           es: "Empate" },
   // Roster screen only (never printed).
   noGathering:   { en: "No gathering open. Start one, or bring one in with <strong>Import</strong>, and its roster will show up here.",
                   es: "No hay ningún Séquito abierto. Crea uno o tráelo con <strong>Importar</strong> y su lista aparecerá aquí." },

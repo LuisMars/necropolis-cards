@@ -134,7 +134,7 @@ test("the gear stash survives the app JSON, the store and a draft", () => {
   assert.deepEqual(back.gearStash, want);
   // The share link doesn't carry it, and is unchanged by it.
   assert.equal(encodeLink(back, catalog), encodeLink(g, catalog));
-  assert.equal(toAppJson(campaign(), catalog).builder, undefined);   // nothing stashed: no block
+  assert.equal(toAppJson(campaign(), catalog).builder?.gearStash, undefined);   // nothing stashed: no stash block
 
   // localStorage (the store and the drafts both keep the gathering as JSON).
   const storage = memoryStorage();

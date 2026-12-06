@@ -241,6 +241,32 @@ const capital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 /** The English text of a row field, without "—" placeholders. */
 const text = (row, k) => { const v = String(row?.[k] ?? "").trim(); return v === "—" ? "" : v; };
 
+/** A catalog row's name in both languages. */
+const named = (catalog, key) => {
+  const r = catalog.row(key) || {};
+  return { name: r.name || key, ...(r.name_es ? { name_es: r.name_es } : {}) };
+};
+
+/** What the roster prints of a started campaign: treasury, lair, treasures, ambitions, battle log. */
+export function campaignSummary(g, catalog) {
+  const holder = (m) => m.name || catalog.row(m.profile)?.name || "";
+  const treasures = [
+    ...g.models.flatMap(m => (m.treasures || []).map(k => ({ ...named(catalog, k), carrier: holder(m) }))),
+    ...(g.stash || []).map(k => ({ ...named(catalog, k), carrier: null })),
+  ];
+  const ambitionRow = (key) => ({ ...named(catalog, key), progress: Number(g.ambitions?.progress?.[key]) || 0,
+    goal: Number(catalog.row(key)?.goal) || 0 });
+  return {
+    treasury: Number(g.treasury) || 0,
+    lair: { name: g.lair?.name || "", upgrades: (g.lair?.upgrades || []).map(k => named(catalog, k)) },
+    treasures,
+    ambitions: { active: (g.ambitions?.active || []).map(ambitionRow), completed: g.ambitions?.completed || 0 },
+    log: (g.history || []).map(h => ({
+      date: h.date || "", environment: h.environment || "", mission: h.mission || "",
+      result: h.result || "", obols: Number(h.obols) || 0, notes: h.notes || "" })),
+  };
+}
+
 /**
  * Export in the app's JSON shape, plus `modelName`, `totalObols` and
  * `manaPool` for the Warband roster, and `builder` blocks the app ignores
@@ -260,6 +286,9 @@ export function toAppJson(gathering, catalog) {
     // The roster compares its total against this: the 300 to build, or the
     // deployment limit once the campaign has started.
     totalObols: ev.budget ?? ev.deploymentLimit,
+    // Our addition: in a campaign the limit counts the fielded models only
+    // (p.74: sellswords don't count; reserve models aren't deployed).
+    ...(ev.budget == null ? { fielded: ev.fielded } : {}),
     gathering: gathering.models.map((m, i) => {
       const e = ev.models[i];
       const row = catalog.row(m.profile) || {};
@@ -318,6 +347,8 @@ export function toAppJson(gathering, catalog) {
     out.builder = { gearStash: gathering.gearStash.map(e => ({
       key: e.key, list: e.list, name: catalog.row(e.key)?.name || e.key })) };
   }
+  // Also ours: the campaign, for the roster's print (only once it has started).
+  if (ev.budget == null) (out.builder ||= {}).campaign = campaignSummary(gathering, catalog);
   if (leader && Object.values(leader.mana || {}).some(Number)) {
     out.manaPool = Object.fromEntries(AFFINITIES.filter(a => leader.mana[a]).map(a => [a, leader.mana[a]]));
   }

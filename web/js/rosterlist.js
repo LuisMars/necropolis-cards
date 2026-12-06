@@ -58,7 +58,7 @@ export function compactHtml(roster, tr, { pt } = {}) {
   const rows = compactRows(roster, tr);
   const size = pt ?? fitFontPt(rows);
   const total = roster.total;
-  const left = roster.budget != null ? roster.budget - total : null;
+  const left = roster.budget != null ? roster.budget - (roster.counted ?? total) : null;
   const meta = [
     `${rows.length} ${tr("models").toLowerCase()}`,
     `${total} ${tr("obols")}`,

@@ -39,7 +39,7 @@ import { linkUrl, defaultWeapon } from "./builder/codec.js";
 import { categoryOf, slug } from "./builder/catalog.js";
 import { describe, describeAffinityChanges, covenantReason, label, itemName, plural, fill } from "./builder/messages.js";
 import {
-  ensureCampaign, buyGear, sellGear, discardGear, recruitPrice, recruit, record, stashGear, takeGear, channelBonuses, startingWeapon,
+  ensureCampaign, buyGear, sellGear, discardGear, recruitPrice, recruit, retype, record, stashGear, takeGear, channelBonuses, startingWeapon,
   weaponLocked, buyPrice, deployCosts, payDeployment, startAfterBattle,
 } from "./builder/campaign.js";
 import { loadSample } from "./import.js";
@@ -63,6 +63,7 @@ const $delBtn = $("bd-del");
 const $importBtn = $("bd-import");
 
 let hooks = {};
+let retypeNote = 0;       // obols the last type change took from the treasury
 let status = "";          // one line of feedback from the last action (HTML)
 let summaryOpen = false;  // every warning listed, opened from the ledger
 /* Opening "After the battle" only shows the wizard. The sequence is written to
@@ -227,6 +228,7 @@ function edit(fn, act = "") {
   if (!cur) return;
   const g = structuredClone(cur);
   affinityNote = null;
+  retypeNote = 0;
   try {
     const before = manaAllowances(g);
     fn(g);
@@ -246,6 +248,7 @@ function edit(fn, act = "") {
   keep(g);
   if (affinityNote?.length) status = esc(describeAffinityChanges(affinityNote, catalog(), lang()));
   affinityNote = null;
+  if (retypeNote) status = esc(L("retypeCharged").replace("{n}", retypeNote));
   redraw();
 }
 let affinityNote = null;   // models whose keyword the last covenant change moved
@@ -298,6 +301,10 @@ function setCovenant(g, key) {
 }
 
 function changeProfile(g, m, key) {
+  if (campaignStarted(g) && key !== m.profile) {
+    const cost = retype(g, catalog(), m.uid, key);
+    if (cost) retypeNote = cost;
+  }
   const wasLeader = isLeaderKey(m.profile);
   const started = m.weapons.length === 1 ? startingWeapon(catalog(), m.profile) : null;
   m.profile = key;
