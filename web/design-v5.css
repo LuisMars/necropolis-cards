@@ -418,7 +418,7 @@
   .bd-import-intro{color:var(--nc-secondary)}
   .bd-import-intro a{color:var(--nc-bone)}
   .bd-empty button + button{margin-left:var(--s2)}
-  @media (max-width:720px){
+  @media (max-width:860px){
     html{scroll-padding-top:0}
     header.app{
       position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;
@@ -545,7 +545,7 @@
   .bd-pk-nl{font-style:normal;font-weight:400;color:var(--nc-muted)}
   .bd-pk-head{display:none}
   /* Wide: the add picker is a table (K6). The head sits outside the listbox. */
-  @media (min-width:720px){
+  @media (min-width:861px){
     dialog.bd-picker:not(.bd-picker-small){width:min(72rem,calc(100vw - 32px));max-height:calc(100vh - 24px)}
     dialog.bd-picker:not(.bd-picker-small)[open] .bd-picker-box{max-height:calc(100vh - 24px)}
     .bd-pk-head:not([hidden]){display:grid;grid-template-columns:minmax(9rem,1.1fr) repeat(var(--pk-n),5.5rem) minmax(0,1.9fr) 6.5rem;
@@ -748,7 +748,7 @@
 @media screen {
   /* Why Print is unavailable: a tooltip beside the button, plain text on phones. */
   #print-reason{display:none}
-  @media (min-width:721px){
+  @media (min-width:861px){
     #global-print-btn:is(:hover,:focus-visible) + #print-reason:not([hidden]){
       display:block;position:absolute;right:19px;top:calc(100% - 4px);z-index:20;
       max-width:280px;padding:var(--s2) var(--s3);pointer-events:none;
@@ -757,7 +757,7 @@
       font-size:var(--fs-s);line-height:1.35;
     }
   }
-  @media (max-width:720px){
+  @media (max-width:860px){
     #print-reason:not([hidden]){
       display:block;grid-column:1 / -1;text-align:right;
       color:var(--nc-secondary);font-size:var(--fs-xs);line-height:1.35;
@@ -868,7 +868,7 @@
 /* === Print button: absent while there is nothing to print === */
 @media screen {
   header.app button.print-btn[hidden]{display:none}
-  @media (max-width:720px){
+  @media (max-width:860px){
     header.app:has(> button.print-btn[hidden]){grid-template-areas:"brand settings" "nav nav"}
   }
 }
@@ -1062,7 +1062,7 @@
   }
   .nav-settings-btn .nav-ico .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
   @media (hover:hover){.nav-settings-btn:hover{background:var(--nc-hover);border-color:var(--nc-line-soft);color:var(--nc-bone)}}
-  @media (max-width:720px){.nav-settings-btn{grid-area:settings;justify-self:end}}
+  @media (max-width:860px){.nav-settings-btn{grid-area:settings;justify-self:end}}
   @media (max-width:540px){
     .nav-settings-btn{width:44px;padding:0}
     .nav-settings-btn #nav-settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
