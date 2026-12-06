@@ -141,10 +141,19 @@ test("phone: the bottom bar clears the summary and draft bars; the update notice
 
 test("phone: the legal footer clears the bottom bar at 390 px", async () => {
   const page = await open(PHONE);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const foot = await box(page, "footer.app-foot");
+  // The library grows as it is scrolled, so scroll until the height settles.
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(250);
+  }
+  // The footer's own box includes the padding that reserves room for the bar,
+  // so compare its last line of content, not the padded box.
+  const text = await page.evaluate(() => {
+    const kids = [...document.querySelectorAll("footer.app-foot *")].filter(e => e.getClientRects().length);
+    return Math.max(...kids.map(e => e.getBoundingClientRect().bottom));
+  });
   const nav = await box(page, "nav.tabs");
-  assert.ok(foot.y + foot.height <= nav.y + 1, `footer ${JSON.stringify(foot)} is covered by the bottom bar ${JSON.stringify(nav)}`);
+  assert.ok(text <= nav.y + 1, `footer content ends at ${text}, under the bottom bar at ${nav.y}`);
 });
 
 test("Spanish roster list at 390 px: the sheet is scaled to the screen and the summary bar doesn't overlap", async () => {
