@@ -1222,7 +1222,13 @@
   nav.tabs a.nav-dest{flex:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:16px}
   .nav-settings-btn{right:0;width:33.4%;border-radius:0;border-width:1px 0 0;padding:0 6px env(safe-area-inset-bottom)}
   .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  /* Ruled strip: hairline top rule, vertical dividers, square cells. */
+  nav.tabs .nav-item{border-radius:0;border-width:0 0 0 1px;border-color:var(--nc-line)}
+  nav.tabs .nav-item:first-child{border-left-width:0}
+  nav.tabs .nav-item.active,nav.tabs .nav-item:not(.active):hover{border-color:var(--nc-line)}
+  .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
+  footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
   .bd-draft{bottom:var(--nc-botbar-h)}
   .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px);left:12px;right:12px;transform:none;max-width:none}
   html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
