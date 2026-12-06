@@ -116,8 +116,13 @@ test("first visit: covenant buttons and one Start button", async () => {
   assert.equal(await page.locator('[data-act="start-first"]').count(), 1);
   await choices.first().click();
   assert.equal(await page.locator('.bd-cov-choice[aria-pressed="true"]').count(), 1);
+  assert.equal(await page.locator("h2.bd-first-title").count(), 1);
+  assert.equal(await page.locator('[data-act="load-sample"]').count(), 1);
+  assert.ok(await page.locator(".bd-cov-choice i").count() >= 3, "each covenant shows its keyword");
   await page.click('[data-act="start-first"]');
   await page.waitForSelector(".bd-bar");
+  // Start opens the leader list straight away.
+  await page.waitForSelector('.nc-select-trigger[data-fid="add-model"][aria-expanded="true"]');
 });
 
 test("phone: the bottom bar clears the summary and draft bars; the update notice stays visible", async () => {

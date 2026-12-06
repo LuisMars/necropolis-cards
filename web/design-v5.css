@@ -951,7 +951,7 @@
   .queue-item .cat{padding-left:var(--s1)}
 }
 @media screen and (min-width:901px){
-  .bd-empty{margin-inline:auto;text-align:center}
+  .bd-empty{margin-inline:auto}
 }
 
 /* Touch targets on a phone: 44px hit areas; visuals stay where a bigger box
@@ -1213,6 +1213,12 @@
   }
   .bd-cov-choice[aria-pressed="true"]{background:var(--nc-bone);color:var(--nc-surface);border-color:var(--nc-bone)}
   .bd-empty .bd-cov-choices button + button{margin-left:0}
+  .bd-cov-choice{display:flex;flex-direction:column;gap:2px}
+  .bd-cov-choice i{font:italic 400 var(--fs-s)/1.2 Alegreya,Georgia,serif}
+  .bd-first-title{margin:0 0 var(--s3);padding:var(--s3) 0;border-block:3px double var(--nc-line);
+    font:400 36px/1.15 var(--gothic);color:var(--nc-bone);text-align:left}
+  .bd-first-quiet{margin:var(--s4) 0 0}
+  .bd-first-quiet .link + .link{margin-left:var(--s4)}
 }
 /* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
    The draft bar and the page end rise above it by the bar's height. */

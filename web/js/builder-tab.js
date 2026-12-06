@@ -41,6 +41,7 @@ import {
   ensureCampaign, buyGear, sellGear, discardGear, recruitPrice, recruit, record, stashGear, takeGear, channelBonuses, startingWeapon,
   weaponLocked, buyPrice, deployCosts, payDeployment, startAfterBattle,
 } from "./builder/campaign.js";
+import { loadSample } from "./import.js";
 import { ruleLines, openKey } from "./builder/rulehelp.js";
 import { isFolded, setFolded, forgetFolds } from "./builder-fold.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
@@ -54,6 +55,8 @@ const $draft  = $("bd-draft-slot");   // after every tab, so its bar sticks on t
 const $newBtn = $("bd-new");
 /** The covenant picked on the first-visit screen, until the gathering starts. */
 let firstCov = null;
+/** Start just made a gathering: draw it, then open the leader list. */
+let openLeaderNext = false;
 const $dupBtn = $("bd-dup");
 const $delBtn = $("bd-del");
 const $importBtn = $("bd-import");
@@ -413,8 +416,9 @@ function onClick(e) {
     case "start-first": {
       const g0 = newGathering();
       if (firstCov) { setCovenant(g0, firstCov); firstCov = null; }
-      store.save(g0); status = ""; goView("gathering"); renderBuilder(); return;
+      store.save(g0); status = ""; openLeaderNext = true; goView("gathering"); renderBuilder(); return;
     }
+    case "load-sample": loadSample(); return;
     case "pl-reset":
       if (g) confirmDialog(L("playReset") + "?", { okLabel: L("playReset"), danger: true }).then((ok) => {
         if (ok && working()?.id === g.id && playAction(g, evaluate(g, catalog()), act)) renderBuilder();
@@ -720,13 +724,17 @@ function draw() {
 
   if (!g) {
     $draft.innerHTML = "";
-    const covs = (catalog().rules.covenants || []).map(c =>
-      `<button type="button" class="bd-cov-choice" data-act="first-cov" data-cov="${esc(c.key)}" aria-pressed="${c.key === firstCov}">${esc(itemName(catalog(), c.key, lang()))}</button>`).join("");
-    $body.innerHTML = `<div class="bd-empty"><p>${esc(L("empty"))}</p>
+    const covs = (catalog().rules.covenants || []).map(c => {
+      const kw = (c.keywords_any || []).map(k => { const l = L(k.toLowerCase()); return l === k.toLowerCase() ? k : l; }).join(" · ");
+      return `<button type="button" class="bd-cov-choice" data-act="first-cov" data-cov="${esc(c.key)}" aria-pressed="${c.key === firstCov}">` +
+        `<span>${esc(itemName(catalog(), c.key, lang()))}</span>${kw ? `<i>${esc(kw)}</i>` : ""}</button>`;
+    }).join("");
+    $body.innerHTML = `<div class="bd-empty"><h2 class="bd-first-title">${esc(L("newGathering"))}</h2>
       <p class="bd-cov-prompt" id="bd-cov-prompt">${esc(L("pickCovenantFirst"))}</p>
       <div class="bd-cov-choices" role="group" aria-labelledby="bd-cov-prompt">${covs}</div>
       <button type="button" class="primary" data-act="start-first">${esc(L("startGathering"))}</button>
-      <button type="button" class="secondary" data-act="import">${esc(L("import"))}</button></div>`;
+      <p class="bd-first-quiet"><button type="button" class="link" data-act="load-sample">${esc(L("loadSample"))}</button>
+      <button type="button" class="link" data-act="import">${esc(L("import"))}</button></p></div>`;
     restoreFocus(focused);
     return;
   }
@@ -755,6 +763,11 @@ function draw() {
   syncRequired($body);
 
   restoreFocus(focused);
+  if (openLeaderNext) {
+    openLeaderNext = false;
+    // The custom select is built a tick after the redraw.
+    setTimeout(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click(), 60);
+  }
   refreshPicker();
   measureBar();
 }
