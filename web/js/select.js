@@ -16,7 +16,7 @@
  * carry `hidden`, which only the screen styles override, so print shows the
  * native select exactly as before.
  *
- * Every pointer gets the themed select (touch included). At max-width 540px
+ * Every pointer gets the themed select (touch included). At max-width 860px
  * the popup is a bottom sheet over a backdrop instead of a dropdown: options
  * act on a tap (click), never on a scroll drag, and a tap on the backdrop only
  * closes it. The filter field is not focused there, so the keyboard stays down.
@@ -47,7 +47,7 @@ const VALUE = Object.getOwnPropertyDescriptor(proto, "value");
 const INDEX = Object.getOwnPropertyDescriptor(proto, "selectedIndex");
 
 const optText = o => String(o.label || o.text || "").replace(/\s+/g, " ").trim();
-const isSheet = () => typeof matchMedia === "function" && matchMedia("(max-width: 540px)").matches;
+const isSheet = () => typeof matchMedia === "function" && matchMedia("(max-width: 860px)").matches;
 const el = (tag, cls, attrs = {}) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;

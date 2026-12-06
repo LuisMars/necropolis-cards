@@ -154,7 +154,7 @@ export function initPicker(h) {
   dlg.addEventListener("pointerdown", (e) => { if (e.target === dlg) dlg.close(); });
 }
 
-const onPhone = () => matchMedia("(pointer: coarse), (max-width: 540px)").matches;
+const onPhone = () => matchMedia("(pointer: coarse), (max-width: 860px)").matches;
 
 /** Open the picker for one list of one model. `fid`: the opener's data-fid. */
 export function openPicker(uid, list, fid) {

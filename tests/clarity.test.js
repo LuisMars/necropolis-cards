@@ -121,5 +121,12 @@ test.todo("K15/W6 no '(s)' and no ternary plurals; page references in one form '
 test.todo("K15/W5 no typed capitals of 4 letters or more outside LABELS");
 test.todo("K15/D1 no em dash in interface text");
 test.todo("K15/S4 no glyph status marks in strings or templates");
-test.todo("K5,K8/L1,L2 one sheet width, one breakpoint");
+test("K8/L2 one structural breakpoint: every screen width query is 860 px", () => {
+  const widths = new Set();
+  for (const f of ["../web/design-v5.css", "../web/design-palettes.css", "../web/select.css", "../web/styles.css"]) {
+    for (const m of read(f).matchAll(/\((max|min)-width:\s*(\d+)px\)/g)) widths.add(m[1] === "min" ? +m[2] - 1 : +m[2]);
+  }
+  assert.deepEqual([...widths], [860]);
+});
+test.todo("K5/L1 one sheet width");
 test.todo("N5 every label on the printed roster is the screen's label for that figure");
