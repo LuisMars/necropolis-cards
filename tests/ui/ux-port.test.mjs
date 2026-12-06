@@ -133,3 +133,40 @@ test("phone: the bottom bar clears the summary and draft bars; the update notice
   const up = await box(page, "#nc-update");
   assert.ok(!overlaps(up, await box(page, "nav.tabs")), `update notice ${JSON.stringify(up)} hidden by the bottom bar`);
 });
+
+for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
+  test(`covenant change: the notice names the keyword change, fits at ${vp.width} px, and Undo restores it`, async () => {
+    const page = await open(vp);
+    await importLink(page);
+    const keyword = () => page.locator("[id^=bd-model-] .bd-affinity-forced").first().innerText();
+    // Make the leader a Revenant under Cairn-born (Bone), as an old save would hold it.
+    await page.evaluate(() => {
+      const k = "necropolis-builder-gatherings-v1";
+      const d = JSON.parse(localStorage.getItem(k));
+      d.gatherings[d.current].models[0].profile = "leaders/revenant";
+      localStorage.setItem(k, JSON.stringify(d));
+      localStorage.removeItem("necropolis-builder-drafts-v1");
+    });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector("#bd-body > *"));
+    assert.match(await keyword(), /Bone/);
+    const hp = () => page.locator("[id^=bd-model-]").first().innerText();
+    const before = await hp();
+    await page.selectOption('[data-act="covenant"]', "covenants/the-crescent-of-mourn");
+    await page.waitForTimeout(300);
+    assert.match(await keyword(), /Plasm/);
+    const status = page.locator(".bd-ghead .bd-status");
+    await status.waitFor({ state: "visible" });
+    const text = await status.innerText();
+    assert.match(text, /^The covenant changed the keyword of Revenant: Bone → Plasm \(Violence 5 → 6, HP 17 → 15\), mana moved.*You can undo it\.$/);
+    const sb = await status.boundingBox();
+    assert.ok(sb.x >= 0 && sb.x + sb.width <= vp.width + 1, `status box ${JSON.stringify(sb)} overflows`);
+    assert.ok(await noSideways(page), "page scrolls sideways");
+    await status.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `/tmp/claude-1000/s/533103347705/scratchpad/shots/cov-${vp.width}.png` });
+    await page.click('[data-act="undo"]');
+    await page.waitForTimeout(200);
+    assert.match(await keyword(), /Bone/);
+    assert.equal(await hp(), before, "HP and mana are back");
+  });
+}

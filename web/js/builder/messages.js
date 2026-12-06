@@ -724,7 +724,7 @@ export function describeAffinityChanges(changes, catalog, lang = "en") {
   const es = lang === "es";
   const cap = (a) => a ? (ROSTER[a]?.[lang] ?? a.charAt(0).toUpperCase() + a.slice(1)) : (es ? "ninguna" : "none");
   const parts = changes.map(c => {
-    const stats = Object.entries(c.stats || {}).map(([k, [x, y]]) => `${k} ${x} → ${y}`).join(", ");
+    const stats = Object.entries(c.stats || {}).map(([k, [x, y]]) => `${label(k, lang)} ${x} → ${y}`).join(", ");
     return `${itemName(catalog, c.profile, lang)}: ${cap(c.from)} → ${cap(c.to)}` +
       (stats ? ` (${stats})` : "") + (c.manaMoved ? (es ? ", maná movido" : ", mana moved") : "");
   });
