@@ -33,3 +33,6 @@ export function ruleLines(row, lang, L = (k) => k) {
 
 /** The key a chip's open state is kept under: stable when chips reorder. */
 export const openKey = (uid, list, key) => `${uid}|${list}|${key}`;
+
+/** Every chip a model shows in Play: its rules lists, then the treasures it carries. */
+export const playItems = (m) => [...(m.traits || []), ...(m.weapons || []), ...(m.spells || []), ...(m.armour || []), ...(m.equipment || []), ...(m.treasures || [])];

@@ -243,6 +243,10 @@ const UI = {
   playManaBid:    ["Use 1 die:", "Usar 1 dado:"],
   playManaGain:   ["Gain 1 die:", "Ganar 1 dado:"],
   playOpen:       ["Play", "Jugar"],
+  playReserve:    ["Reserve", "En reserva"],
+  playShowReserve: ["Show {n} in reserve", "Mostrar {n} en reserva"],
+  playHideReserve: ["Hide {n} in reserve", "Ocultar {n} en reserva"],
+  playManaLoose:  ["{n} mana point not split by type yet: assign it in the Gathering view.|{n} mana points not split by type yet: assign them in the Gathering view.", "{n} punto de maná sin repartir por tipo: asígnalo en la vista del Séquito.|{n} puntos de maná sin repartir por tipo: asígnalos en la vista del Séquito."],
   playActivatedN: ["{n} of {total} activated", "{n} de {total} activadas"],
   // Header and navigation
   mainNav:        ["Main", "Principal"],

@@ -16,6 +16,8 @@ import { icon } from "./lucide.js";
 import { state } from "./state.js";
 import { escapeHtml } from "./util.js";
 import { pickField } from "./i18n.js";
+import { savePlay } from "./builder-play.js";
+import { afterBattle } from "./builder/play.js";
 import { treasureKind, evaluate } from "./builder/rules.js";
 import { label, itemName } from "./builder/messages.js";
 import {
@@ -101,7 +103,7 @@ export function afterBattleClick(act, el, g) {
       applyPurloiner(g, uid, move, ...readDice(`ab-pr1-${uid}`, `ab-pr2-${uid}`));
       return true;
     }
-    case "ab-finish": finishAfterBattle(g); return true;
+    case "ab-finish": finishAfterBattle(g); savePlay(g, afterBattle()); return true;
   }
   return false;
 }
