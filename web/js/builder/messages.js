@@ -790,6 +790,8 @@ export function describe(w, catalog, lang = "en") {
     case "basic-trait-count":   return es ? "El líder elige exactamente 1 rasgo básico de líder." : "The leader takes exactly 1 basic leader trait.";
     case "spell-count":         return es ? `${p.count} ${p.count === 1 ? "hechizo" : "hechizos"}; le ${p.allowed === 1 ? "corresponde" : "corresponden"} ${p.allowed}.`
                                           : `${p.count} ${p.count === 1 ? "spell" : "spells"}; it should have ${p.allowed}.`;
+    case "stat-capped":         return es ? `Este tipo de líder no puede pasar de ${p.max} ${p.what === "mana" ? "puntos de maná" : "hechizos"}: lo que sobra se pierde.`
+                                          : `This leader type is capped at ${p.max} ${p.what === "mana" ? "mana points" : "spells"}; the extra is lost.`;
     case "summon-missing":      return es ? "Todo líder conoce Invocación." : "Every leader knows Summon.";
     case "mana-split":          return es ? `Puntos de maná repartidos: ${p.count} de ${p.allowed}.` : `Mana points split: ${p.count} of ${p.allowed}.`;
     case "spells-on-minion":    return es ? "Solo los líderes conocen hechizos." : "Only leaders know spells.";

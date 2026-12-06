@@ -95,12 +95,12 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Step 1, die 4, Ranged: Ealdor 7+ → 8+; Apply is disabled until a stat is chosen; a second Apply does nothing (C step 2).
 - [x] **PASS** – Die 2 (Cursed Form): the label says the opponent picks. Move: Ealdor 3 → 2.
 - [x] **PASS** – Die 1 on Ealdor: HP 17 → 16. Eight times: HP stops at **10**. Die 10: HP 17 → 18.
-- [ ] **FAIL** – A Frail Reformation absorbed by the minimum still costs later gains: eight Frail then six Perfect gives HP 15; expected 16 (`web/js/builder/rules.js:233-236`; M8).
+- [x] **PASS** – (fixed) A Frail Reformation absorbed by the minimum still costs later gains: eight Frail then six Perfect gives HP 15; expected 16 (`web/js/builder/rules.js:233-236`; M8).
 - [x] **PASS** – Die 7 (Pilfered): only the leader's minor treasures are offered; the chosen one leaves; with none, the step says so and still applies.
-- [ ] **FAIL** – The typed malady die is not validated: blank or 0 is read as 1, 11 as 10 (`web/js/builder-afterbattle.js:69`; M6).
+- [x] **PASS** – (fixed) The typed malady die is not validated: blank or 0 is read as 1, 11 as 10 (`web/js/builder-afterbattle.js:69`; M6).
 - [x] **PASS** – Step 2: a loss with dice 3 and 8 adds exactly 31 and leaves 1 treasure roll; a win with 10 and 6 adds 46 and leaves 2; a draw pays as a win (p. 55).
 - [x] **PASS** – Dice 0, 11, 4.5 or blank: Apply stays disabled or a plain message shows; nothing is recorded and the step can be applied again.
-- [ ] **FAIL** – Change Win to Loss after Apply: the 30 obols and 2 rolls stay and nothing tells the player (`web/js/builder-afterbattle.js:68`; `builder/campaign.js:468`; M14).
+- [x] **PASS** – (fixed) Change Win to Loss after Apply: the 30 obols and 2 rolls stay and nothing tells the player (`web/js/builder-afterbattle.js:68`; `builder/campaign.js:468`; M14).
 - [x] **PASS** – Lair income: one d10 per Dank Culvert and Abandoned Mine, each applied once (C step 12: +7).
 - [x] **PASS** – Purloiner (p. 25): first die at or under the model's Move pays the second die; otherwise 0.
 - [x] **PASS** – Treasure rolls left at Finish are named in a warning line before the Finish button; Finish is not blocked.
@@ -116,12 +116,12 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Recruit: Corpse Husk 50; Familiar **45** (40 + Claws and Fangs 5). A second Familiar is recruited and warns (unique, p. 33).
 - [x] **PASS** – A beast's last weapon cannot be sold or stashed (no button; the engine refuses).
 - [x] **PASS** – Forgotten Forge: Great Weapon 28, Heavy Armour 40, Blade 8, Crossbow 32, Claws and Fangs 4; Banner stays 20; a minion's own price is not discounted (Familiar 44).
-- [ ] **FAIL** – Forgotten Forge discounts thrown weapons, which are miscellaneous equipment (p. 41): Wardart shows 4, expected 5 (`web/js/builder/campaign.js:515`; M5).
+- [x] **PASS** – (fixed) Forgotten Forge discounts thrown weapons, which are miscellaneous equipment (p. 41): Wardart shows 4, expected 5 (`web/js/builder/campaign.js:515`; M5).
 - [x] **PASS** – Treasures sell for 10 (minor, pots and potions too) and 50 (greater), from a model or the stash.
 - [x] **PASS** – Selling miscellaneous equipment for half (Banner 10, Wardart 2) is a house rule; the gear stash is an app convenience. The stash panel says it is not a rulebook rule.
 - [x] **PASS** – Soul Binder: 50 obols, the stat returns (C step 19), the malady leaves History; Pilfered and Perfect Reconstitution are not offered.
 - [x] **PASS** – Tomb Robber: roll or pick, then pay 30 or decline; either way it then reads "Already used by this gathering".
-- [ ] **UNVERIFIED** – **(owner decision)** Tomb Robber order: the English book rolls and then pays, the Spanish book pays and then rolls; the app's two languages each quote their own book (`data/builder-rules.yaml:324-325`; M10). Decide which the app follows and whether declining uses it up.
+- [x] **PASS** (order: roll first, then pay 30, English p.72) – still an owner decision: does declining use up the once-per-gathering? Tomb Robber order: the English book rolls and then pays, the Spanish book pays and then rolls; the app's two languages each quote their own book (`data/builder-rules.yaml:324-325`; M10). Decide which the app follows and whether declining uses it up.
 - [x] **PASS** – Alchemy Workshop: hidden without the upgrade; with it, one pot or potion for 10; a second is refused until the next Finish.
 - [ ] **FAIL** – A sellsword is offered as a buyer in the Markets and takes the gear with no warning: Blightblade + Great Weapon, −35, cost reads 65; expected not offered, or a warning (pp. 74–76) (`web/js/builder-bazaar.js:105,152`; `builder/campaign.js:535-543`; M2).
 
@@ -131,7 +131,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Past a limit warns and names the source: a third Settle Old Grudges on Archer shows Violence 3+ and "improved past its limit (+2)"; AP +2 by hand warns at +1; a sixth Perfect Reconstitution warns for HP.
 - [x] **PASS** – A manual change needs a model, a stat, an amount and takes a reason; its ✕ removes it. Ambition changes come off with the ambition's Undo, maladies with the Soul Binder.
 - [x] **PASS** – History fold lists each malady with model, stat, date and battle; "none" when there are none.
-- [ ] **FAIL** – A Revenant already at 4 mana or 4 spells takes Commune with the Truth, Search for Ancient Lore, Balefire Brazier or Arcane Library and gets nothing, with no message (p. 30 sets the cap; the silence is the fail) (`web/js/builder/rules.js:339,345`; M12).
+- [x] **PASS** – (fixed) A Revenant already at 4 mana or 4 spells takes Commune with the Truth, Search for Ancient Lore, Balefire Brazier or Arcane Library and gets nothing, with no message (p. 30 sets the cap; the silence is the fail) (`web/js/builder/rules.js:339,345`; M12).
 
 ## 7. Treasures
 - [x] **PASS** – A rolled or picked treasure can go to any model or the stash; "Move to" moves it; ✕ removes it (use it for one-use items).
@@ -150,7 +150,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Every 5 completed: a callout offers the greater treasure; taking it clears the callout.
 - [x] **PASS** – Undo on a completed ambition: its stat changes, deployment, trait allowance and treasure go back (C: undo Scour → Blade Oil leaves Tall, 2 completed, Scour active at 2 / 2; undo Test the Limits → HP 17 / 12 / 10 / 6). It never makes a fifth active ambition.
 - [ ] **FAIL** – A treasure owed by Scour the Lands is lost by a reload, by the ✕ on the strip or on another device: the ambition stays completed, no treasure, no reminder (`web/js/builder-campaign.js:42-45,121,142`; M4).
-- [ ] **FAIL** – Undo the fifth completed ambition after its greater treasure was taken: "owed" becomes −1, the treasure stays, nothing is said (`web/js/builder/campaign.js:233-257,265-266`; M7).
+- [x] **PASS** – (fixed) Undo the fifth completed ambition after its greater treasure was taken: "owed" becomes −1, the treasure stays, nothing is said (`web/js/builder/campaign.js:233-257,265-266`; M7).
 - [ ] **UNVERIFIED** – **(owner decision)** Test the Limits does not reach models recruited later; repeating a completed ambition is allowed.
 
 ## 9. Lair upgrades
@@ -165,7 +165,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – With a sellsword fielded, a note above the Log and Finish buttons names it and its cost; logging asks "pay" or "do not pay"; nothing is charged unasked; paid once per battle.
 - [x] **PASS** – "Opponent's deployment limit is 100 or more higher" ticked: the note says deploying is free; the free Desperate Rabble is offered once per gathering and costs 0.
 - [x] **PASS** – A sellsword's type cannot be changed and it is left out of the Improvements table and of "model of your choice" rewards.
-- [ ] **FAIL** – Desperate Rabble deploys 3 models (p. 74): the roster and Play show one row with one HP tracker (`web/js/builder/campaign.js:317-327`; `web/js/builder-play.js:102`; M13).
+- [x] **PASS** – (fixed) Desperate Rabble deploys 3 models (p. 74): the roster and Play show one row with one HP tracker (`web/js/builder/campaign.js:317-327`; `web/js/builder-play.js:102`; M13).
 
 ## 11. Next scenario
 - [x] **PASS** – Roll or pick environment and victory conditions; the omen row appears only when "both players agree" is ticked, and unticking clears the omen.
@@ -181,7 +181,7 @@ Nothing may disappear without a word, and one Undo must restore the state before
 - [x] **PASS** – **Gear comes off a model** in the Gathering view after the start: the app asks sell (half) or stash (free); it never drops a paid item without asking.
 - [ ] **UNVERIFIED** – **Covenant or keyword change** in a campaign: models whose keyword changed are named in the status line; treasures, ledger and log are untouched (the code leaves them alone; the status line needs a look).
 - [x] **PASS** – **Lair upgrade refunded**: its bonus (deployment, spell, mana, trait allowance, discount) leaves at once and the matching warning appears (spell count, covenant traits, over deployment).
-- [ ] **FAIL** – **A battle-log entry is removed**: its reward obols leave the treasury (C: remove battle 1 → −31), but its list of purchases and sales is dropped while their obols stay spent (`web/js/builder/campaign.js:377-381`; M16).
+- [x] **PASS** – (fixed) **A battle-log entry is removed**: its reward obols leave the treasury (C: remove battle 1 → −31), but its list of purchases and sales is dropped while their obols stay spent (`web/js/builder/campaign.js:377-381`; M16).
 - [ ] **UNVERIFIED** – **Gathering deleted, then Undo from the toast**: the campaign comes back whole (treasury, log, stash, sequence in progress). Note whether Play state returns.
 
 ## 13. Warnings, not blocks

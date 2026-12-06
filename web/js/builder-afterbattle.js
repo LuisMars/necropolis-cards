@@ -19,7 +19,7 @@ import { pickField } from "./i18n.js";
 import { treasureKind, evaluate } from "./builder/rules.js";
 import { label, itemName } from "./builder/messages.js";
 import {
-  d, ensureCampaign, startAfterBattle, maladyFor, applyMalady, applyVictoryRewards, incomeUpgrades,
+  d, ensureCampaign, startAfterBattle, maladyFor, applyMalady, applyVictoryRewards, setBattleResult, incomeUpgrades,
   applyLairIncome, applyPurloiner, finishAfterBattle, greaterOwed, rollTreasure,
 } from "./builder/campaign.js";
 import { val, select, opts, rollBtn } from "./builder-bazaar.js";
@@ -65,8 +65,10 @@ export function afterBattleChange(act, el, g) {
   if (!a) return false;
   const v = el.value;
   switch (act) {
-    case "ab-field":       a.battle[el.dataset.field] = el.type === "checkbox" ? el.checked : (v || null); return true;
-    case "ab-malady-roll": a.maladyRoll = Math.min(10, Math.max(1, parseInt(v, 10) || 1)); return true;
+    case "ab-field":
+      if (el.dataset.field === "result") { setBattleResult(g, catalog(), v); return true; }
+      a.battle[el.dataset.field] = el.type === "checkbox" ? el.checked : (v || null); return true;
+    case "ab-malady-roll": a.maladyRoll = v; return true;   // kept as typed: only a whole 1-10 applies (applyMalady checks it)
   }
   return false;
 }

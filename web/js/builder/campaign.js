@@ -246,6 +246,9 @@ export function undoAmbition(g, logId, catalog) {
     if (list) list.splice(list.indexOf(key), 1);
   }
   g.ambitions.completed = Math.max(0, g.ambitions.completed - 1);
+  // A greater treasure already taken stays taken: lower the claimed count with
+  // the completed one, so "owed" never goes below zero.
+  g.ambitions.greaterClaimed = Math.min(g.ambitions.greaterClaimed || 0, Math.floor(g.ambitions.completed / 5));
   g.ambitions.progress[e.ambition] = Number(catalog.row(e.ambition)?.goal) || 1;
   // Back to active when a slot is free. With four already active it stays
   // out (progress kept at the goal, "Make active" in History), so Undo never
@@ -378,6 +381,9 @@ export function removeBattle(g, index) {
   ensureCampaign(g);
   const [e] = g.history.splice(index, 1);
   if (e) g.treasury = (Number(g.treasury) || 0) - (Number(e.obols) || 0);
+  // Its purchases and sales were already paid: keep them in the pending list
+  // (they join the next log entry) so the spending stays traceable.
+  if (e?.transactions?.length) g.campaign.transactions.push(...e.transactions);
 }
 
 /* ---- after-battle sequence (p.65) ------------------------------------------
@@ -431,6 +437,7 @@ export const maladyFor = (catalog, roll) => (catalog.rules.maladies || []).find(
 export function applyMalady(g, catalog, roll, { stat = null, treasure = null } = {}) {
   const a = ab(g);
   if (a.done.maladies) return null;
+  roll = d10(roll);
   const def = maladyFor(catalog, roll);
   const leader = leaderOf(g);
   if (!def || !leader) return null;
@@ -472,8 +479,27 @@ export function applyVictoryRewards(g, catalog, dice) {
   const n = r.obols + rolled.reduce((s, x) => s + x, 0);
   gain(g, n);
   a.treasuresLeft += r.treasures;
-  a.done.rewards = { dice: rolled, obols: n };
+  a.done.rewards = { dice: rolled, obols: n, result: a.battle.result };
   return n;
+}
+
+/**
+ * Change the battle's result. Rewards already applied were for the old result
+ * (p.66: a win and a loss pay differently), so they come back out and the
+ * step can be applied again. Returns true when that happened.
+ */
+export function setBattleResult(g, catalog, result) {
+  const a = ab(g);
+  if (a.battle.result === result) return false;
+  const done = a.done.rewards;
+  a.battle.result = result;
+  if (!done) return false;
+  const old = catalog.rules.victory_rewards?.[done.result === "loss" ? "loss" : "win"] || { treasures: 0 };
+  g.treasury = (Number(g.treasury) || 0) - done.obols;
+  a.obols -= done.obols;
+  a.treasuresLeft = Math.max(0, a.treasuresLeft - (old.treasures || 0));
+  delete a.done.rewards;
+  return true;
 }
 
 /** Lair upgrades that bring +d10 obols after each scenario (p.71). */
@@ -511,8 +537,9 @@ const discounted = (g, catalog, key) => {
   const cat = categoryOf(key);
   const off = (g.lair?.upgrades || []).reduce((n, k) => n + (catalog.row(k)?.modifiers?.gear_discount || 0), 0);
   const base = price(catalog.row(key));
-  // Forgotten Forge: weapons and armour cost 20% less, rounding down.
-  if (off && (cat.endsWith("-weapons") || cat === "armours")) return Math.floor(base * (100 - off) / 100);
+  // Forgotten Forge: weapons and armour cost 20% less, rounding down (p.71).
+  // Thrown weapons are miscellaneous equipment (p.41), so no discount.
+  if (off && (cat.endsWith("-weapons") || cat === "armours") && cat !== "thrown-weapons") return Math.floor(base * (100 - off) / 100);
   return base;
 };
 export const buyPrice = discounted;

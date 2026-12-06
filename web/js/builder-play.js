@@ -17,8 +17,15 @@ function readAll() {
   catch { return {}; }
 }
 /** The saved state of a gathering, made valid for its current models. */
+/** The Desperate Rabble is deployed as 3 models (p.74), each with its own HP and activation. */
+export const RABBLE = "sellswords/desperate-rabble";
+export const RABBLE_MODELS = 3;
+/** Play ids of a model: its uid, or uid, uid~2, uid~3 for the Rabble. */
+export const slotsOf = (m) => m.profile === RABBLE
+  ? Array.from({ length: RABBLE_MODELS }, (_, n) => (n ? `${m.uid}~${n + 1}` : m.uid)) : [m.uid];
+
 export function loadPlay(g) {
-  return P.clean(readAll()[g.id], g.models.map((m) => m.uid));
+  return P.clean(readAll()[g.id], g.models.flatMap(slotsOf));
 }
 export function savePlay(g, s) {
   const all = readAll();
@@ -58,7 +65,7 @@ export function keepAwake(on) {
 /** Apply a play button (data-act pl-*) and save. Returns true if handled. */
 export function playAction(g, ev, act, uid) {
   const s = loadPlay(g);
-  const i = g.models.findIndex((m) => m.uid === uid);
+  const i = g.models.findIndex((m) => m.uid === String(uid).split("~")[0]);
   const st = i >= 0 ? ev.models[i].stats : {};
   const hp = st.hp || 0, ap = st.ap || 0;
   let n;
@@ -85,7 +92,7 @@ const btn = (act, uid, text, aria, extra = "") =>
 export function playHtml(g, ev, lang, nameOf, catalog = null) {
   const L = (k) => label(k, lang);
   const s = loadPlay(g);
-  const uids = g.models.map((m) => m.uid);
+  const uids = g.models.flatMap(slotsOf);
   const chips = (m) => {
     if (!catalog) return "";
     const items = [...(m.traits || []), ...(m.weapons || []), ...(m.spells || []), ...(m.armour || []), ...(m.equipment || [])];
@@ -99,9 +106,9 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
         `<span class="bd-rule" id="${id}"${open ? "" : " hidden"}>${lines.map((t) => `<span>${esc(t)}</span>`).join("")}</span></span>`;
     }).join("");
   };
-  const rows = g.models.map((m, i) => {
+  const rows = g.models.flatMap((m0, i) => slotsOf(m0).map((id, n, all) => ({ m: { ...m0, uid: id, _real: m0.uid }, i, n, many: all.length > 1 }))).map(({ m, i, n, many }) => {
     const st = ev.models[i].stats || {};
-    const name = nameOf(m);
+    const name = nameOf(m) + (many ? ` ${n + 1}` : "");
     const hp = st.hp || 0, ap = st.ap || 0, mk = P.mark(s, m.uid);
     const dead = P.isShattered(s, m.uid, hp);
     return `<li class="bd-play-row${mk.act ? " done" : ""}${dead ? " shattered" : ""}">
@@ -115,7 +122,7 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
         <b class="bd-play-val">${P.apLeft(s, m.uid, ap)}<span class="bd-play-of">/${ap}</span></b>
         ${btn("pl-ap+", m.uid, "+", `${L("playApBack")} ${name}`)}</div>
       ${btn("pl-act", m.uid, esc(L("playActivated")), `${L("playActivated")}: ${name}`, ` aria-pressed="${!!mk.act}"`)}
-      ${chips(m) ? `<div class="bd-chips bd-play-rules">${chips(m)}</div>` : ""}
+      ${chips({ ...m, uid: m._real }) ? `<div class="bd-chips bd-play-rules">${chips({ ...m, uid: m._real })}</div>` : ""}
     </li>`;
   }).join("");
   const lm = leaderMana(g);
