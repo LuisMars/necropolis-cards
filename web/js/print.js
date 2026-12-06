@@ -60,8 +60,12 @@ export function initPrint({ onChange } = {}) {
     renderPrint();
   });
   $ink.checked = saveInk();
+  // The roster sheet and its List view follow the same setting (styles.css, body.saveink).
+  const syncInk = () => document.body.classList.toggle("saveink", $ink.checked);
+  syncInk();
   $ink.addEventListener("change", () => {
     try { localStorage.setItem(LS.saveInk, $ink.checked ? "1" : "0"); } catch {}
+    syncInk();
     renderPrint();
   });
   $bleed.addEventListener("change", renderPrint);

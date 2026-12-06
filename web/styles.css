@@ -841,6 +841,17 @@ footer.app-foot .muted { font-size: 13px; }
   }
 }
 
+/* Save ink (Print > More): the roster sheet and its List view lose the ink-heavy
+ * art, the blackletter and the heavy rules; every word stays. Cards are untouched. */
+body.saveink .wb-tex, body.saveink .wb-banner img { display: none; }
+body.saveink .wb-block { border-width: 0.1mm; }
+body.saveink .wb-banner { height: auto; padding: 1.5mm 0 1mm; border-bottom: 0.1mm solid #000; }
+body.saveink .wb-banner span { color: #000; font-family: 'Alegreya SC', serif; font-weight: bold; letter-spacing: 0.4mm; }
+body.saveink .wb-title, body.saveink .wb-name, body.saveink .cl-title { font-family: 'Alegreya SC', serif; font-weight: bold; }
+body.saveink .wb-stats, body.saveink .wb-sec h4, body.saveink .wb-total, body.saveink .wb-cost { border-width: 0.1mm; }
+body.saveink .cl-table th, body.saveink .cl-table td { border-bottom-width: 0.1mm; }
+body.saveink .cl-table thead th { border-bottom-width: 0.15mm; }
+
 /* A chip's rule text unfolds in place (builder/rulehelp.js). */
 .bd-item.has-rule { flex-wrap: wrap; padding-left: 0; }
 .bd-item.has-rule.open { flex: 1 1 100%; }

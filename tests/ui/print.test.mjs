@@ -258,3 +258,28 @@ test("a card's text is placed the same alone and in a mixed queue, for every tem
   assert.ok(r.templates >= 8, `${r.templates} templates`);
   assert.deepEqual(r.diffs, []);
 });
+
+test("Save ink: the roster sheet loses art and blackletter, keeps every word; default prints unchanged", async () => {
+  const p = await withGathering();
+  const setInk = async (on) => {
+    await p.emulateMedia({ media: "screen" });
+    await p.goto(`${URL_}#cards/queue`); await p.waitForTimeout(500);
+    await p.evaluate((v) => { const c = document.getElementById("ink-toggle"); c.checked = v; c.dispatchEvent(new Event("change", { bubbles: true })); }, on);
+    await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
+  };
+  const words = () => p.$$eval("#wb-pages .wb-page", (ps) => ps.map((x) => x.innerText.replace(/\s+/g, " ").trim()).join("|"));
+  await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
+  const base = await sheets(p, "#wb-pages .wb-page", true);
+  const baseText = await words();
+  await setInk(true);
+  assert.ok(await p.evaluate(() => document.body.classList.contains("saveink")));
+  const ink = await sheets(p, "#wb-pages .wb-page", true);
+  assert.equal(await words(), baseText, "text changed");
+  assert.equal(ink.length, base.length);
+  assert.ok(!same(base, ink), "Save ink changed nothing on the roster");
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".wb-banner img")).display), "none");
+  assert.match(await p.evaluate(() => getComputedStyle(document.querySelector(".wb-name")).fontFamily), /Alegreya SC/);
+  await setInk(false);
+  assert.ok(same(base, await sheets(p, "#wb-pages .wb-page", true)), "default roster print changed");
+  await p.context().close();
+});
