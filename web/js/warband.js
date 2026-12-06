@@ -159,6 +159,7 @@ export function buildRoster() {
     budget,
     manaPool: data.manaPool || null,
     campaign: data.builder?.campaign || null,
+    problems: Number(data.problems) || 0,
   };
 }
 
@@ -246,7 +247,7 @@ function resolveItem(entry, hint, lang) {
   const hit = findCard(name, hint);
   const row = hit.kind !== "unmatched" ? hit.row : null;
   return {
-    text: "", stats: "",
+    text: "", stats: "", facts: [],
     name: row ? (pickField(row, "name", lang) || name) : name,
     ...itemMeta(hit.key, row, entry, lang),
     body: itemBody(hit.key, row, lang),
@@ -325,8 +326,9 @@ function itemBody(key, row, lang) {
  * `stats`, the numbers a player reads mid-game, each behind its glyph.
  */
 function itemMeta(key, row, entry, lang) {
-  if (!row) return { text: "", stats: "" };
+  if (!row) return { text: "", stats: "", facts: [] };
   const tpl = state.bundle.categories[key]?.template;
+  const facts = [];  // the same numbers as plain data, for the List
   const f = (k) => {
     const v = pickField(row, k, lang);
     const s = v == null ? "" : String(v).trim();
@@ -340,21 +342,21 @@ function itemMeta(key, row, entry, lang) {
   const bits = [], nums = [];
   if (tpl === "weapon") {
     if (f("category")) bits.push(escapeHtml(f("category")));
-    if (f("attacks"))  nums.push(stat("diamond", f("attacks")));
-    if (f("damage"))   nums.push(plain(f("damage").replace(/\s+/g, "")));
-    if (f("range"))    nums.push(plain(`${f("range")}"`));
+    if (f("attacks"))  { nums.push(stat("diamond", f("attacks"))); facts.push({ g: "diamond", v: f("attacks") }); }
+    if (f("damage"))   { nums.push(plain(f("damage").replace(/\s+/g, ""))); facts.push({ v: f("damage").replace(/\s+/g, "") }); }
+    if (f("range"))    { nums.push(plain(`${f("range")}"`)); facts.push({ v: `${f("range")}"` }); }
     // Two-handed weapons occupy both hands — worth seeing on the roster.
-    if (entry?.handed === 2) nums.push(plain("2H"));
+    if (entry?.handed === 2) { nums.push(plain("2H")); facts.push({ v: "2H" }); }
   } else if (tpl === "equipment") {
     const armour = String(pickField(row, "armour", lang) ?? "").trim();
-    if (armour && armour !== "—") nums.push(stat("shield", armour));
+    if (armour && armour !== "—") { nums.push(stat("shield", armour)); facts.push({ g: "shield", v: armour }); }
     if (f("category")) bits.push(escapeHtml(f("category")));
   } else if (tpl === "spell") {
     if (f("school"))  bits.push(escapeHtml(f("school")));
     // An ambition's reward (Master Abyssal Artillery, p.67), from the export.
     if (Number(entry?.channelBonus) > 0) bits.push(escapeHtml(`+${Number(entry.channelBonus)} ${t("channelling", lang)}`));
-    if (f("ap"))      nums.push(stat("bolt", f("ap")));
-    if (f("channel")) nums.push(plain(f("channel")));
+    if (f("ap"))      { nums.push(stat("bolt", f("ap"))); facts.push({ g: "bolt", v: f("ap") }); }
+    if (f("channel")) { nums.push(plain(f("channel"))); facts.push({ k: "channelAbbr", v: f("channel") }); }
   } else {
     // Traits / covenant specials / anything else on the `rule` template. The
     // JSON's own `source` is the most specific label ("Cairn-born Leader
@@ -363,7 +365,7 @@ function itemMeta(key, row, entry, lang) {
     if (entry?.source && lang !== "es") bits.push(escapeHtml(String(entry.source)));
     else if (f("category")) bits.push(escapeHtml(sentenceCase(f("category"))));
   }
-  return { text: bits.join(" · "), stats: nums.join('<span class="sep">·</span>') };
+  return { text: bits.join(" · "), stats: nums.join('<span class="sep">·</span>'), facts };
 }
 
 /** "RASGO BÁSICO DE LÍDER" → "Rasgo básico de líder". Left alone unless the
@@ -485,6 +487,15 @@ function renderPages(roster) {
   }
 
   const pages = $pagesWrap.querySelectorAll(".wb-page");
+  // Out of the flow (inside the page margins), so no block moves: a running
+  // head on pages 2+ and the symbol legend on page 1.
+  const headName = escapeHtml(roster.covenant.name || roster.covenant.raw || "");
+  pages.forEach((p, i) => {
+    p.insertAdjacentHTML("beforeend", i === 0
+      ? `<div class="wb-legend">${["bolt:apAbbr", "diamond:attacksAbbr", "shield:armour", "heart:hpAbbr", "drop:manaAbbr"]
+          .map(x => { const [g, k] = x.split(":"); return `<span>${icon(g)} ${escapeHtml(t(k, lang))}</span>`; }).join("")}</div>`
+      : `<div class="wb-page-head">${headName}</div>`);
+  });
   pages.forEach((p, i) => {
     p.querySelector(".wb-page-num").textContent =
       `${t("page", lang)} ${i + 1} ${t("of", lang)} ${pages.length}`;
@@ -518,6 +529,7 @@ function buildHeaderBlock(roster, lang) {
         : (roster.covenant.raw
             ? `<p class="wb-subtitle">${escapeHtml(roster.covenant.raw)}</p>` : "")}
       <div class="wb-head-meta">${meta.join("")}</div>
+      ${roster.problems ? `<p class="wb-legal">${escapeHtml(t(roster.problems === 1 ? "notLegal1" : "notLegal", lang).replace("{n}", roster.problems))}</p>` : ""}
       <div class="wb-total">
         <span class="lbl">${escapeHtml(t("total", lang))}</span>
         <span class="val">${escapeHtml(String(roster.total))}${icon("obol", "big")}</span>

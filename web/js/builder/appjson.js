@@ -289,6 +289,8 @@ export function toAppJson(gathering, catalog) {
     // Our addition: in a campaign the limit counts the fielded models only
     // (p.74: sellswords don't count; reserve models aren't deployed).
     ...(ev.budget == null ? { fielded: ev.fielded } : {}),
+    // Our addition: how many rule warnings the gathering has (the List says "not legal").
+    ...(ev.warnings?.length ? { problems: ev.warnings.length } : {}),
     gathering: gathering.models.map((m, i) => {
       const e = ev.models[i];
       const row = catalog.row(m.profile) || {};

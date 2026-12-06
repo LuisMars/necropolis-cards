@@ -139,6 +139,9 @@ export const ROSTER = {
   gear:          { en: "GEAR",           es: "EQUIPO" },
   channelAbbr:   { en: "CH",             es: "Canalización" },
   channelling:   { en: "channelling",    es: "de canalización" },
+  notLegal:      { en: "⚠ Not a legal gathering ({n} problems)", es: "⚠ Séquito no válido ({n} problemas)" },
+  notLegal1:     { en: "⚠ Not a legal gathering (1 problem)", es: "⚠ Séquito no válido (1 problema)" },
+  rulesInList:   { en: "RULES IN THIS GATHERING", es: "REGLAS DE ESTE SÉQUITO" },
   page:          { en: "Page",           es: "Página" },
   of:            { en: "of",             es: "de" },
   // Campaign section of the roster (printed once the campaign has started).
