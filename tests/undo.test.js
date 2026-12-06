@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pushUndo, popUndo, canUndo, clearUndo, UNDO_LIMIT } from "../web/js/builder/undo.js";
+import { pushUndo, popUndo, canUndo, clearUndo, rebaseUndo, UNDO_LIMIT } from "../web/js/builder/undo.js";
 import { label } from "../web/js/builder/messages.js";
 
 const saved = { id: "a", models: [] };
@@ -40,4 +40,21 @@ test("the stack is capped, and dropped when the saved copy changes", () => {
 test("undo wording exists in both languages", () => {
   assert.equal(label("undone", "es"), "Deshecho");
   assert.equal(label("undo", "en"), "Undo");
+});
+
+test("save keeps the stack: rebase re-keys it to the new saved copy", () => {
+  clearUndo("a");
+  const edited = { id: "a", models: [1] };
+  pushUndo("a", saved, saved);
+  rebaseUndo("a", saved, edited);
+  assert.equal(canUndo("a", saved), false);
+  assert.equal(canUndo("a", edited), true);
+  assert.deepEqual(popUndo("a", edited), saved);
+});
+
+test("rebase ignores a stack recorded against another saved copy", () => {
+  clearUndo("a");
+  pushUndo("a", saved, saved);
+  rebaseUndo("a", { id: "a", models: [7] }, { id: "a", models: [8] });
+  assert.equal(canUndo("a", saved), true);
 });

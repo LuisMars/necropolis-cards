@@ -30,7 +30,7 @@ import { playHtml, playAction, toggleRule as togglePlayRule, toggleReserve as to
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
-import { pushUndo, popUndo, canUndo, clearUndo } from "./builder/undo.js";
+import { pushUndo, popUndo, canUndo, clearUndo, rebaseUndo } from "./builder/undo.js";
 import { applyPayload, payloadCards } from "./import.js";
 import { evaluate, campaignStarted, AFFINITIES, allowedAffinities as allowedFor, forcedAffinity, covenantAllows, applyForcedAffinities, lockMana, switchCovenantAffinities } from "./builder/rules.js";
 import { newGathering, newModel } from "./builder/gathering.js";
@@ -484,7 +484,7 @@ function onClick(e) {
     case "import":  $importBtn.click(); return;
     case "open-queue": hooks.navigate?.("cards/queue"); return;
     case "undo":    undo(); return;
-    case "save":    clearUndo(g.id); store.save(drafts.get(g.id)); drafts.remove(g.id); status = esc(L("saved")); renderBuilder(); return;
+    case "save":    { const before = store.get(g.id); store.save(drafts.get(g.id)); rebaseUndo(g.id, before, store.get(g.id)); }  drafts.remove(g.id); status = esc(L("saved")); renderBuilder(); return;
     case "discard":
       confirmDialog(L("confirmDiscardDraft"), { okLabel: L("discard"), danger: true }).then((ok) => {
         if (ok && working()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); status = ""; renderBuilder(); }
