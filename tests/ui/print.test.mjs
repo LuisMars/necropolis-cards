@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PORT = Number(process.env.NC_TEST_PORT) || 8766;
+const PORT = Number(process.env.NC_TEST_PORT) || 8774;
 const URL_ = `http://localhost:${PORT}/`;
 const EXPORT = readFileSync(new URL("../fixtures/companion-export.json", import.meta.url), "utf8");
 
