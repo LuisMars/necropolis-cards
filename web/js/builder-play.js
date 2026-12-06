@@ -64,8 +64,19 @@ export function keepAwake(on) {
   else { document.removeEventListener("visibilitychange", acquire); release(); }
 }
 
+/** Undo history per gathering id, in memory only (a reload starts empty). */
+const history = new Map();
+export const canUndoPlay = (g) => P.canUndo(history.get(g.id) || []);
+export function undoPlay(g) {
+  const r = P.popHistory(history.get(g.id) || []);
+  if (!r.state) return false;
+  history.set(g.id, r.history);
+  savePlay(g, P.clean(r.state, g.models.flatMap(slotsOf)));
+  return true;
+}
+
 /** Apply a play button (data-act pl-*) and save. Returns true if handled. */
-export function playAction(g, ev, act, uid) {
+export function playAction(g, ev, act, uid, value) {
   const s = loadPlay(g);
   const i = g.models.findIndex((m) => m.uid === String(uid).split("~")[0]);
   const st = i >= 0 ? ev.models[i].stats : {};
@@ -76,6 +87,7 @@ export function playAction(g, ev, act, uid) {
     case "pl-hp+": n = P.loseHp(s, uid, -1, hp); break;
     case "pl-ap-": n = P.spendAp(s, uid, 1, ap); break;
     case "pl-ap+": n = P.spendAp(s, uid, -1, ap); break;
+    case "pl-hp-set": n = P.setHpLeft(s, uid, value, hp); break;
     case "pl-act": n = P.toggleActivated(s, uid); break;
     case "pl-mana-": case "pl-mana+":
       n = P.changeMana(s, uid, act === "pl-mana+" ? 1 : -1, leaderMana(g)[uid] || 0); break;
@@ -83,6 +95,7 @@ export function playAction(g, ev, act, uid) {
     case "pl-reset": n = P.reset(); break;
     default: return false;
   }
+  history.set(g.id, P.pushHistory(history.get(g.id) || [], s));
   savePlay(g, n);
   return true;
 }
@@ -117,16 +130,16 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
     const hp = st.hp || 0, ap = st.ap || 0, mk = P.mark(s, m.uid);
     const dead = P.isShattered(s, m.uid, hp);
     return `<li class="bd-play-row${P.isReserve(m) ? " reserve" : ""}${mk.act ? " done" : ""}${dead ? " shattered" : ""}">
-      <h3 class="bd-play-name">${esc(name)}${dead ? ` <span class="bd-play-tag">${esc(L("playShattered"))}</span>` : ""}${P.isReserve(m) ? ` <span class="bd-play-tag">${esc(L("playReserve"))}</span>` : ""}</h3>
-      <div class="bd-play-ctl"><span class="bd-play-lbl">${esc(L("playHp"))}</span>
+      <div class="bd-play-head"><h3 class="bd-play-name">${esc(name)}${dead ? ` <span class="bd-play-tag">${esc(L("playShattered"))}</span>` : ""}${P.isReserve(m) ? ` <span class="bd-play-tag">${esc(L("playReserve"))}</span>` : ""}</h3>
+      ${btn("pl-act", m.uid, esc(L("playActivated")), `${L("playActivated")}: ${name}`, ` aria-pressed="${!!mk.act}"`)}</div>
+      <div class="bd-play-ctls"><div class="bd-play-ctl"><span class="bd-play-lbl">${esc(L("playHp"))}</span>
         ${btn("pl-hp-", m.uid, "&minus;", `${L("playHpLose")} ${name}`)}
-        <b class="bd-play-val">${P.hpLeft(s, m.uid, hp)}<span class="bd-play-of">/${hp}</span></b>
+        <button type="button" class="bd-play-val bd-play-set" data-act="pl-hp-set" data-uid="${esc(m.uid)}" data-max="${hp}" aria-label="${esc(`${L("playHpSet")} ${name}`)}">${P.hpLeft(s, m.uid, hp)}<span class="bd-play-of">/${hp}</span></button>
         ${btn("pl-hp+", m.uid, "+", `${L("playHpRestore")} ${name}`)}</div>
       <div class="bd-play-ctl"><span class="bd-play-lbl">${esc(L("playAp"))}</span>
         ${btn("pl-ap-", m.uid, "&minus;", `${L("playApSpend")} ${name}`)}
         <b class="bd-play-val">${P.apLeft(s, m.uid, ap)}<span class="bd-play-of">/${ap}</span></b>
-        ${btn("pl-ap+", m.uid, "+", `${L("playApBack")} ${name}`)}</div>
-      ${btn("pl-act", m.uid, esc(L("playActivated")), `${L("playActivated")}: ${name}`, ` aria-pressed="${!!mk.act}"`)}
+        ${btn("pl-ap+", m.uid, "+", `${L("playApBack")} ${name}`)}</div></div>
       ${chips({ ...m, uid: m._real }) ? `<div class="bd-chips bd-play-rules">${chips({ ...m, uid: m._real })}</div>` : ""}
     </li>`;
   }).join("");
@@ -146,6 +159,7 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
       <b class="bd-play-turn">${esc(L("playTurn"))} ${s.turn}</b>
       <span class="bd-play-count" role="status">${esc(plural("playActivatedN", done, lang, { total: uids.length }))}</span>
       ${btn("pl-next", "", esc(L("playNext")), L("playNext"))}
+      ${btn("pl-undo", "", esc(L("playUndo")), L("playUndo"), canUndoPlay(g) ? "" : " disabled")}
       ${nReserve ? btn("pl-reserve", "", esc(L(showReserve ? "playHideReserve" : "playShowReserve").replace("{n}", nReserve)), L("playShowReserve").replace("{n}", nReserve), ` aria-pressed="${showReserve}"`) : ""}
       ${btn("pl-reset", "", esc(L("playReset")), L("playReset"), P.isFresh(s) ? " disabled" : "")}
     </div>

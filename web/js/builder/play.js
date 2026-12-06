@@ -98,3 +98,13 @@ export const isReserve = (m) => (m.status || "active") === "reserve";
 export const onTable = (models, showReserve) => models.filter((m) => showReserve || !isReserve(m));
 /** Mana points the leader has but has not split among the types (reward mana). */
 export const unassignedMana = (allowed, split) => Math.max(0, (Number(allowed) || 0) - (Number(split) || 0));
+
+/** HP left set to `v` (clamped to 0..maxHp): the quick way to enter a big hit. */
+export const setHpLeft = (s, uid, v, maxHp) => loseHp(s, uid, maxHp - int(v, 0, Math.max(0, maxHp)) - (mark(s, uid).hp || 0), maxHp);
+
+/** Play history: snapshots of past states, oldest first, most recent `max` kept. Pure. */
+export const HISTORY_MAX = 50;
+export const pushHistory = (h, s, max = HISTORY_MAX) => [...h, copy(s)].slice(-max);
+export const canUndo = (h) => h.length > 0;
+/** `{ state, history }` after undo; state is null when there is nothing to undo. */
+export const popHistory = (h) => h.length ? { state: h[h.length - 1], history: h.slice(0, -1) } : { state: null, history: h };

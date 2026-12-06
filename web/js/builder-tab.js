@@ -26,7 +26,7 @@ import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
-import { playHtml, playAction, toggleRule as togglePlayRule, toggleReserve as togglePlayReserve, keepAwake } from "./builder-play.js";
+import { playHtml, playAction, toggleRule as togglePlayRule, toggleReserve as togglePlayReserve, keepAwake, undoPlay } from "./builder-play.js";
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
@@ -464,7 +464,22 @@ function onClick(e) {
       return;
     case "pl-reserve": togglePlayReserve(); renderBuilder(); return;
     case "pl-rule": togglePlayRule(el.dataset.rk); renderBuilder(); return;
-    case "pl-hp-": case "pl-hp+": case "pl-mana-": case "pl-mana+": case "pl-ap-": case "pl-ap+": case "pl-act": case "pl-next":
+    case "pl-undo": if (g && undoPlay(g)) renderBuilder(); return;
+    case "pl-hp-set": {
+      if (!g) return;
+      const max = Number(el.dataset.max) || 0;
+      const v = window.prompt(L("playHpPrompt").replace("{max}", max), "");
+      if (v === null || v.trim() === "" || !Number.isFinite(Number(v))) return;
+      if (playAction(g, evaluate(g, catalog()), act, uid, Number(v))) renderBuilder();
+      return;
+    }
+    case "pl-next":
+      if (g && playAction(g, evaluate(g, catalog()), act, uid)) {
+        renderBuilder();
+        showToast(L("playTurnToast"), { action: L("playUndo"), onAction: () => { if (working()?.id === g.id && undoPlay(g)) renderBuilder(); } });
+      }
+      return;
+    case "pl-hp-": case "pl-hp+": case "pl-mana-": case "pl-mana+": case "pl-ap-": case "pl-ap+": case "pl-act":
       if (g && playAction(g, evaluate(g, catalog()), act, uid)) renderBuilder();
       return;
     case "view":    goView(el.dataset.view); return;
