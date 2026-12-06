@@ -1113,6 +1113,8 @@
   }
   dialog.nc-dialog::backdrop{background:var(--nc-scrim)}
   dialog.nc-dialog p{margin:0 0 var(--s4);font-size:var(--fs-l);line-height:1.4;white-space:pre-line}
+  dialog.nc-dialog .nc-dialog-input{display:block;width:100%;min-height:44px;margin:0 0 var(--s4);font-size:var(--fs-l);box-sizing:border-box}
+  dialog.nc-dialog .nc-dialog-input[hidden]{display:none}
   .nc-dialog-actions{display:flex;justify-content:flex-end;gap:var(--s3)}
   .nc-dialog-actions button{min-height:44px;min-width:44px}
   .nc-dialog-actions button[hidden]{display:none}

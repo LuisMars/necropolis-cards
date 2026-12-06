@@ -856,6 +856,7 @@ test("restoring a backup replaces that gathering's unsaved draft", async () => {
   await openImport(page);
   await page.fill("#json-in", backup);
   await page.click("#load-warband-btn");
+  await page.click('dialog.nc-dialog[open] [data-nd="alt"]');   // Replace (not Import as a copy)
   await page.waitForTimeout(300);
   assert.equal(await page.inputValue(".bd-gname"), "Saved name");
   assert.equal(await page.isVisible(".bd-draft"), false);
