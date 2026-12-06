@@ -25,6 +25,7 @@ import { slug, TRAIT_CATEGORIES, WEAPON_CATEGORIES } from "./builder/catalog.js"
 import { campaignStarted } from "./builder/rules.js";
 import { buyPrice, sellValue } from "./builder/campaign.js";
 import { label, itemName } from "./builder/messages.js";
+import { togglePin, compareTable } from "./builder/compare.js";
 import { splitByRule, effectLine } from "./builder/pick-order.js";
 
 const esc = escapeHtml;
@@ -140,7 +141,7 @@ const onPhone = () => matchMedia("(pointer: coarse), (max-width: 540px)").matche
 
 /** Open the picker for one list of one model. `fid`: the opener's data-fid. */
 export function openPicker(uid, list, fid) {
-  ctx = { uid, list, fid, chip: "", query: "", active: null, status: "", mode: "add" };
+  ctx = { uid, list, fid, chip: "", query: "", active: null, status: "", mode: "add", pins: [], view: "list" };
   drawShell();
   dlg.showModal();
   // On a phone the keyboard would cover the list: focus stays on the dialog.
@@ -231,8 +232,10 @@ function drawShell() {
       ${chips}
       <div class="bd-picker-list" id="bd-picker-list" role="listbox" aria-label="${esc(L(ctx.list))}"></div>
       <p class="bd-picker-effect" role="status" aria-live="polite"></p>
+      <section class="bd-cmp" hidden aria-labelledby="bd-cmp-title"></section>
       <footer class="bd-picker-foot">
         <p class="bd-picker-status" role="status" aria-live="polite"></p>
+        <button type="button" class="secondary bd-cmp-open" data-pk="compare" hidden></button>
         <button type="button" class="primary" data-pk="close">${esc(L("done"))}</button>
       </footer>
     </div>`;
@@ -243,6 +246,7 @@ function drawList() {
   const g = hooks.working();
   const m = model();
   if (!g || !m) return;
+  dropStalePins();
   const groups = addGroups(ctx.list, isLeader(m));
   const groupOf = new Map(groups.flatMap(gr => gr.rows.map(([k]) => [k, gr])));
   const q = norm(ctx.query);
@@ -280,10 +284,13 @@ function drawList() {
     const [line, rules] = summary(key, r);
     const reason = why.get(value);
     const id = `bd-pk-${n++}`;
+    const pinned = ctx.pins.includes(value);
+    const pin = ctx.list === "traits" ? "" : `<button type="button" class="bd-pk-pin" data-pk="pin" data-value="${esc(value)}" aria-pressed="${pinned}"
+          aria-label="${esc(L("pin"))}: ${esc(pickField(r, "name", lang()) || key)}" title="${esc(L("pin"))}">${icon("pin")}</button>`;
     return `<div class="bd-picker-row" role="option" id="${id}" data-pk="add" data-value="${esc(value)}" aria-selected="false"
               ${reason ? `aria-describedby="${id}-why"` : shared && (marked.size === 0 || marked.has(value)) ? 'aria-describedby="bd-pk-limit"' : ""}>
         <span class="bd-pk-name">${esc(pickField(r, "name", lang()) || key)}</span>
-        <span class="bd-pk-cost">${esc(cost)}</span>
+        <span class="bd-pk-cost">${esc(cost)}${pin}</span>
         ${line || rules ? `<span class="bd-pk-sum">${line ? `<b>${esc(line)}</b>` : ""}${line && rules ? " " : ""}${esc(rules)}</span>` : ""}
         ${marked.has(value) ? `<span class="bd-pk-mark" aria-hidden="true">${icon("triangle-alert")}</span>` : ""}
         ${reason ? `<span class="bd-pk-why" id="${id}-why" data-reason="${esc(reason)}">${icon("triangle-alert")}<span>${esc(reason)}</span></span>` : ""}
@@ -292,7 +299,7 @@ function drawList() {
   // Only gear is bought at the Markets; spells and traits are rewards, so a
   // campaign list of them has no Markets heading and no price.
   const buys = ["weapons", "armour", "equipment"].includes(ctx.list);
-  const price = (key) => {
+  const price = ctx.priceOf = (key) => {
     if (campaign && !buys) return "";
     const n = campaign ? buyPrice(g, catalog(), key) : Number(catalog().row(key)?.obols) || 0;
     return n ? `${n} ${L("obols")}` : L("free");
@@ -327,6 +334,94 @@ function drawList() {
   setActive(rows.find(r => r.value === ctx.active) || (at >= 0 ? rows[Math.min(at, rows.length - 1)] : null) || rows[0] || null, false);
   dlg.querySelectorAll('[data-pk="chip"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chip === ctx.chip)));
   dlg.querySelector(".bd-picker-status").textContent = ctx.status || "";
+  drawCompareButton();
+}
+
+/* ---- compare: up to three pinned rows side by side ------------------------- */
+
+/** A pinned stash row names a stash slot; once the stash changes it may not. */
+function dropStalePins() {
+  const g = hooks.working();
+  const n = (g?.gearStash || []).length;
+  ctx.pins = ctx.pins.filter(v => !v.startsWith("stash|") || Number(v.slice(6)) < n);
+}
+
+function drawCompareButton() {
+  const b = dlg.querySelector(".bd-cmp-open");
+  if (!b) return;
+  b.hidden = ctx.pins.length < 2;
+  b.textContent = fill(L("compareBtn"), { n: ctx.pins.length });
+}
+
+function pinned(value) {
+  const g = hooks.working();
+  const key = value.startsWith("stash|") ? g.gearStash?.[Number(value.slice(6))]?.key : value.split("|")[1];
+  return key ? { value, key, row: catalog().row(key) || {} } : null;
+}
+
+function togglePinned(value) {
+  const r = togglePin(ctx.pins, value);
+  ctx.pins = r.pins;
+  ctx.status = r.full ? L("pinMax") : "";
+  dlg.querySelector(".bd-picker-status").textContent = ctx.status;
+  drawList();
+  dlg.querySelector(`.bd-pk-pin[data-value="${CSS.escape(value)}"]`)?.focus();
+}
+
+function showCompare(on) {
+  ctx.view = on ? "compare" : "list";
+  const box = dlg.querySelector(".bd-picker-box");
+  for (const sel of [".bd-picker-searchbox", ".bd-picker-chips", ".bd-picker-list", ".bd-picker-effect", ".bd-cmp-open"]) {
+    const el = box.querySelector(sel);
+    if (el) el.hidden = on || (sel === ".bd-cmp-open" && ctx.pins.length < 2);
+  }
+  box.querySelector(".bd-cmp").hidden = !on;
+  if (on) {
+    drawCompare();
+    box.querySelector("#bd-cmp-title")?.focus();
+  } else {
+    drawList();
+    box.querySelector(".bd-cmp-open:not([hidden])")?.focus() || box.querySelector(".bd-picker-search")?.focus();
+  }
+}
+
+function drawCompare() {
+  const g = hooks.working();
+  const entries = ctx.pins.map(pinned).filter(Boolean);
+  if (entries.length < 2) return showCompare(false);
+  const fx = hooks.effects ? hooks.effects(ctx.uid, entries.map(e => e.value)) : new Map();
+  const campaign = campaignStarted(g);
+  for (const e of entries) {
+    e.fx = fx.get(e.value) || null;
+    e.price = e.value.startsWith("stash|") ? L("free") : ctx.priceOf(e.key);
+  }
+  const t = compareTable(entries, lang());
+  const head = t.cols.map(c => `<th scope="col"><span class="bd-cmp-name">${esc(c.name)}</span>
+      <button type="button" class="secondary" data-pk="unpin" data-value="${esc(c.value)}" aria-label="${esc(L("unpin"))}: ${esc(c.name)}">${esc(L("unpin"))}</button></th>`).join("");
+  const body = t.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) =>
+    `<td${r.breaks?.[i] ? ' class="bd-cmp-breaks"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+  const use = t.cols.map(c => `<td><button type="button" class="primary" data-pk="use" data-value="${esc(c.value)}">${esc(L("compareUse"))}</button></td>`).join("");
+  const sec = dlg.querySelector(".bd-cmp");
+  sec.innerHTML = `
+    <div class="bd-cmp-bar"><button type="button" class="secondary" data-pk="cmpback">${icon("chevron-left")}${esc(L("compareBack"))}</button>
+      <h3 id="bd-cmp-title" tabindex="-1">${esc(L("compareTitle"))}</h3></div>
+    <p class="bd-cmp-hint" hidden>${icon("chevron-right")}<span>${esc(L("compareScroll"))}</span></p>
+    <div class="bd-cmp-scroll" tabindex="0" role="region" aria-labelledby="bd-cmp-title">
+      <table class="bd-cmp-table" style="--cols:${t.cols.length}"><thead><tr><td></td>${head}</tr></thead>
+        <tbody>${body}<tr class="bd-cmp-use"><td></td>${use}</tr></tbody></table>
+    </div>`;
+  const sc = sec.querySelector(".bd-cmp-scroll"), hint = sec.querySelector(".bd-cmp-hint");
+  // A cue that more columns are off to the side: a line above the table and
+  // fading edges, both gone once the table fits or is scrolled to its end.
+  const cue = () => {
+    const more = sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 2;
+    hint.hidden = !(sc.scrollWidth > sc.clientWidth + 2) || !more;
+    sc.classList.toggle("more-right", more);
+    sc.classList.toggle("more-left", sc.scrollLeft > 2);
+  };
+  sc.addEventListener("scroll", cue, { passive: true });
+  cue();
+  requestAnimationFrame(cue);
 }
 
 function setActive(r, scroll = true) {
@@ -348,6 +443,7 @@ function add(value) {
   ctx.addedAt = rows.indexOf(r);
   ctx.status = fill(L("addedItem"), { item: name });
   dlg.querySelector(".bd-picker-status").textContent = ctx.status;
+  if (value.startsWith("stash|")) ctx.pins = ctx.pins.filter(v => !v.startsWith("stash|"));   // slots shift
   hooks.add(ctx.uid, value);   // the Builder redraws, then refreshPicker()
 }
 
@@ -356,6 +452,26 @@ function onClick(e) {
   if (!el || !ctx) return;
   switch (el.dataset.pk) {
     case "close": dlg.close(); break;
+    case "pin":     togglePinned(el.dataset.value); break;
+    case "compare": showCompare(true); break;
+    case "cmpback": showCompare(false); break;
+    case "unpin":
+      ctx.pins = ctx.pins.filter(v => v !== el.dataset.value);
+      if (ctx.pins.length < 2) showCompare(false); else { drawCompare(); dlg.querySelector("#bd-cmp-title")?.focus(); }
+      break;
+    case "use": {
+      // The same as tapping the row: the change is made, the list comes back
+      // with its "Added …" line.
+      const value = el.dataset.value;
+      const name = el.closest("table").querySelector(`[data-pk="unpin"][data-value="${CSS.escape(value)}"]`)?.closest("th")?.querySelector(".bd-cmp-name")?.textContent || "";
+      ctx.active = value;
+      ctx.status = fill(L("addedItem"), { item: name });
+      ctx.view = "list";
+      if (value.startsWith("stash|")) ctx.pins = ctx.pins.filter(v => !v.startsWith("stash|"));
+      showCompare(false);
+      hooks.add(ctx.uid, value);
+      break;
+    }
     case "chip":  ctx.chip = el.dataset.chip; ctx.active = null; drawList(); break;
     case "add":   setActive(rows.find(r => r.el === el), false); add(el.dataset.value); break;
     case "rm": {
@@ -374,7 +490,7 @@ function onClick(e) {
 }
 
 function onKey(e) {
-  if (!ctx || ctx.mode !== "add" || !rows.length) return;
+  if (!ctx || ctx.mode !== "add" || ctx.view === "compare" || !rows.length) return;
   const i = rows.findIndex(r => r.value === ctx.active);
   const go = (j) => { e.preventDefault(); setActive(rows[Math.max(0, Math.min(rows.length - 1, j))]); };
   switch (e.key) {
