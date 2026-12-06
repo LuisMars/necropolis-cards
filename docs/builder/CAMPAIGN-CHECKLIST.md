@@ -107,7 +107,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Finish writes one log entry with date, scenario, result, the obols the sequence added (C: 31, then 53) and the purchases since the last battle; it clears the next scenario and reopens the Alchemy Workshop.
 - [x] **PASS** – "Discard this sequence" asks first and says that what was applied stays (`messages.js:597`).
 - [ ] **FAIL** – "All models are restored to full HP" (p. 66) is only a sentence: after Finish the Play tab still shows last game's HP (`web/js/builder/campaign.js:765-778`; M11).
-- [ ] **FAIL** – The quick "Log battle" form does not reopen the Alchemy Workshop or clear the next scenario and omen flags (`web/js/builder/campaign.js:360-374`; M3).
+- [x] **PASS** – The quick "Log battle" form does not reopen the Alchemy Workshop or clear the next scenario and omen flags (`web/js/builder/campaign.js:360-374`; M3).
 
 ## 5. Bazaar and markets
 - [x] **PASS** – Bazaar and Next scenario work with no sequence open, before the first battle too (UI test `the Bazaar buys and sells with no after-battle sequence…`).
@@ -149,7 +149,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – A completed ambition leaves the active list, shows under Completed with a check mark and "×N", and can be added again from 0.
 - [x] **PASS** – Every 5 completed: a callout offers the greater treasure; taking it clears the callout.
 - [x] **PASS** – Undo on a completed ambition: its stat changes, deployment, trait allowance and treasure go back (C: undo Scour → Blade Oil leaves Tall, 2 completed, Scour active at 2 / 2; undo Test the Limits → HP 17 / 12 / 10 / 6). It never makes a fifth active ambition.
-- [ ] **FAIL** – A treasure owed by Scour the Lands is lost by a reload, by the ✕ on the strip or on another device: the ambition stays completed, no treasure, no reminder (`web/js/builder-campaign.js:42-45,121,142`; M4).
+- [x] **PASS** – A treasure owed by Scour the Lands is lost by a reload, by the ✕ on the strip or on another device: the ambition stays completed, no treasure, no reminder (`web/js/builder-campaign.js:42-45,121,142`; M4).
 - [ ] **FAIL** – Undo the fifth completed ambition after its greater treasure was taken: "owed" becomes −1, the treasure stays, nothing is said (`web/js/builder/campaign.js:233-257,265-266`; M7).
 - [ ] **UNVERIFIED** – **(owner decision)** Test the Limits does not reach models recruited later; repeating a completed ambition is allowed.
 
@@ -213,7 +213,7 @@ Nothing may disappear without a word, and one Undo must restore the state before
 - [ ] **UNVERIFIED** – A sequence left on step 3 on one device opens on step 3 on the other.
 - [ ] **UNVERIFIED** – Both devices log a different battle offline: on reconnect the app asks mine / theirs / keep both; "keep both" makes a second gathering marked as from the other device; "theirs" keeps a backup of mine. No log entry or obol is merged or lost in silence.
 - [ ] **UNVERIFIED** – An unsaved campaign draft is not overwritten by a remote save; signing out keeps the campaign locally.
-- [ ] **FAIL** – A treasure waiting to be given out does not sync (it is not in the gathering) (`web/js/builder-campaign.js:42`; M4).
+- [x] **PASS** – A treasure waiting to be given out does not sync (it is not in the gathering) (`web/js/builder-campaign.js:42`; M4).
 
 ## 17. Print
 - [x] **PASS** – The roster Sheet marks campaign stat changes (▲ ▼) and lists each with its source; a malady is named as one; a channelling bonus shows on the spell.

@@ -371,7 +371,26 @@ export function addBattle(g, entry, catalog) {
     transactions: takeTransactions(g),
   });
   g.treasury += Number(entry.obols) || 0;
+  endBattle(g);
 }
+
+/** What ending a battle does, whichever way it was logged (quick form or Finish):
+ *  the scenario picked for it is used up, the Alchemy Workshop reopens. */
+export function endBattle(g) {
+  ensureCampaign(g);
+  g.campaign.nextScenario = null;
+  g.campaign.omenAgreed = false;
+  g.campaign.omenRerolled = false;
+  g.campaign.alchemyBought = false;
+}
+
+/** A treasure waiting to be given out ({kind, choices?, greater?, source?, ambition?}),
+ *  kept in the gathering's campaign state so it syncs, undoes and survives a reload. */
+export function setPendingTreasure(g, p) {
+  ensureCampaign(g);
+  if (p) g.campaign.pendingTreasure = p; else delete g.campaign.pendingTreasure;
+}
+export const getPendingTreasure = (g) => g.campaign?.pendingTreasure || null;
 
 /** Remove a log entry, taking its obols back out of the treasury. */
 export function removeBattle(g, index) {
@@ -799,9 +818,6 @@ export function finishAfterBattle(g) {
     transactions: takeTransactions(g),
   });
   // The scenario picked in the Campaign view was this battle's; the next one starts blank.
-  g.campaign.nextScenario = null;
-  g.campaign.omenAgreed = false;
-  g.campaign.omenRerolled = false;
-  g.campaign.alchemyBought = false;
+  endBattle(g);
   delete g.campaign.afterBattle;
 }
