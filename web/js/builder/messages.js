@@ -70,6 +70,7 @@ const UI = {
   overShort:      ["Over", "Excedido"],
   goFirstWarning: ["go to the first one", "ir al primero"],
   modelType:      ["Model type", "Tipo de miniatura"],
+  modelActions:   ["Model actions", "Acciones de la miniatura"],
   moveUp:         ["Move up", "Subir"],
   moveDown:       ["Move down", "Bajar"],
   removeModel:    ["Remove", "Quitar"],

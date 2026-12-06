@@ -537,6 +537,9 @@ const focusOf = (page) => page.evaluate(() => {
   return { tag: s?.tagName, act: s?.dataset?.act || null, uid: s?.dataset?.uid || null, card: s?.closest?.(".bd-model")?.id || null };
 });
 /** Press a button with the pointer held a moment, as a person does. */
+/** Open a model's head menu (the card actions live in it). */
+const openMenu = (page, uid) => page.click(`[data-act="m-menu"][data-uid="${uid}"]`);
+
 async function slowPress(page, selector) {
   await page.locator(selector).scrollIntoViewIfNeeded();
   const box = await page.locator(selector).boundingBox();
@@ -569,21 +572,23 @@ async function campaignView(page) {
   await openFold(page, "scenario");
 }
 
-test("focus stays on a model's up button when it moves", async () => {
+test("focus returns to a model's menu button when it moves", async () => {
   const { page, errors } = await open();
   await importLink(page);
   const order = async () => (await working(page)).models.map(m => m.uid);
   const before = await order();
-  await page.focus('[data-act="m-up"][data-uid="m5"]');
-  await page.keyboard.press("Enter");
+  await openMenu(page, "m5");
+  await page.click('[data-act="m-up"][data-uid="m5"]');
   await page.waitForTimeout(150);
   assert.notDeepEqual(await order(), before);                    // it did move
-  assert.deepEqual(await focusOf(page), { tag: "BUTTON", act: "m-up", uid: "m5", card: "bd-model-m5" });
-  // And again, from the same place on the keyboard.
+  assert.deepEqual(await focusOf(page), { tag: "BUTTON", act: "m-menu", uid: "m5", card: "bd-model-m5" });
+  assert.equal(await page.getAttribute('[data-act="m-menu"][data-uid="m5"]', "aria-expanded"), "false");
+  // Keyboard: Enter opens, Escape closes and keeps focus on the button.
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(150);
-  assert.equal((await focusOf(page)).act, "m-up");
-  assert.equal((await focusOf(page)).uid, "m5");
+  assert.equal(await page.getAttribute('[data-act="m-menu"][data-uid="m5"]', "aria-expanded"), "true");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getAttribute('[data-act="m-menu"][data-uid="m5"]', "aria-expanded"), "false");
+  assert.equal((await focusOf(page)).act, "m-menu");
   assert.deepEqual(errors, []);
 });
 
@@ -591,19 +596,20 @@ test("focus stays near a control that goes away", async () => {
   const { page, errors } = await open();
   await importLink(page);
   // Moved to the top, its up button is disabled: focus stays on that card.
-  await page.focus('[data-act="m-up"][data-uid="m2"]');
-  await page.keyboard.press("Enter");
+  await openMenu(page, "m2");
+  await page.click('[data-act="m-up"][data-uid="m2"]');
   await page.waitForTimeout(150);
+  await openMenu(page, "m2");
   assert.ok(await page.isDisabled('[data-act="m-up"][data-uid="m2"]'));
-  assert.deepEqual(await focusOf(page), { tag: "BUTTON", act: "m-down", uid: "m2", card: "bd-model-m2" });
+  assert.equal((await focusOf(page)).card, "bd-model-m2");
   // A removed chip: focus stays in its card.
   await page.focus('#bd-model-m4 [data-act="m-del-item"][data-list="armour"]');
   await page.keyboard.press("Enter");
   await page.waitForTimeout(150);
   assert.equal((await focusOf(page)).card, "bd-model-m4");
   // A removed model: focus moves to a neighbouring card, not the page top.
-  await page.focus('[data-act="m-remove"][data-uid="m5"]');
-  await page.keyboard.press("Enter");
+  await openMenu(page, "m5");
+  await page.click('[data-act="m-remove"][data-uid="m5"]');
   await confirmOk(page);
   await page.waitForTimeout(150);
   const after = await page.evaluate(() => document.activeElement.closest(".bd-model")?.id);
@@ -639,6 +645,7 @@ test("a click isn't lost to the redraw a blur causes", async () => {
   const { page, errors } = await open();
   await importLink(page);
   await page.fill('[data-act="m-name"][data-uid="m4"]', "Bob");  // still focused
+  await openMenu(page, "m5");
   await slowPress(page, '[data-act="m-remove"][data-uid="m5"]');
   await confirmOk(page);
   await page.waitForTimeout(150);
@@ -792,6 +799,7 @@ test("a reward's pick stops counting when the model is gone", async () => {
   await page.waitForTimeout(100);
   assert.ok(await page.isEnabled(complete));
   await page.click('[data-act="view"][data-view="gathering"]');
+  await openMenu(page, "m2");
   await page.click('[data-act="m-remove"][data-uid="m2"]');
   await confirmOk(page);
   await page.waitForTimeout(100);
@@ -1925,12 +1933,14 @@ test("Remove asks first, names the model, and Cancel keeps it", async () => {
   await importLink(page);
   const count = async () => (await working(page)).models.length;
   const n = await count();
+  await openMenu(page, "m5");
   await page.click('[data-act="m-remove"][data-uid="m5"]');
   assert.match(await page.textContent("dialog.nc-dialog[open] p"), /^Remove .+ from this gathering\?$/);
   assert.equal(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), "Remove");
   await page.click('dialog.nc-dialog[open] [data-nd="cancel"]');
   await page.waitForTimeout(100);
   assert.equal(await count(), n);
+  await openMenu(page, "m5");
   await page.click('[data-act="m-remove"][data-uid="m5"]');
   await confirmOk(page);
   await page.waitForTimeout(150);
@@ -1944,7 +1954,8 @@ test("counts of one read in the singular, in both languages", async () => {
   await importLink(page);
   while ((await working(page)).models.length > 1) {
     const uid = (await working(page)).models.at(-1).uid;
-    await page.locator(`[data-act="m-remove"][data-uid="${uid}"]`).dispatchEvent("click");
+    await openMenu(page, uid);
+    await page.click(`[data-act="m-remove"][data-uid="${uid}"]`);
     await confirmOk(page);
     await page.waitForTimeout(100);
   }

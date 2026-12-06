@@ -53,12 +53,14 @@ test("undo: the button and Ctrl+Z take back a removed model", async () => {
   assert.equal(await page.locator('[data-act="undo"]').count(), 0, "no Undo before any edit");
   const n = () => page.locator(".bd-nav-model").count();
   const start = await n();
+  await page.locator('[data-act="m-menu"]').last().click();
   await page.locator('[data-act="m-remove"]').last().click();
   await page.click('dialog.nc-dialog[open] [data-nd="ok"]');
   await page.waitForTimeout(150);
   assert.equal(await n(), start - 1);
   await page.click('[data-act="undo"]');
   assert.equal(await n(), start);
+  await page.locator('[data-act="m-menu"]').last().click();
   await page.locator('[data-act="m-remove"]').last().click();
   await page.click('dialog.nc-dialog[open] [data-nd="ok"]');
   await page.waitForTimeout(150);
