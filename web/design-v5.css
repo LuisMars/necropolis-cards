@@ -724,7 +724,7 @@
   .bd-notice{
     display:flex;align-items:flex-start;gap:8px;margin:10px 0;padding:7px 12px;
     color:var(--nc-bone);background:var(--nc-warning-bg);
-    border-left:3px solid var(--nc-warning);border-radius:3px;font-size:15px;line-height:1.4;
+    border:1px solid var(--nc-warning);border-radius:3px;font-size:15px;line-height:1.4;
   }
   .bd-notice > .nc-icon{color:var(--nc-warning);margin-top:.12em}
   /* Phones show one progress line (Back and Next are below the step); wider screens the full list. */
