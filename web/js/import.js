@@ -27,11 +27,13 @@ const $status    = document.getElementById("import-status");
 import { SAMPLE_JSON } from "./sample.js";
 import { isLink, decodeLink, encodeLink } from "./builder/codec.js";
 import { fromAppJson, toAppJson } from "./builder/appjson.js";
-import { FORMAT } from "./builder/gathering.js";
+import { FORMAT, copyGathering } from "./builder/gathering.js";
+import { isShare, decodeShare } from "./builder/share.js";
+import { clearUndo } from "./builder/undo.js";
 import { store, drafts } from "./gatherings.js";
 import { label, plural, fill, categoryTitle } from "./builder/messages.js";
 import { pickField } from "./i18n.js";
-import { alertDialog } from "./dialog.js";
+import { alertDialog, confirmDialog, choiceDialog } from "./dialog.js";
 
 const L = (k, vars) => fill(label(k, state.lang || "en"), vars);
 
@@ -49,7 +51,18 @@ function showPanel(open) {
 /** Set by initImport. */
 export let loadSample = () => {};
 
+let importedHook = null;
+/** A shared "#import=" link from the address bar: offer to save it, then open it. */
+export async function importSharedHash(hash) {
+  const { matches, notes } = await importJson(hash, { queue: false, confirmNew: true });
+  if (!matches.length) return false;
+  renderMatches(matches, notes);
+  importedHook?.();
+  return true;
+}
+
 export function initImport({ onChange, onImported, openQueue, onPanel }) {
+  importedHook = onImported;
   $toggleBtn.addEventListener("click", () => { showPanel($panel.hidden); onPanel?.(); });
   $closeBtn.addEventListener("click", () => {
     showPanel(false);
@@ -59,8 +72,8 @@ export function initImport({ onChange, onImported, openQueue, onPanel }) {
     ($toggleBtn.hidden ? document.querySelector('#bd-body [data-act="import"]') : $toggleBtn)?.focus();
   });
   // Load the gathering only: queueing 20-odd cards is a separate decision.
-  const load = () => {
-    const { matches, notes } = importJson($jsonIn.value, { queue: false });
+  const load = async () => {
+    const { matches, notes } = await importJson($jsonIn.value, { queue: false });
     renderMatches(matches, notes);
     showQueued(0);
     if (matches.length) {
@@ -73,9 +86,9 @@ export function initImport({ onChange, onImported, openQueue, onPanel }) {
   };
   $loadBtn.addEventListener("click", load);
   /** The empty screen's "Load sample": the sample goes straight in. */
-  loadSample = () => { $jsonIn.value = SAMPLE_JSON; load(); };
-  $parseBtn.addEventListener("click", () => {
-    const { matches, notes } = importJson($jsonIn.value);
+  loadSample = () => { $jsonIn.value = SAMPLE_JSON; return load(); };
+  $parseBtn.addEventListener("click", async () => {
+    const { matches, notes } = await importJson($jsonIn.value);
     renderMatches(matches, notes);
     onChange();
     showQueued(matches.filter(m => m.target.kind !== "unmatched").length);
@@ -97,10 +110,16 @@ function showQueued(n) {
  *  links, or a Builder backup — and keep it as a builder gathering, then
  *  hand it to `applyPayload`. Returns the card matches plus `notes` on how
  *  the import went into the builder. */
-function importJson(text, { queue = true } = {}) {
+async function importJson(text, { queue = true, confirmNew = false } = {}) {
   let data;
   const notes = [];
-  if (isLink(text)) {
+  if (isShare(text)) {
+    const g = await decodeShare(text);
+    if (!g) { alertDialog(L("sharedBad")); return { matches: [], notes }; }
+    const kept = await keepBackup(g, notes, { confirmNew });
+    if (!kept) return { matches: [], notes };
+    data = toAppJson(kept, state.catalog);
+  } else if (isLink(text)) {
     // A link only names IDs: build the gathering, then the same JSON the
     // app would export for it (plus names and totals) for the roster.
     const { gathering, unknown } = decodeLink(text, state.catalog);
@@ -119,13 +138,9 @@ function importJson(text, { queue = true } = {}) {
     if (data.format === FORMAT) {
       // A Builder backup: restore it as it was (same id), and show its roster.
       // Its unsaved draft would hide the restore, so the backup replaces it.
-      store.save(data);
-      notes.unshift(L("backupRestored", { name: data.name || L("untitled") }));
-      if (drafts.get(data.id)) {
-        drafts.remove(data.id);
-        notes.push(L("backupReplacedDraft"));
-      }
-      data = toAppJson(data, state.catalog);
+      const kept = await keepBackup(data, notes);
+      if (!kept) return { matches: [], notes };
+      data = toAppJson(kept, state.catalog);
     } else {
       const { gathering, unmatched } = fromAppJson(data, state.catalog);
       for (const u of unmatched) notes.push(L("noBuilderMatch", { where: u.where, name: u.name }));
@@ -133,6 +148,47 @@ function importJson(text, { queue = true } = {}) {
     }
   }
   return { matches: applyPayload(data, { queue }), notes };
+}
+
+/**
+ * Save a Builder gathering (a backup or a share link). A saved gathering
+ * with the same id is never overwritten unasked: the player picks Replace
+ * (its campaign, draft and undo go) or Import as a copy (fresh id). A shared
+ * link for a gathering not saved here is confirmed first (`confirmNew`).
+ * @returns the saved gathering, or null when the player cancelled.
+ */
+async function keepBackup(g, notes, { confirmNew = false } = {}) {
+  const name = g.name || L("untitled");
+  const existing = store.get(g.id);
+  if (!existing) {
+    if (confirmNew) {
+      const n = (g.models || []).length;
+      if (!await confirmDialog(L("sharedOpenAsk", { name, n }), { okLabel: L("sharedSaveBtn") })) return null;
+    }
+    store.save(g);
+    notes.unshift(L("backupRestored", { name }));
+    return g;
+  }
+  // Same content and nothing unsaved: just open the saved one.
+  if (!drafts.get(g.id) && JSON.stringify(existing) === JSON.stringify(g)) {
+    store.save(existing);
+    notes.unshift(L("alreadySaved", { name }));
+    return existing;
+  }
+  const pick = await choiceDialog(L("replaceSavedAsk", { name: existing.name || L("untitled") }),
+    { okLabel: L("importCopyBtn"), altLabel: L("replaceBtn") });
+  if (pick === "alt") {
+    clearUndo(g.id);
+    store.save(g);
+    notes.unshift(L("backupRestored", { name }));
+    if (drafts.get(g.id)) { drafts.remove(g.id); notes.push(L("backupReplacedDraft")); }
+    return g;
+  }
+  if (pick !== "ok") return null;
+  const copy = copyGathering(g, L("copyOfName", { name }));
+  store.save(copy);
+  notes.unshift(L("backupCopied", { name }));
+  return copy;
 }
 
 /** Show a Companion App payload as the warband and match its cards; with

@@ -758,6 +758,18 @@ const UI = {
   // Import
   backupReplacedDraft: ["Its unsaved changes on this device were replaced by the backup.",
                         "Sus cambios sin guardar en este dispositivo se han sustituido por la copia."],
+  replaceSavedAsk: ['"{name}" is already saved on this device with its campaign (battles, treasury). Replace it with this one, or import this one as a copy?',
+                    "«{name}» ya está guardado en este dispositivo con su campaña (batallas, tesoro). ¿Sustituirlo por este o importar este como copia?"],
+  replaceBtn:     ["Replace", "Sustituir"],
+  importCopyBtn:  ["Import as a copy", "Importar como copia"],
+  copyOfName:     ["{name} (copy)", "{name} (copia)"],
+  sharedOpenAsk:  ['Someone shared the gathering "{name}" ({n} models). Save a copy on this device?',
+                   "Han compartido el Séquito «{name}» ({n} miniaturas). ¿Guardar una copia en este dispositivo?"],
+  sharedSaveBtn:  ["Save a copy", "Guardar una copia"],
+  sharedBad:      ["That share link is damaged or not a gathering.", "Ese enlace está dañado o no es un Séquito."],
+  backupCopied:   ['Imported the backup "{name}" as a copy.', "Copia de seguridad «{name}» importada como copia."],
+  copyShare:      ["Copy share link", "Copiar enlace para compartir"],
+  shareCopied:    ["Share link copied: it carries names and campaign.", "Enlace copiado: lleva los nombres y la campaña."],
   notAGathering:  ["That JSON isn't a gathering: expected an object with a covenant and models.",
                    "Ese JSON no es un Séquito: se esperaba un objeto con un Pacto y miniaturas."],
 };

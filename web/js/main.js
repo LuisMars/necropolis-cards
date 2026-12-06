@@ -25,7 +25,7 @@ import { initPwa }            from "./pwa.js";
 import { localChanged }       from "./sync/bus.js";
 import { LS }                 from "./sync/keys.js";
 import { loadFonts }          from "./fonts.js";
-import { initImport }         from "./import.js";
+import { initImport, importSharedHash } from "./import.js";
 import { initLibrary, renderLibrary } from "./library.js";
 import { initWarband, renderWarband, renderCompact, boxesOn, setBoxesOn } from "./warband.js";
 import { initBuilder, renderBuilder, setView, rosterPayload, hasDraft } from "./builder-tab.js";
@@ -398,6 +398,8 @@ initSync({
   onPulled: refreshFromStorage,
   onConflicts: openSettings,
 });
+// A full share link arrives as "#import=...": keep it, then offer it once the data is loaded.
+const sharedHash = location.hash.slice(1).startsWith("import=") ? location.hash.slice(1) : null;
 current = startRoute();
 history.replaceState(null, "", `#${current}`);
 showSections();
@@ -411,6 +413,7 @@ Promise.all([loadFonts(), loadBundle()]).then(() => {
   renderPrint();
   applyRoute(current);
   if (ROUTES[current].dest !== "gatherings") renderBuilder();   // keeps the roster ready
+  if (sharedHash) importSharedHash(sharedHash);
 }).catch(e => {
   console.error(e);
   document.querySelector("main").innerHTML =

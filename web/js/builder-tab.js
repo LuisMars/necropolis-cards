@@ -36,6 +36,7 @@ import { evaluate, campaignStarted, AFFINITIES, allowedAffinities as allowedFor,
 import { newGathering, newModel } from "./builder/gathering.js";
 import { toAppJson } from "./builder/appjson.js";
 import { linkUrl, defaultWeapon } from "./builder/codec.js";
+import { shareUrl } from "./builder/share.js";
 import { categoryOf, slug } from "./builder/catalog.js";
 import { describe, describeAffinityChanges, covenantReason, label, itemName, plural, fill } from "./builder/messages.js";
 import {
@@ -583,6 +584,7 @@ function onClick(e) {
     case "lair-roll":  edit(g => { g.lair = { ...g.lair, name: lairName(rollLair()) }; }); break;
     case "cards":      queueCards(g); break;
     case "link":       copyLink(g); break;
+    case "share":      copyShare(g); break;
     case "export":     download(`${fileStem(g)}.json`, toAppJson(g, catalog())); break;
     case "backup":     download(`${fileStem(g)}-backup.json`, g); break;
     case "summary":    summaryOpen = !summaryOpen; renderBuilder(); break;
@@ -669,6 +671,18 @@ function queueCards(g) {
     status = queuedHtml(q.missing.length);
   }
   renderBuilder();
+}
+
+/** The full link: the whole gathering (names, campaign) in the address-bar hash. */
+async function copyShare(g) {
+  const url = await shareUrl(g, location.origin + location.pathname);
+  const shown = `<input class="bd-link" readonly value="${esc(url)}">`;
+  status = shown;
+  renderBuilder();
+  navigator.clipboard?.writeText(url).then(() => {
+    status = `${esc(L("shareCopied"))} ${shown}`;
+    renderBuilder();
+  }, () => {});
 }
 
 function copyLink(g) {
@@ -1057,6 +1071,7 @@ function drawSheet(force = false) {
       ${first ? `<p class="bd-hint">${esc(L("firstBuildNote"))} <button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button></p>` : ""}
       <div class="bd-gsheet-actions">
         ${queueButtonHtml(g)}
+        <button type="button" class="link" data-act="share">${esc(L("copyShare"))}</button>
         <button type="button" class="link" data-act="link">${esc(L("copyLink"))}</button>
         <button type="button" class="link" data-act="export">${esc(L("exportJson"))}</button>
         <button type="button" class="link" data-act="backup">${esc(L("backup"))}</button>

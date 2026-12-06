@@ -80,6 +80,11 @@ export function nextUid(gathering) {
   return `m${n + 1}`;
 }
 
-function newId() {
+/** A deep copy under a fresh id (campaign and all), named `name`. */
+export function copyGathering(g, name) {
+  return { ...JSON.parse(JSON.stringify(g)), id: newId(), name: name ?? g.name };
+}
+
+export function newId() {
   return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
