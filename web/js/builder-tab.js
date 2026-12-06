@@ -183,7 +183,8 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   $body.addEventListener("change", onChange_);
   initPicker({
     working,
-    reasons: addReasons,
+    reasons: (uid, values) => new Map([...addEffects(uid, values)].filter(([, f]) => f.reason).map(([v, f]) => [v, f.reason])),
+    effects: addEffects,
     add: (uid, value) => { setFolded(uid, value.split("|")[0], false); edit(g => pickerAdd(g, uid, value)); },
     remove: (uid, list, i, how) => edit(g => {
       if (how === "sell") sellGear(g, catalog(), uid, list, i);
@@ -1157,22 +1158,24 @@ const addButtonHtml = (m, { list, add }) =>
 const warnKeys = (ws) => ws.map(w => `${w.code}|${w.model || ""}|${w.item || ""}`);
 
 /**
- * Why each picker row would break a rule: value → the text of the first
- * warning it would add. Each is tried on a copy of the gathering through
+ * What each picker row would do: value → { reason, delta, total }: the text
+ * of the first warning it would add ("" if none) and the cost change. Each is tried on a copy of the gathering through
  * the path the picker takes (addItem, so a campaign buys it; takeGear for
  * the stash), evaluated by the rules engine, and compared with now.
  */
-function addReasons(uid, values) {
+function addEffects(uid, values) {
   const g = working();
   const out = new Map();
   if (!g || !findModel(g, uid)) return out;
+  const now = evaluate(g, catalog()).total;
   const before = new Map();
   for (const k of warnKeys(evaluate(g, catalog()).warnings)) before.set(k, (before.get(k) || 0) + 1);
   for (const value of values) {
     const trial = structuredClone(g);
     pickerAdd(trial, uid, value);
     const left = new Map(before);
-    const fresh = evaluate(trial, catalog()).warnings.filter(w => {
+    const after = evaluate(trial, catalog());
+    const fresh = after.warnings.filter(w => {
       const k = warnKeys([w])[0];
       const n = left.get(k) || 0;
       if (n) left.set(k, n - 1);
@@ -1180,7 +1183,7 @@ function addReasons(uid, values) {
     });
     // The model's own rule first (hands, armour…), then the gathering's.
     const added = fresh.find(w => w.model === uid) || fresh[0];
-    if (added) out.set(value, describe(added, catalog(), lang()));
+    out.set(value, { reason: added ? describe(added, catalog(), lang()) : "", delta: after.total - now, total: after.total });
   }
   return out;
 }
