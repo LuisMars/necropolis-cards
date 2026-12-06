@@ -318,7 +318,7 @@ textarea.json-in { resize: vertical; }
 .sheet > .card svg { display: block; width: 100%; height: 100%; }
 .sheet > .card.empty { background: transparent; outline: none; }
 .sheet-num {
-  position: absolute; right: 6mm; top: 6mm; font-size: 9px;
+  position: absolute; right: 6mm; top: 6mm; font-size: var(--fs-xs);
   color: #aaa; font-family: ui-monospace, Menlo, monospace;
 }
 
@@ -743,7 +743,7 @@ body.paper-letter { --page-w: 215.9mm; --page-h: 279.4mm; --page-body-h: 250.4mm
 .wb-sec .b {
   margin-left: 1.5mm; padding: 0 1mm;
   font-family: 'Alegreya SC', serif; font-size: 2.4mm; letter-spacing: 0.25mm;
-  color: #555; border: 0.15mm solid #999; border-radius: 0.6mm;
+  color: #555; border: 0.15mm solid #999; border-radius: 0;
   white-space: nowrap;
 }
 .wb-sec .c {
@@ -868,7 +868,7 @@ body.saveink .cl-table thead th { border-bottom-width: 0.15mm; }
   min-height: var(--nc-target, 44px); padding: 0 var(--s2) 0 var(--s2); font: inherit; color: inherit;
 }
 .bd-item .bd-term:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.bd-item .bd-term::after { content: "\25BE"; margin-left: var(--s2); font-size: 11px; color: var(--muted); }
+.bd-item .bd-term::after { content: "\25BE"; margin-left: var(--s2); font-size: var(--fs-xs); color: var(--muted); }
 .bd-item.open .bd-term::after { content: "\25B4"; }
 .bd-item .bd-rule { flex: 1 0 100%; display: block; padding: 2px var(--s3) var(--s2); font-size: var(--fs-s); line-height: 1.35; }
 .bd-item .bd-rule[hidden] { display: none; }
@@ -901,3 +901,15 @@ body.saveink .cl-table thead th { border-bottom-width: 0.15mm; }
 .wb-legend .wb-i { width: 0.8em; height: 0.8em; margin-right: 0.25em; }
 .wb-legal { margin: 1mm 0 0; font-weight: bold; font-size: 3.2mm; }
 body.saveink .wb-type, body.saveink .wb-page-head, body.saveink .wb-legend { color: #000; }
+
+/* Term boxes (K12): stat labels and Damage open the rulebook's one-line meaning. */
+.bd-stat-term, .bd-dmg-term {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;
+  min-height: var(--nc-target, 44px); min-width: var(--nc-target, 44px); padding: 0 var(--s2); font: inherit; color: inherit;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.bd-stat-term:focus-visible, .bd-dmg-term:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.bd-stat-term[aria-expanded="true"], .bd-dmg-term[aria-expanded="true"] { text-decoration-style: solid; }
+.bd-term-box { display: block; margin: var(--s2) 0; padding: var(--s2) var(--s3); font-size: var(--fs-s); line-height: 1.35; border-left: 3px solid currentColor; }
+.bd-term-box[hidden] { display: none; }
+.bd-rule-head { display: block; font-weight: 700; }

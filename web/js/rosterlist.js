@@ -99,7 +99,7 @@ export function compactHtml(roster, tr, { pt, pageMm } = {}) {
   const meta = [
     `${rows.length} ${tr("models").toLowerCase()}`,
     `${total} ${tr("obols")}`,
-    roster.budget != null ? `${tr("budget").toLowerCase()} ${roster.budget}` : "",
+    roster.budget != null ? `${tr(roster.budgetKey || "budget").toLowerCase()} ${roster.budget}` : "",
     left != null ? `${(left < 0 ? tr("over") : tr("remaining")).toLowerCase()} ${Math.abs(left)}` : "",
   ].filter(Boolean).join(" · ");
   const body = rows.map(r => `

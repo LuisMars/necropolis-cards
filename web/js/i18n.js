@@ -40,7 +40,6 @@ export const LABELS = {
   // Meta-row labels.
   "COST": "COSTE",
   "MANA": "MANÁ",
-  "AFF":  "AFIN",
 
   // Weapon stat labels.
   "RANGE":         "ALCANCE",
@@ -49,7 +48,7 @@ export const LABELS = {
 
   // Minor Ambition tracker row (emitted by the TRACKER marker expansion in
   // templates.js, which looks this label up directly).
-  "Times Achieved": "Veces Cumplida",
+  "Times Achieved": "Veces Completada",
 
   // Section headings.
   "AP COST":       "COSTE PA",
@@ -104,6 +103,7 @@ export const ROSTER = {
   models:        { en: "MODELS",         es: "MINIATURAS" },
   manaPool:      { en: "MANA POOL",      es: "RESERVA DE MANÁ" },
   budget:        { en: "DEPLOYMENT LIMIT", es: "LÍMITE DE DESPLIEGUE" },
+  buildBudget:   { en: "OBOLS TO SPEND", es: "ÓBOLOS PARA GASTAR" },
   remaining:     { en: "REMAINING",      es: "RESTANTE" },
   over:          { en: "OVER THE LIMIT", es: "EXCEDIDO" },
   total:         { en: "GATHERING TOTAL", es: "TOTAL DEL SÉQUITO" },
@@ -121,7 +121,7 @@ export const ROSTER = {
   manual:        { en: "manual change",  es: "cambio manual" },
   applied:       { en: "applied",        es: "aplicado" },
   spellSlots:    { en: "SPELLS",         es: "HECHIZOS" },
-  free:          { en: "—",              es: "—" },
+  free:          { en: "Free",           es: "Gratis" },
   bone:          { en: "Bone",           es: "Hueso" },
   blood:         { en: "Blood",          es: "Sangre" },
   plasm:         { en: "Plasm",          es: "Plasma" },
@@ -139,8 +139,8 @@ export const ROSTER = {
   gear:          { en: "GEAR",           es: "EQUIPO" },
   channelAbbr:   { en: "CH",             es: "Canalización" },
   channelling:   { en: "channelling",    es: "de canalización" },
-  notLegal:      { en: "⚠ Not a legal gathering ({n} problems)", es: "⚠ Séquito no válido ({n} problemas)" },
-  notLegal1:     { en: "⚠ Not a legal gathering (1 problem)", es: "⚠ Séquito no válido (1 problema)" },
+  notLegal:      { en: "Not a legal gathering ({n} problems)", es: "Séquito no válido ({n} problemas)" },
+  notLegal1:     { en: "Not a legal gathering (1 problem)", es: "Séquito no válido (1 problema)" },
   rulesInList:   { en: "RULES IN THIS GATHERING", es: "REGLAS DE ESTE SÉQUITO" },
   page:          { en: "Page",           es: "Página" },
   of:            { en: "of",             es: "de" },
@@ -148,7 +148,7 @@ export const ROSTER = {
   treasuryLbl:   { en: "Treasury",       es: "Tesorería" },
   lairLbl:       { en: "Lair",           es: "Guarida" },
   treasuresLbl:  { en: "TREASURES",      es: "TESOROS" },
-  unassignedLbl: { en: "Unassigned",     es: "Sin asignar" },
+  unassignedLbl: { en: "Stash"   ,     es: "Almacén" },
   ambitionsLbl:  { en: "AMBITIONS",      es: "AMBICIONES" },
   completedLbl:  { en: "completed",      es: "completadas" },
   battleLogLbl:  { en: "BATTLE LOG",     es: "REGISTRO DE BATALLAS" },

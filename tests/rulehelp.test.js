@@ -47,3 +47,26 @@ test("Play chips include the treasures a model carries, and they unfold", () => 
   assert.deepEqual(items, ["t", "w", "minor-treasures/blade-oil"]);
   assert.ok(ruleLines(catalog.row("minor-treasures/blade-oil"), "en", L).length);
 });
+
+import { headLine, damageTerm, STAT_TERMS } from "../web/js/builder/rulehelp.js";
+
+test("head line names the item, its kind and cost, in both languages", () => {
+  const row = catalog.row("thrown-weapons/wardart");
+  assert.match(headLine(row, "thrown-weapons/wardart", "en", L), /^.+ · Thrown Weapons, \d+ obols$/);
+  assert.match(headLine(row, "thrown-weapons/wardart", "es", (k) => label(k, "es")), /Armas arrojadizas, \d+ óbolos$/);
+  assert.equal(headLine(null, "x/y", "en", L), "");
+});
+
+test("the damage box names both numbers; no box without two numbers", () => {
+  const t = damageTerm(catalog.row("thrown-weapons/wardart"), L);
+  assert.match(t, /glance deals 1, a hit deals 4/);
+  assert.match(damageTerm(catalog.row("thrown-weapons/wardart"), (k) => label(k, "es")), /roce causa 1, un impacto causa 4/);
+  assert.equal(damageTerm({ damage: "—" }, L), "");
+});
+
+test("every stat has a term text in English and Spanish, with a page", () => {
+  for (const k of STAT_TERMS) {
+    const id = "term" + k[0].toUpperCase() + k.slice(1);
+    for (const lg of ["en", "es"]) assert.match(label(id, lg), /\(p\.\d+\)\.$/, `${id} ${lg}`);
+  }
+});

@@ -737,7 +737,7 @@ test("an error from the rules engine reads in the player's words", async () => {
     import("/js/builder-campaign.js").then(m => m.failText(a, e)), [act, err]);
   // An error code with a label uses the label: any label, so this holds
   // whichever codes the engine has.
-  assert.match(await words("ab-income", { code: "diceInvalid" }), /whole number from 1 to 10/);
+  assert.match(await words("ab-income", { code: "invalidDie" }), /whole number from 1 to 10/);
   // A code with no label falls back on what the action was.
   assert.match(await words("ab-income", { code: "no-such-code" }), /whole number from 1 to 10/);
   assert.match(await words("other", { code: "no-such-code", message: "boom" }), /didn't work: boom/);
@@ -1805,7 +1805,7 @@ test("themed confirm: Delete cancels on Cancel, Esc and backdrop, deletes on the
   await page.click("#bd-more > summary").catch(() => {});
   await page.click("#bd-del");
   assert.ok(await askOpen(page));
-  assert.equal(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), "Delete");
+  assert.equal(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), /^Delete /);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.nd), "cancel", "destructive: Cancel has focus");
   const ratio = await page.$eval('dialog.nc-dialog[open] [data-nd="ok"]', (el) => {
     const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(n => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };

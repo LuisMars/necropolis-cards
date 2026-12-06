@@ -161,6 +161,8 @@ export function buildRoster() {
     total,
     counted,
     budget,
+    // The 300 to build, or the deployment limit once the campaign has started.
+    budgetKey: data.fielded != null ? "budget" : "buildBudget",
     manaPool: data.manaPool || null,
     campaign: data.builder?.campaign || null,
     problems: Number(data.problems) || 0,
@@ -415,7 +417,7 @@ function renderSummary(roster) {
   if (roster.budget != null) {
     const left = roster.budget - roster.counted;
     chips.push(
-      `<span class="wb-chip">${escapeHtml(t("budget", lang).toLowerCase())} <b>${roster.budget}</b></span>`,
+      `<span class="wb-chip">${escapeHtml(t(roster.budgetKey || "budget", lang).toLowerCase())} <b>${roster.budget}</b></span>`,
       `<span class="wb-chip ${left < 0 ? "over" : "good"}">` +
         `${escapeHtml((left < 0 ? t("over", lang) : t("remaining", lang)).toLowerCase())} <b>${Math.abs(left)}</b></span>`
     );
@@ -550,7 +552,7 @@ function buildHeaderBlock(roster, lang) {
   meta.push(`<span><i>${t("models", lang)}</i> <b>${roster.members.length}</b></span>`);
   if (roster.budget != null) {
     const left = roster.budget - roster.counted;
-    meta.push(`<span><i>${t("budget", lang)}</i> <b>${obols(roster.budget, lang)}</b></span>`);
+    meta.push(`<span><i>${t(roster.budgetKey || "budget", lang)}</i> <b>${obols(roster.budget, lang)}</b></span>`);
     meta.push(`<span><i>${left < 0 ? t("over", lang) : t("remaining", lang)}</i> <b>${obols(Math.abs(left), lang)}</b></span>`);
   }
 

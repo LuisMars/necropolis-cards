@@ -44,7 +44,7 @@
        without an affinity render the third cell empty. -->
   <text text-anchor="middle" x="10.5" y="26.213" data-edit-idx="10"><tspan class="label">COST </tspan><tspan class="value">{{COST}}</tspan></text>
   <text text-anchor="middle" x="31.5" y="26.213" data-edit-idx="12"><tspan class="label">BASE </tspan><tspan class="value">{{BASE}}</tspan></text>
-  <text text-anchor="middle" x="52.5" y="26.213" data-edit-idx="14"><tspan class="label">AFF </tspan><tspan class="value">{{AFFINITY}}</tspan></text>
+  <text text-anchor="middle" x="52.5" y="26.213" data-edit-idx="14"><tspan class="value">{{AFFINITY}}</tspan></text>
 
   <!-- Stat labels + values shifted up 6 mm with the frame. -->
   <text class="stat-on-frame" x="7.67" y="42.502" style="font-size: 1.872pt;" data-edit-idx="14">AP</text>
