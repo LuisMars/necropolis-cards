@@ -290,3 +290,12 @@ A meter, a badge or a rule line stays only if removing it loses a fact. A figure
 ### D3. No all-capitals microtext for content
 Badges and tags that carry content ("close match", "covenant") are sentence case at the text size. (W5 covers how capitals are made.)
 - Bad: the import badges (messages.js:407-416).
+
+### C8. One look per menu level
+Nesting shows in placement and in style; two levels never share a look.
+1. Section nav (Gatherings / Cards): header only, largest words, 2 px bone bar under the open one.
+2. View tabs (Gathering / Campaign / Roster / Play): inside the gathering, directly under its head; a boxed segmented row, smaller words, the open one bold with a bone outline.
+3. Switches (Sheet / List / Cards, Library / Print queue): small words divided by slashes, next to their content; the open one underlined as text. No box, no bar.
+- The models list beside the cards is contents, not a menu: no box, a left rule, a thick left mark on the card in view; it never uses a tab's outline or bar. One primary navigation: the header.
+- Steps (after the battle) are numbered with a rule on top; the open one is bold and bone. Filters (picker kinds) are separate outlined chips.
+- All keep a 44 px target, role/aria state, and no fill (C1). Bad: the same bold word with a bar at the header, the view tabs, the roster switch and the picker.

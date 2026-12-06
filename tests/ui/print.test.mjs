@@ -139,6 +139,25 @@ async function queueCards(p) {
   await p.click('dialog.bd-gsheet [data-act="cards"]');
 }
 
+test("printed sheets and the roster do not depend on the device colour scheme", async () => {
+  const p = await withGathering();
+  await queueCards(p);
+  const shoot = async () => {
+    await p.goto(`${URL_}#cards/queue`); await p.waitForTimeout(700);
+    const cards = await sheets(p, "#sheets-wrap .sheet", false);
+    await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
+    const roster = await sheets(p, "#wb-pages .wb-page", true);
+    return { cards, roster };
+  };
+  await p.emulateMedia({ colorScheme: "light" });
+  const base = await shoot();
+  assert.ok(base.cards.length > 0 && base.roster.length > 0);
+  await p.emulateMedia({ colorScheme: "dark" });
+  const dark = await shoot();
+  assert.ok(same(base.cards, dark.cards) && same(base.roster, dark.roster), "prints differ with a dark device setting");
+  await p.context().close();
+});
+
 test("print queue: summary and a More menu; options are real checkboxes with state shown beside the summary", async () => {
   const p = await withGathering();
   await queueCards(p);
