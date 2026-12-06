@@ -190,9 +190,9 @@ test("programmatic changes update the trigger", async () => {
   await page.evaluate(() => { document.querySelector("#short").disabled = true; });
   await page.waitForFunction(() => document.querySelector("#short + .nc-select-trigger").getAttribute("aria-disabled") === "true");
   // The palette control is synced by design-palettes.js through .value.
-  await page.evaluate(() => { const s = document.querySelector("#palette"); s.value = "slate"; s.dispatchEvent(new Event("change", { bubbles: true })); });
-  assert.equal(await page.getAttribute("html", "data-nc-palette"), "slate");
-  assert.equal(await page.locator(trig("palette")).textContent(), "Slate");
+  await page.evaluate(() => { const s = document.querySelector("#palette"); s.value = "vellum"; s.dispatchEvent(new Event("change", { bubbles: true })); });
+  assert.equal(await page.getAttribute("html", "data-nc-palette"), "vellum");
+  assert.equal(await page.locator(trig("palette")).textContent(), "Vellum");
   assert.deepEqual(errors, []);
 });
 

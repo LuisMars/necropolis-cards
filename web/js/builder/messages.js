@@ -351,9 +351,6 @@ const UI = {
   // App chrome: page title, settings, Library, Import, print queue, footer.
   appTitle:       ["Necropolis Cards & Gatherings", "Necropolis: Cartas y Séquitos"],
   themeObsidian:  ["Obsidian", "Obsidiana"],
-  themeInkBone:   ["Ink & Bone", "Tinta y hueso"],
-  themeSoftAsh:   ["Soft Ash", "Ceniza suave"],
-  themeSlate:     ["Slate", "Pizarra"],
   themeVellum:    ["Vellum", "Vitela"],
   loadFailed:     ["Couldn't load the card data. Reload the page; if it keeps failing, try again later.",
                    "No se han podido cargar los datos de las cartas. Recarga la página; si sigue fallando, inténtalo más tarde."],

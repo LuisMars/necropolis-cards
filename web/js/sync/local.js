@@ -15,7 +15,9 @@ import { createStore, createDrafts } from "../builder/store.js";
 import { FORMAT } from "../builder/gathering.js";
 import { LS } from "./keys.js";
 
-export const PALETTES = ["auto", "ink-bone", "obsidian", "soft-ash", "slate", "vellum"];
+export const PALETTES = ["auto", "obsidian", "vellum"];
+// Removed palettes map to the closest kept one (all three were dark).
+export const migratePalette = v => (v === "ink-bone" || v === "soft-ash" || v === "slate") ? "obsidian" : v;
 const GID = /^[A-Za-z0-9_-]{1,80}$/;
 const MAX_JSON = 2_000_000;
 
@@ -91,7 +93,7 @@ function cleanPrefs(v) {
   if (!isObj(v)) return null;
   const out = {};
   if (v.lang === "en" || v.lang === "es") out.lang = v.lang;
-  if (PALETTES.includes(v.palette)) out.palette = v.palette;
+  if (PALETTES.includes(migratePalette(v.palette))) out.palette = migratePalette(v.palette);
   if (typeof v.rosterSkip === "boolean") out.rosterSkip = v.rosterSkip;
   return out;
 }
@@ -157,7 +159,7 @@ export function createLocal(storage) {
     try { v = storage.getItem(LS.lang); } catch {}
     if (v === "en" || v === "es") prefs.lang = v;
     try { v = storage.getItem(LS.palette); } catch {}
-    if (PALETTES.includes(v)) prefs.palette = v;
+    if (PALETTES.includes(migratePalette(v))) prefs.palette = migratePalette(v);
     try { v = storage.getItem(LS.rosterSkip); } catch {}
     if (v === "1" || v === "0") prefs.rosterSkip = v === "1";
     return { value: prefs };
