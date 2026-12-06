@@ -62,7 +62,7 @@ export function failText(act, err) {
   if (err?.code && L(err.code) !== err.code) return L(err.code);
   const k = {
     "amb-complete": "chooseRewardFirst", "ab-apply-malady": "chooseStatFirst",
-    "ab-apply-rewards": "diceInvalid", "ab-income": "diceInvalid", "ab-purl": "diceInvalid",
+    "ab-apply-rewards": "invalidDie", "ab-income": "invalidDie", "ab-purl": "invalidDie",
   }[act];
   return k ? L(k) : `${L("actionFailed")} ${err?.message || err}`;
 }
@@ -471,7 +471,7 @@ function treasuresPanel(g) {
         : `<p class="bd-hint">${esc(L("noTreasures"))}</p>`}
       <div class="bd-inline bd-tr-add">
         <select data-act="t-add" data-fid="c-tadd" aria-label="${esc(L("addTreasure"))}"><option value="">${esc(L("addTreasure"))}</option>${all}</select>
-        <button type="button" class="secondary" data-act="t-roll" data-kind="minor" data-manual="1">${icon("dices")} ${esc(L("rollMinorTreasure"))}</button>
+        <button type="button" class="secondary" data-act="t-roll" data-kind="minor" data-manual="1">${icon("dices")} ${esc(L("rollMinor"))}</button>
         <button type="button" class="secondary" data-act="t-roll" data-kind="greater" data-manual="1">${icon("dices")} ${esc(L("rollGreaterTreasure"))}</button>
       </div>
       ${greaterOwed(g) > 0 ? `<p class="bd-hint bd-owed">${esc(L("greaterOwedNote").replace("{n}", greaterOwed(g)))}
