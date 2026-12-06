@@ -40,6 +40,9 @@ async function open() {
   await lastContext?.close();     // one page at a time: the suite is long
   lastContext = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   const page = await lastContext.newPage();
+  // The redraw after an edit runs on the next tick: a click that returns at once can be read before it.
+  const click = page.click.bind(page);
+  page.click = async (...args) => { const r = await click(...args); await page.waitForTimeout(60); return r; };
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("dialog", d => { nativeDialogs.push(d.message()); d.accept(); });
@@ -159,6 +162,7 @@ test("after-battle sequence: rewards and the log entry", async () => {
   assert.equal(crumbs.length, 6);                              // Battle + five steps; the Bazaar and the next scenario are Campaign folds
   for (let step = 3; step <= 5; step++) {
     await page.click('[data-act="ab-step"][data-by="1"]');
+    await page.waitForTimeout(100);
     assert.equal(await text(page, '.bd-crumbs [aria-current="step"]'), crumbs[step].trim());
     assert.ok((await text(page, ".bd-step")).length > 10, `step ${step} is empty`);
   }
@@ -548,7 +552,7 @@ async function afterBattle(page, n = 0) {
   await page.click('[data-act="start-built"]');
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
-  for (let i = 0; i < n; i++) await page.click('.bd-wizard-nav [data-act="ab-step"][data-by="1"]');
+  for (let i = 0; i < n; i++) { await page.click('.bd-wizard-nav [data-act="ab-step"][data-by="1"]'); await page.waitForTimeout(100); }   // the redraw follows the click on the next tick
 }
 
 /** Open a Campaign view fold (it starts closed unless the player opened it). */
@@ -989,7 +993,7 @@ test("one primary action per area", async () => {
   await page.click('[data-act="ab-open"]');
   for (let step = 0; step <= 5; step++) {
     assert.equal(await page.locator(".bd-wizard .primary").count(), 1, `step ${step}`);
-    if (step < 5) await page.click('.bd-wizard-nav [data-act="ab-step"][data-by="1"]');
+    if (step < 5) { await page.click('.bd-wizard-nav [data-act="ab-step"][data-by="1"]'); await page.waitForTimeout(100); }
   }
 });
 
@@ -1711,6 +1715,7 @@ test("After the battle: opening it makes no draft, the first action in it does, 
   await page.click('.bd-draft [data-act="save"]');
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
+  await page.waitForTimeout(100);
   assert.ok(await page.isVisible(".bd-wizard"));
   assert.equal(await page.isVisible(".bd-draft"), false);
   assert.equal(await page.locator("nav.tabs .nav-dot").count(), 0);
