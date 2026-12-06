@@ -10,6 +10,14 @@ export const PAPERS = {
 };
 export const CARD = { w: 63, h: 88, gap: 4 };
 
+/** Roster Sheet and List page heights in mm: the page, the Sheet's text body
+ *  (page minus 29 mm of margin and page number) and the List's usable height
+ *  (page minus 47 mm). A4 gives the long-standing 297 / 268 / 250. */
+export function pageMm(paper) {
+  const p = PAPERS[normPaper(paper)];
+  return { w: p.w, h: p.h, body: Math.round((p.h - 29) * 10) / 10, list: Math.round((p.h - 47) * 10) / 10 };
+}
+
 export const normPaper = (p) => (p in PAPERS ? p : "a4");
 
 /** Margin left on each side of the card grid, in mm. */

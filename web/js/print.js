@@ -13,7 +13,7 @@ import { renderCardSvg } from "./templates.js";
 import { label as msg, plural, categoryTitle, fill } from "./builder/messages.js";
 import { pickField } from "./i18n.js";
 import { confirmDialog } from "./dialog.js";
-import { normPaper, PAPERS } from "./paper.js";
+import { normPaper, pageMm, PAPERS } from "./paper.js";
 import { LS } from "./sync/keys.js";
 
 const lang = () => state.lang || "en";
@@ -31,6 +31,8 @@ const $printMore   = $("print-more");
 const $optsOn      = $("print-opts-on");
 const $paper       = $("paper-select");
 const $ink         = $("ink-toggle");
+const $rosterPaper = $("roster-paper");
+const $rosterInk   = $("roster-ink");
 
 const CARDS_PER_SHEET = 9;
 
@@ -52,18 +54,33 @@ function saveInk() {
 
 let onChangeCb = null;
 
-export function initPrint({ onChange } = {}) {
+/** Mirrors the paper onto the body class the roster page CSS reads, and both selects. */
+function syncPaper() {
+  const p = paper();
+  document.body.classList.toggle("paper-letter", p === "letter");
+  $paper.value = p;
+  $rosterPaper.value = p;
+  const el = document.getElementById("wb-check-text");
+  if (el) el.textContent = fill(L("checkText"), { paper: p === "letter" ? "Letter" : "A4" });
+  applyPageSize(p);
+}
+
+export function initPrint({ onChange, onPaper } = {}) {
   onChangeCb = onChange;
-  $paper.value = paper();
-  $paper.addEventListener("change", () => {
-    try { localStorage.setItem(LS.paper, normPaper($paper.value)); } catch {}
+  syncPaper();
+  for (const sel of [$paper, $rosterPaper]) sel.addEventListener("change", () => {
+    try { localStorage.setItem(LS.paper, normPaper(sel.value)); } catch {}
+    syncPaper();
     renderPrint();
+    if (onPaper) onPaper();
   });
   $ink.checked = saveInk();
+  $rosterInk.checked = $ink.checked;
   // The roster sheet and its List view follow the same setting (styles.css, body.saveink).
   const syncInk = () => document.body.classList.toggle("saveink", $ink.checked);
   syncInk();
-  $ink.addEventListener("change", () => {
+  for (const box of [$ink, $rosterInk]) box.addEventListener("change", () => {
+    $ink.checked = $rosterInk.checked = box.checked;
     try { localStorage.setItem(LS.saveInk, $ink.checked ? "1" : "0"); } catch {}
     syncInk();
     renderPrint();
@@ -314,6 +331,7 @@ function renderSheets() {
     .filter(([el]) => el.checked).map(([, k]) => L(k)).join(" · ");
   document.getElementById("print-check-text").textContent =
     fill(L("checkText"), { paper: paper() === "letter" ? "Letter" : "A4" });
+  syncPaper();
   const list = printList();
   const needMode = $needToggle.checked;
   $markPrinted.disabled = list.length === 0;
@@ -403,7 +421,7 @@ export function renderSheetsInto(wrap, list) {
  * sheet (#wb-pages) uses it too. */
 function fitSheets(wrap) {
   const w = wrap.clientWidth;
-  const px = (wrap.id === "wb-pages" || wrap.id === "wb-compact" ? PAPERS.a4.w : PAPERS[paper()].w) * 96 / 25.4;
+  const px = PAPERS[paper()].w * 96 / 25.4;
   wrap.style.setProperty("--sheet-zoom", w ? String(Math.min(1, w / px)) : "1");
 }
 if (typeof ResizeObserver !== "undefined") {
