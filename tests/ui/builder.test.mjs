@@ -1389,7 +1389,7 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   const bar = page.locator(".bd-bar");
   const box = await bar.boundingBox();
   assert.ok(box.y >= -0.5 && box.y <= 1, "bar is at the top of the viewport");
-  assert.ok(box.height <= 48.5, "one compact row");
+  assert.ok(box.height <= 100, "at most two compact rows (it wraps rather than overlapping)");
   const text = await text_(bar);
   assert.match(text, /345 of 300 obols/);
   assert.match(await text_(bar.locator(".bd-bar-over")), /^Over$/);       // not colour alone

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PORT = 8767;
+const PORT = 8771;
 const URL_ = `http://localhost:${PORT}/select-demo.html`;
 
 let server, browser;
