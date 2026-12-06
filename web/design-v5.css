@@ -125,6 +125,7 @@
   }
   .bd-views button[aria-pressed="false"]{background:transparent;color:var(--nc-secondary);border:1px solid transparent}
   @media (hover:hover){.bd-views button[aria-pressed="false"]:hover{background:var(--nc-hover)}}
+  .bd-views button[aria-pressed="true"]:is(:hover,:focus-visible){background:var(--nc-bone);color:var(--nc-bg)}
   /* Three-affinity choice: accessible native radios in a segmented presentation. */
   .bd-affinity-control{
     border:0;margin:0;padding:0;display:flex;align-items:center;gap:0;
@@ -730,6 +731,9 @@
   .bd-ghead.compact{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5);padding:var(--s3) var(--s4)}
   #bd-body .bd-ghead.compact input.bd-gname{width:auto;flex:1 1 260px;font-size:var(--fs-2xl)}
   .bd-ghead.compact .bd-figs{margin:0}
+  .bd-ghead.compact .bd-ledger-warn{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s4)}
+  .bd-ghead.compact .bd-ledger-warn .bd-warn{flex:1 1 20rem}
+  .bd-ghead.compact .bd-ledger-warn .bd-warn-toggle,.bd-ghead.compact .bd-ledger-warn button.link{margin:0}
   .bd-ghead.compact .bd-actions{border-top:0;padding-top:0;margin:0}
   .bd-roster-bar .bd-views{margin:0}
   .bd-roster-count{color:var(--nc-secondary);font-size:var(--fs-s);font-variant-numeric:lining-nums tabular-nums}
@@ -1153,10 +1157,15 @@
   .bd-bar-ok{color:var(--nc-secondary)}
   html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-bar-h,0px) + 16px)}
   .tab[data-tab="builder"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
+  /* The roster pages follow the builder tab: the room for the band goes below them, not between. */
+  .tab[data-tab="builder"]:has(.bd-roster-head){padding-bottom:0}
+  html:has(.bd-roster-head) .tab[data-tab="warband"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
   .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - var(--nc-bar-h,0px) - 32px)}
   /* Toast and update notice rise above the band while the Builder shows it. */
   html:has(main > section.tab.active[data-tab="builder"] .bd-bar){--nc-stack-h:var(--nc-bar-h,0px)}
   .nc-update,.nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px)}
+  /* The last lines of the page clear the band. */
+  html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-stack-h,0px) + 24px)}
   @media (max-width:860px){
     .bd-bar{bottom:var(--nc-botbar-h);width:100%;padding-bottom:0;border-left:0;border-right:0}
     .bd-bar-row{gap:0 var(--s2)}
@@ -1290,6 +1299,7 @@
   .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
   footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
+  html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 24px)}
   .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 12px);left:12px;right:12px;transform:none;max-width:none}
   html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-botbar-h) + var(--nc-bar-h,0px) + 16px)}
 }
@@ -1324,7 +1334,7 @@
   .roster-strip .wb-paper{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--nc-target);white-space:nowrap}
   .roster-strip .wb-paper input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--nc-primary)}
   .roster-strip button,.roster-strip select,.roster-strip .bd-check{min-height:var(--nc-target)}
-  .roster-strip .print-check{flex:1 1 100%;margin:0;color:var(--nc-secondary)}
+  .roster-strip .print-check{flex:1 1 100%;margin:0;padding:var(--s1) var(--s3);color:var(--nc-secondary)}
   .roster-strip .wb-toolbar .primary{margin-left:auto}
 }
 @media (max-width:860px){
