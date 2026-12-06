@@ -531,6 +531,27 @@
     dialog.bd-picker:not(.bd-picker-small) .bd-picker-box{height:100%;max-height:none;padding:12px 14px}
     .bd-picker-list{margin:0 -14px;padding:0 14px}
   }
+  /* Compare: pinned rows side by side inside the picker. */
+  .bd-picker [hidden]{display:none !important}
+  .bd-pk-cost{display:inline-flex;align-items:center;gap:6px}
+  .bd-pk-pin{min-width:var(--nc-target-sm,36px);min-height:var(--nc-target-sm,36px);margin:-6px -6px -6px 0;padding:0;display:inline-grid;place-items:center;
+    background:transparent;border:1px solid transparent;border-radius:3px;color:var(--nc-muted);cursor:pointer}
+  .bd-pk-pin[aria-pressed="true"]{color:var(--nc-bone);background:var(--nc-raised);border-color:var(--nc-line)}
+  .bd-cmp{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1 1 auto}
+  .bd-cmp-bar{display:flex;align-items:center;gap:12px}
+  .bd-cmp-bar h3{margin:0;font:700 17px 'Alegreya SC',Georgia,serif;letter-spacing:.03em}
+  .bd-cmp-bar h3:focus{outline:none}
+  .bd-cmp-hint{display:flex;align-items:center;gap:4px;margin:0;font-size:14px;color:var(--nc-secondary)}
+  .bd-cmp-scroll{overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--nc-line-soft);border-bottom:1px solid var(--nc-line-soft)}
+  .bd-cmp-scroll.more-right{box-shadow:inset -14px 0 12px -10px rgba(0,0,0,.55)}
+  .bd-cmp-scroll.more-left{box-shadow:inset 14px 0 12px -10px rgba(0,0,0,.55)}
+  .bd-cmp-scroll.more-left.more-right{box-shadow:inset 14px 0 12px -10px rgba(0,0,0,.55),inset -14px 0 12px -10px rgba(0,0,0,.55)}
+  .bd-cmp-table{width:100%;min-width:calc(5.5rem + var(--cols) * 8.5rem);border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.35}
+  .bd-cmp-table th,.bd-cmp-table td{padding:6px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--nc-line-soft);overflow-wrap:anywhere}
+  .bd-cmp-table tbody th{width:5.5rem;font:600 13px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-muted)}
+  .bd-cmp-name{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+  .bd-cmp-table button{min-height:var(--nc-target-sm,36px);padding:4px 10px;font-size:14px}
+  .bd-cmp-breaks{color:var(--nc-warning)}
 }
 @media screen {
   /* Lucide icons (web/js/lucide.js): sized to the text, in currentColor. */
