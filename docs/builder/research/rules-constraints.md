@@ -76,11 +76,11 @@ The data splits Husk into Corpse (Blood, HP 12), Skeletal (Bone, Viol 6+) and Gh
 
 ## 6. Armaments (pp. 36–41)
 
-- **Weapons:** a leader may have 2 and swaps freely at the start of an activation; a minion 1. A model with no weapon has an Improvised Weapon (free).
-- **Handedness** "does not change the amount of weapons a model can have but interacts with their ability to carry shields" (p. 36). A shield can only be *used* while the model is not using a two-handed weapon (p. 40).
-- **Colossal weapons** only where the model's entry says so (pp. 38–39).
-- **Armour:** 1 type of armour and 1 shield. Armour never goes above 4 (p. 40).
-- **Miscellaneous equipment:** 1 piece per model; Wardart and Throwing Axe or Mallet are printed under this heading (p. 41).
+- Weapons: a leader may have 2 and swaps freely at the start of an activation; a minion 1. A model with no weapon has an Improvised Weapon (free).
+- Handedness "does not change the amount of weapons a model can have but interacts with their ability to carry shields" (p. 36). A shield can only be *used* while the model is not using a two-handed weapon (p. 40).
+- Colossal weapons only where the model's entry says so (pp. 38–39).
+- Armour: 1 type of armour and 1 shield. Armour never goes above 4 (p. 40).
+- Miscellaneous equipment: 1 piece per model; Wardart and Throwing Axe or Mallet are printed under this heading (p. 41).
 
 | Item | Obols | Hands | Item | Obols | Hands |
 |---|---|---|---|---|---|
@@ -99,18 +99,18 @@ Dual Massive Weapons is 2/4 damage at 40 obols in the book (the app says 1/4 at 
 
 ## 7. Campaign rules that change a saved gathering (pp. 65–76)
 
-- **Improvement limits per model** (p. 65): AP +1; Move, Violence, Ranged +2 each; HP +5.
-- **Reconstitution maladies** (p. 66), D10 when the leader was Shattered: 1 Frail (−1 max HP, never below 10); 2 Cursed Form (opponent picks Move, Violence or Ranged, −1); 3–5 Incomplete Form (you pick); 6–9 Pilfered (lose a minor treasure the leader carries); 10 Perfect (+1 max HP).
-- **Victory rewards** (p. 66): winner 30 + 2d10 obols and 2 minor-treasure rolls; loser 20 + 2d10 and 1 roll.
-- **Treasures:** leader carries 3 minor and 2 *different* greater; minion 2 and 1; Beast minions none (pp. 66, 68). Potions and throwing pots count as minor treasures, 10 obols each, one bought per after-battle sequence with an Alchemy Workshop (pp. 71, 73).
-- **Ambitions** (pp. 67–68): at most 4 minor ambitions active; every 5 completed give a greater treasure.
-- **Bazaar** (p. 72): buy any minions, weapons, armour, equipment; sell a weapon or armour for half, rounded down; minor treasure 10, greater 50; Soul Binder 50 removes a malady; Tomb Robber 30, once per gathering.
-- **Lair upgrades** (p. 71): 50 obols, each once. Arcane Library +1 spell; Balefire Brazier +1 mana point; Forgotten Forge −20% on weapons and armour, rounded down; Dusty Crypts and Bell Tower +50 deployment limit each; Gloomy Hall +1 covenant or Wretched Undead trait.
-- **Sellswords** (pp. 74–76): Desperate Rabble 10 / 20 to deploy (any keyword); Blightblade 30 / 20, Threefold Hunter 30 / 20, Neoteric Arcuballista 30 / 30 (Blood/Bone). Armaments are fixed.
+- Improvement limits per model (p. 65): AP +1; Move, Violence, Ranged +2 each; HP +5.
+- Reconstitution maladies (p. 66), D10 when the leader was Shattered: 1 Frail (−1 max HP, never below 10); 2 Cursed Form (opponent picks Move, Violence or Ranged, −1); 3–5 Incomplete Form (you pick); 6–9 Pilfered (lose a minor treasure the leader carries); 10 Perfect (+1 max HP).
+- Victory rewards (p. 66): winner 30 + 2d10 obols and 2 minor-treasure rolls; loser 20 + 2d10 and 1 roll.
+- Treasures: leader carries 3 minor and 2 *different* greater; minion 2 and 1; Beast minions none (pp. 66, 68). Potions and throwing pots count as minor treasures, 10 obols each, one bought per after-battle sequence with an Alchemy Workshop (pp. 71, 73).
+- Ambitions (pp. 67–68): at most 4 minor ambitions active; every 5 completed give a greater treasure.
+- Bazaar (p. 72): buy any minions, weapons, armour, equipment; sell a weapon or armour for half, rounded down; minor treasure 10, greater 50; Soul Binder 50 removes a malady; Tomb Robber 30, once per gathering.
+- Lair upgrades (p. 71): 50 obols, each once. Arcane Library +1 spell; Balefire Brazier +1 mana point; Forgotten Forge −20% on weapons and armour, rounded down; Dusty Crypts and Bell Tower +50 deployment limit each; Gloomy Hall +1 covenant or Wretched Undead trait.
+- Sellswords (pp. 74–76): Desperate Rabble 10 / 20 to deploy (any keyword); Blightblade 30 / 20, Threefold Hunter 30 / 20, Neoteric Arcuballista 30 / 30 (Blood/Bone). Armaments are fixed.
 
 ## 8. Derived values to show on each model
 
-- Effective stats after keyword, traits, lair and campaign changes, with the sources (e.g. Revenant + Bone + Combatant = Violence 4+).
+- Effective stats after keyword, traits, lair and campaign changes, with the sources (for example Revenant + Bone + Combatant = Violence 4+).
 - Keywords gained (Fly from Plasm).
 - Model cost = type + weapons + armour + equipment. Traits, spells and treasures cost nothing.
 - Leader: spells allowed and mana points allowed, against what is chosen.

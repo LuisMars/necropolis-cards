@@ -17,12 +17,12 @@ What it does well:
 - A share link short enough to paste in chat.
 
 What it does badly, or not at all:
-- **It follows a newer ruleset than the PDF we hold.** The changelog says rules 0.96 (May 2025); this repo and its cards follow the 0.9 PDF. Five known differences are listed in `CLAUDE.md` (Dual Massive Weapons 1/4 at 30, Sluglike movement, Fulminate, two keyword sets). A player moving between the two tools will see different numbers with no explanation. Our import should say which book each value comes from.
-- **Share-link IDs are list positions.** `data/builder-rules.yaml` notes a new release may renumber them, so old links can silently mean another item. Our codec stores row keys.
-- **No campaign.** No treasury, maladies, ambitions, lair upgrades, sellswords or treasures (none of these exist in its ID tables, `tests/helpers.js` `APP_IDS`). The book's campaign is half the game.
-- **No names, no mana split.** Its export has no model names and no Blood/Bone/Plasm split (`gathering.js` header lists what our format adds).
-- **English only**, as far as the landing page shows. A Spanish rulebook exists.
-- **No printed cards** that the landing page or changelog mention: export is text or JSON.
+- It follows a newer ruleset than the PDF we hold. The changelog says rules 0.96 (May 2025); this repo and its cards follow the 0.9 PDF. Five known differences are listed in `CLAUDE.md` (Dual Massive Weapons 1/4 at 30, Sluglike movement, Fulminate, two keyword sets). A player moving between the two tools will see different numbers with no explanation. Our import should say which book each value comes from.
+- Share-link IDs are list positions. `data/builder-rules.yaml` notes a new release may renumber them, so old links can silently mean another item. Our codec stores row keys.
+- No campaign. No treasury, maladies, ambitions, lair upgrades, sellswords or treasures (none of these exist in its ID tables, `tests/helpers.js` `APP_IDS`). The book's campaign is half the game.
+- No names, no mana split. Its export has no model names and no Blood/Bone/Plasm split (`gathering.js` header lists what our format adds).
+- English only, as far as the landing page shows. A Spanish rulebook exists.
+- No printed cards that the landing page or changelog mention: export is text or JSON.
 - Bugs it has shipped and fixed, which are the ones to guard against: heavy-armour selection (0.8), Wretched Undead trait counts and Apprentice (0.6), colossal ranged weapons listed with melee ones (0.92), Plasm offered to Large and Flying Beasts (0.9).
 
 Not known without opening the builder page: whether it warns or blocks, whether costs show on options, how it behaves on a phone, whether it works offline.
