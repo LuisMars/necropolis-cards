@@ -192,10 +192,12 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     assert.match(await keyword(), /Bone/);
     const hp = () => page.locator("[id^=bd-model-]").first().innerText();
     const before = await hp();
-    await page.selectOption('[data-act="covenant"]', "covenants/the-crescent-of-mourn");
+    await page.click('[data-act="sheet-open"]');
+    await page.click('dialog.bd-gsheet [data-cov="covenants/the-crescent-of-mourn"]');
     await page.waitForTimeout(300);
+    await page.click('dialog.bd-gsheet .bd-picker-choices [data-act="sheet-close"]');
     assert.match(await keyword(), /Plasm/);
-    const status = page.locator(".bd-ghead .bd-status");
+    const status = page.locator(".nc-toast");
     await status.waitFor({ state: "visible" });
     const text = await status.innerText();
     assert.match(text, /^The covenant changed the keyword of Revenant: Bone → Plasm \(Violence 5 → 6, HP 17 → 15\), mana moved.*You can undo it\.$/);
@@ -204,7 +206,7 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     assert.ok(await noSideways(page), "page scrolls sideways");
     await status.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `/tmp/claude-1000/s/533103347705/scratchpad/shots/cov-${vp.width}.png` });
-    await page.click('[data-act="undo"]');
+    await page.click('.nc-toast button');
     await page.waitForTimeout(200);
     assert.match(await keyword(), /Bone/);
     assert.equal(await hp(), before, "HP and mana are back");

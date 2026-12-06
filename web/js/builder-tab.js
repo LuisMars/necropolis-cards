@@ -212,6 +212,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
       else discardGear(g, catalog(), uid, list, i);
     }),
   });
+  initSheet();
   $body.addEventListener("click", onClick);
   $draft.addEventListener("click", onClick);
   // A die typed or a choice made (no redraw) can enable an Apply button.
@@ -250,7 +251,7 @@ function edit(fn, act = "") {
   if (sameForPlayer(g, cur)) { redraw(); return; }
   pushUndo(cur.id, cur, store.get(cur.id));
   keep(g);
-  if (affinityNote?.length) status = esc(describeAffinityChanges(affinityNote, catalog(), lang()));
+  if (affinityNote?.length) showToast(describeAffinityChanges(affinityNote, catalog(), lang()), { action: L("undo"), onAction: undo });
   affinityNote = null;
   if (retypeNote) status = esc(L("retypeCharged").replace("{n}", retypeNote));
   redraw();
@@ -437,10 +438,14 @@ function onClick(e) {
   if (!el) return;
   const { act, uid, list, i } = el.dataset;
   const g = working();
+  if (el.closest(".bd-gsheet") && SHEET_CLOSES.has(act)) sheet.close();
   if (act === "m-menu") { setModelMenu(el, el.getAttribute("aria-expanded") !== "true"); return; }
   if (el.closest(".bd-menu-panel")) closeModelMenus();
   switch (act) {
     case "new":     $newBtn.click(); return;
+    case "sheet-open": openSheet(); return;
+    case "sheet-close": sheet.close(); return;
+    case "sheet-cov": edit(g => setCovenant(g, g.covenant === el.dataset.cov ? "" : el.dataset.cov), act); return;
     case "first-cov": firstCov = el.dataset.cov === firstCov ? null : el.dataset.cov; renderBuilder(); return;
     case "start-first": {
       const g0 = newGathering();
@@ -759,11 +764,7 @@ function draw() {
 
   if (!g) {
     $draft.innerHTML = "";
-    const covs = (catalog().rules.covenants || []).map(c => {
-      const kw = (c.keywords_any || []).map(k => { const l = L(k.toLowerCase()); return l === k.toLowerCase() ? k : l; }).join(" · ");
-      return `<button type="button" class="bd-cov-choice" data-act="first-cov" data-cov="${esc(c.key)}" aria-pressed="${c.key === firstCov}">` +
-        `<span>${esc(itemName(catalog(), c.key, lang()))}</span>${kw ? `<i>${esc(kw)}</i>` : ""}</button>`;
-    }).join("");
+    const covs = covenantChoicesHtml(firstCov, "first-cov");
     $body.innerHTML = `<div class="bd-empty"><h2 class="bd-first-title">${esc(L("newGathering"))}</h2>
       <p class="bd-cov-prompt" id="bd-cov-prompt">${esc(L("pickCovenantFirst"))}</p>
       <div class="bd-cov-choices" role="group" aria-labelledby="bd-cov-prompt">${covs}</div>
@@ -806,6 +807,7 @@ function draw() {
     Promise.resolve().then(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click());
   }
   refreshPicker();
+  drawSheet();
   measureBar();
 }
 
@@ -912,76 +914,114 @@ const warnField = (m, w) => WARN_FIELD[w.code] || (w.item && ITEM_LISTS.find(l =
  *  nothing to add. */
 const hiddenWarnings = (ev) => (view === "gathering" ? 0 : ev.warnings.length);
 
+/** The covenant buttons (T4): the first-visit form and the Edit gathering
+ *  sheet are one control. `act` is the data-act each button carries. */
+function covenantChoicesHtml(selected, act) {
+  return (catalog().rules.covenants || []).map(c => {
+    const kw = (c.keywords_any || []).map(k => { const l = L(k.toLowerCase()); return l === k.toLowerCase() ? k : l; }).join(" · ");
+    return `<button type="button" class="bd-cov-choice" data-act="${act}" data-cov="${esc(c.key)}" data-fid="g-cov-${esc(slug(c.key))}" aria-pressed="${c.key === selected}">` +
+      `<span>${esc(itemName(catalog(), c.key, lang()))}</span>${kw ? `<i>${esc(kw)}</i>` : ""}</button>`;
+  }).join("");
+}
+
 /**
- * The gathering's header, above every view: its name in blackletter, the
- * covenant and lair, the figures that matter (spend against budget,
- * treasury, deployment limit, models), the gathering's own warnings, the
- * draft's Save / Discard, and a secondary row of what to do with it.
+ * The gathering's header, above every view: two lines. The name (with the
+ * "Edit gathering" button), then one summary line (covenant, lair,
+ * deployment limit). Everything else about the gathering (covenant, lair,
+ * share, export, queue) is in the Edit gathering sheet; totals live in the
+ * bar. The gathering's own problems and the last action's message follow.
  */
 function gatheringHeadHtml(g, ev) {
-  // Campaign and Roster lead with their own content: there the header keeps
-  // the name, the figures and the warning count, and leaves the fields to
-  // the Gathering view.
   const full = view === "gathering";
-  const covs = (catalog().rules.covenants || []).map(c =>
-    `<option value="${esc(c.key)}"${c.key === g.covenant ? " selected" : ""}>${esc(itemName(catalog(), c.key, lang()))}</option>`).join("");
-  const lairs = (catalog().rules.lair_names || []).map(e =>
-    `<option value="${e.roll}">${e.roll}. ${esc(pickField(e, "name", lang()))}</option>`).join("");
-
-  const first = ev.budget != null;
-  const over = first && ev.total > ev.budget;
-  const pct = first ? Math.min(100, Math.round(ev.total / ev.budget * 100)) : 0;
-  const fig = (k, v, extra = "", cls = "") =>
-    `<div class="bd-fig${cls}"><dt>${esc(L(k))}</dt><dd>${v}${extra}</dd></div>`;
-  const figures = [
-    first
-      ? fig("obolsSpent", `<b>${ev.total}</b> ${esc(L("of"))} ${ev.budget}`, `<span class="bd-meter"><span style="width:${pct}%"></span></span>`, over ? " over" : "")
-      : fig("treasury", `<b>${Number(g.treasury) || 0}</b> ${esc(L("obols"))}`, "", Number(g.treasury) < 0 ? " over" : ""),
-    first ? "" : fig("rosterValue", `<b>${ev.total}</b> ${esc(L("obols"))}`),
-    fig("deploymentLimit", `<b>${ev.deploymentLimit}</b>`),
-    fig("modelsLabel", `<b>${g.models.length}</b>`),
-  ].join("");
+  const over = ev.budget != null && ev.total > ev.budget;
+  const lairText = g.lair?.name ? `${L("lair").toLowerCase()} ${g.lair.name}` : "";
+  const summary = [g.covenant ? itemName(catalog(), g.covenant, lang()) : L("noCovenant"), lairText,
+    `${L("deployment")} ${ev.deploymentLimit}`].filter(Boolean).join(" · ");
 
   const own = ev.warnings.filter(w => !w.model);
   const n = ev.warnings.length;
   const warnings = n ? `
       <div class="bd-ledger-warn">
         ${full ? warnList(own) : ""}
+        ${full && over ? `<button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button>` : ""}
         ${hiddenWarnings(ev) ? `<button type="button" class="link bd-warn-toggle" data-act="summary" aria-expanded="${summaryOpen}">
           ${icon("triangle-alert")}<span>${esc(summaryOpen ? L("hideWarnings") : plural("warningsAll", n, lang()))}</span></button>` : ""}
-      </div>` : `<p class="bd-good">${icon("check")} ${esc(L("noWarnings"))}</p>`;
+      </div>` : "";
 
   return `
-    <section class="bd-ghead${full ? "" : " compact"}" aria-label="${esc(L("gathering"))}">
+    <section class="bd-ghead compact" aria-label="${esc(L("gathering"))}">
       <input type="text" class="bd-gname" data-act="name" data-fid="g-name" value="${esc(g.name)}"
              placeholder="${esc(L("untitled"))}" aria-label="${esc(L("name"))}">
-      ${full ? `<div class="bd-fields">
-        <label class="bd-gfield">${esc(L("covenant"))}
-          <select data-act="covenant" data-fid="g-cov" data-clearable><option value="">${esc(L("chooseCovenant"))}</option>${covs}</select></label>
+      <button type="button" class="secondary bd-gedit" data-act="sheet-open" data-fid="g-edit" aria-haspopup="dialog">${icon("pencil")} ${esc(L("editGathering"))}</button>
+      <p class="bd-gsum">${esc(summary)}</p>
+      ${warnings}
+      ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
+    </section>`;
+}
+
+/* ---- the Edit gathering sheet -------------------------------------------------
+ * One themed dialog (swipe down closes it, via swipe.js; Escape and the
+ * backdrop too). It follows the working copy: every edit redraws it. */
+
+let sheet = null;
+const SHEET_CLOSES = new Set(["link", "export", "backup", "cards", "start-built"]);
+
+function initSheet() {
+  const host = document.querySelector('section.tab[data-tab="builder"]') || document.body;
+  sheet = document.createElement("dialog");
+  sheet.className = "bd-picker bd-picker-small bd-gsheet";
+  sheet.setAttribute("aria-labelledby", "bd-gsheet-title");
+  host.append(sheet);
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); else onClick(e); });
+  sheet.addEventListener("change", onChange_);
+  sheet.addEventListener("close", () => {
+    sheet.innerHTML = "";
+    document.querySelector('[data-fid="g-edit"]')?.focus();
+  });
+}
+
+function openSheet() {
+  if (!sheet || !working()) return;
+  drawSheet(true);
+  sheet.showModal();
+  (sheet.querySelector('.bd-cov-choice[aria-pressed="true"]') || sheet.querySelector("button, input"))?.focus();
+}
+
+/** After every Builder redraw: an open sheet follows the working copy. */
+function drawSheet(force = false) {
+  if (!sheet || !(force || sheet.open)) return;
+  const g = working();
+  if (!g) { sheet.close(); return; }
+  const ev = evaluate(g, catalog());
+  const fid = sheet.contains(document.activeElement) ? sourceOf(document.activeElement)?.dataset?.fid : null;
+  const first = ev.budget != null;
+  const lairs = (catalog().rules.lair_names || []).map(e =>
+    `<option value="${e.roll}">${e.roll}. ${esc(pickField(e, "name", lang()))}</option>`).join("");
+  sheet.innerHTML = `
+    <div class="bd-picker-box">
+      <header class="bd-picker-head"><h2 id="bd-gsheet-title">${esc(L("editGathering"))}</h2>
+        <button type="button" class="quiet" data-act="sheet-close" data-fid="g-sheet-close" aria-label="${esc(L("close"))}">${icon("x")}</button></header>
+      <fieldset class="bd-gsheet-cov"><legend>${esc(L("covenant"))}</legend>
+        <div class="bd-cov-choices">${covenantChoicesHtml(g.covenant, "sheet-cov")}</div></fieldset>
+      <div class="bd-fields">
         <label class="bd-gfield">${esc(L("lair"))}
           <input type="text" data-act="lair-name" data-fid="g-lair" value="${esc(g.lair?.name || "")}" placeholder="${esc(L("lairPlaceholder"))}"></label>
         <div class="bd-lair-tools">
           <button type="button" class="link" data-act="lair-roll" data-fid="g-roll">${icon("dices")} ${esc(L("rollLair"))}</button>
           <select data-act="lair-pick" data-fid="g-lair-pick" aria-label="${esc(L("pickLair"))}"><option value="">${esc(L("pickLairShort"))}</option>${lairs}</select>
         </div>
-      </div>` : ""}
-      ${view === "roster" ? "" : `<dl class="bd-figs">${figures}</dl>`}
-      ${first && full ? `<p class="bd-hint">${over ? "" : `${esc(L("firstBuildNote"))} `}<button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button></p>` : ""}
-      ${warnings}
-      <div class="bd-actions">
-        ${view === "roster" ? "" : `
-        ${queueButtonHtml(g)}`}
-        <details class="bd-share">
-          <summary>${esc(L("shareExport"))} ${icon("chevron-down")}</summary>
-          <div class="bd-share-menu">
-            <button type="button" class="link" data-act="link">${esc(L("copyLink"))}</button>
-            <button type="button" class="link" data-act="export">${esc(L("exportJson"))}</button>
-            <button type="button" class="link" data-act="backup">${esc(L("backup"))}</button>
-          </div>
-        </details>
       </div>
-      ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
-    </section>`;
+      ${first ? `<p class="bd-hint">${esc(L("firstBuildNote"))} <button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button></p>` : ""}
+      <div class="bd-gsheet-actions">
+        ${queueButtonHtml(g)}
+        <button type="button" class="link" data-act="link">${esc(L("copyLink"))}</button>
+        <button type="button" class="link" data-act="export">${esc(L("exportJson"))}</button>
+        <button type="button" class="link" data-act="backup">${esc(L("backup"))}</button>
+      </div>
+      <div class="bd-picker-choices"><button type="button" class="primary" data-act="sheet-close">${esc(L("done"))}</button></div>
+    </div>`;
+  enhanceSelects(sheet);
+  if (fid) sheet.querySelector(`[data-fid="${CSS.escape(fid)}"]`)?.focus();
 }
 
 /**

@@ -182,6 +182,8 @@ const UI = {
   untitled:       ["Untitled gathering", "Séquito sin nombre"],
   copySuffix:     ["(copy)", "(copia)"],
   covenant:       ["Covenant", "Pacto"],
+  editGathering:  ["Edit gathering", "Editar Séquito"],
+  noCovenant:     ["No covenant", "Sin pacto"],
   chooseCovenant: ["Choose a covenant…", "Elige un pacto…"],
   lair:           ["Lair", "Guarida"],
   rollLair:       ["Roll on the lair table", "Tirar en la tabla de guaridas"],

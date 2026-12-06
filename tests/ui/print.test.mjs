@@ -131,9 +131,16 @@ test("the Roster's Cards part prints the same sheets as the queue would", async 
   await p.context().close();
 });
 
+/** Add the gathering's cards to the queue: the roster bar has the button; elsewhere it is in the Edit gathering sheet. */
+async function queueCards(p) {
+  if (await p.locator('.bd-roster-bar [data-act="cards"]').count()) { await p.click('.bd-roster-bar [data-act="cards"]'); return; }
+  await p.click('[data-act="sheet-open"]');
+  await p.click('dialog.bd-gsheet [data-act="cards"]');
+}
+
 test("printed sheets and the roster are identical in every palette", async () => {
   const p = await withGathering();
-  await p.click('.bd-roster-bar [data-act="cards"], .bd-ghead [data-act="cards"]');
+  await queueCards(p);
   const palettes = await p.$$eval("#nc-theme-select option", os => os.map(o => o.value));
   assert.ok(palettes.length >= 4);
   const shoot = async (value) => {
@@ -160,7 +167,7 @@ test("printed sheets and the roster are identical in every palette", async () =>
 
 test("print queue: summary and a More menu; options are real checkboxes with state shown beside the summary", async () => {
   const p = await withGathering();
-  await p.click('.bd-roster-bar [data-act="cards"], .bd-ghead [data-act="cards"]');
+  await queueCards(p);
   await p.goto(`${URL_}#cards/queue`);
   await p.waitForTimeout(700);
   const open = () => p.evaluate(() => document.getElementById("print-more").open);
@@ -204,7 +211,7 @@ test("print queue: summary and a More menu; options are real checkboxes with sta
 
 test("print queue: the first Move up and the last Move down are disabled", async () => {
   const p = await withGathering();
-  await p.click('.bd-roster-bar [data-act="cards"], .bd-ghead [data-act="cards"]');
+  await queueCards(p);
   await p.goto(`${URL_}#cards/queue`);
   await p.waitForTimeout(700);
   const n = await p.locator("#queue-list .queue-item").count();

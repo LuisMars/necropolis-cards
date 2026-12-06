@@ -1330,3 +1330,22 @@
 @media (max-width:640px){
   .roster-strip .wb-toolbar .primary{margin-left:0;flex:1 1 100%}
 }
+
+@media screen {
+  /* K1: the gathering head is two lines (name and Edit gathering, then one
+     summary line); the rest is in the Edit gathering sheet. */
+  .bd-ghead.compact{gap:var(--s1) var(--s3);padding:var(--s2) var(--s3);margin-bottom:var(--s3)}
+  #bd-body .bd-ghead.compact input.bd-gname{flex:1 1 12rem;min-width:0}
+  .bd-ghead .bd-gedit{flex:none;min-height:var(--nc-target-sm);padding:var(--s1) var(--s3);font-size:var(--fs-s)}
+  .bd-ghead .bd-gedit .nc-icon{width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
+  .bd-ghead .bd-gsum{flex:1 1 100%;margin:0;color:var(--nc-secondary);font-size:var(--fs-s)}
+  .bd-ghead .bd-ledger-warn,.bd-ghead .bd-status{flex:1 1 100%}
+  .bd-gsheet .bd-cov-choices{margin:0}
+  .bd-gsheet fieldset{border:0;margin:0;padding:0;min-width:0}
+  .bd-gsheet legend{padding:0 0 var(--s2);font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
+  .bd-gsheet .bd-fields{display:flex;flex-direction:column;gap:var(--s2)}
+  .bd-gsheet .bd-lair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+  .bd-gsheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
+  .bd-gsheet-actions button.link,.bd-gsheet .bd-hint button.link{min-height:44px;padding:0 var(--s1)}
+  .bd-gsheet .bd-picker-head .quiet{min-width:var(--nc-target);min-height:var(--nc-target)}
+}
