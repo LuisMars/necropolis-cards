@@ -242,3 +242,26 @@ test("a saved campaign's active ambition with a log entry is left as it is", () 
   assert.deepEqual(g.ambitions.active, [k]);
   assert.equal(completedCount(g, k), 1);
 });
+
+test("quick Log battle ends the battle like Finish: alchemy reopens, scenario and omen flags clear", async () => {
+  const { addBattle: add, ensureCampaign: ens } = await import("../web/js/builder/campaign.js");
+  const g = { id: "q", models: [], treasury: 10 };
+  ens(g, catalog);
+  Object.assign(g.campaign, { nextScenario: { x: 1 }, omenAgreed: true, omenRerolled: true, alchemyBought: true });
+  add(g, { obols: 5 }, catalog);
+  assert.equal(g.campaign.nextScenario, null);
+  assert.equal(g.campaign.omenAgreed, false);
+  assert.equal(g.campaign.omenRerolled, false);
+  assert.equal(g.campaign.alchemyBought, false);
+});
+
+test("a pending treasure lives in campaign state: survives a JSON round trip, clears on null", async () => {
+  const { setPendingTreasure: set, getPendingTreasure: get } = await import("../web/js/builder/campaign.js");
+  const g = { id: "p", models: [] };
+  set(g, { kind: "minor", ambition: "a" });
+  const copy = JSON.parse(JSON.stringify(g));
+  assert.deepEqual(get(copy), { kind: "minor", ambition: "a" });
+  set(g, null);
+  assert.equal(get(g), null);
+  assert.equal("pendingTreasure" in g.campaign, false);
+});

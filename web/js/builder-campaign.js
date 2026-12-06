@@ -21,7 +21,7 @@ import { label, itemName } from "./builder/messages.js";
 import {
   ensureCampaign, startCampaign, buyUpgrade, refundUpgrade, tickAmbition, completeAmbition,
   greaterOwed, rewardTargets, rollTreasure, treasureTable, giveTreasure, moveTreasure,
-  freeSellsword, hireSellsword, addBattle, removeBattle, undoAmbition, addManualEntry, removeLedgerEntry, completedCount,
+  freeSellsword, hireSellsword, addBattle, getPendingTreasure, setPendingTreasure, removeBattle, undoAmbition, addManualEntry, removeLedgerEntry, completedCount,
   takeGear, sellStashedGear, discardStashedGear, sellValue, spellTargets,
   setDeploymentBase, today, deployCosts,
 } from "./builder/campaign.js";
@@ -37,12 +37,10 @@ const name = (key) => itemName(catalog(), key, lang());
 const rows = (cat) => (catalog().bundle.categories[cat]?.rows || []).map(r => [`${cat}/${slug(r.name)}`, r]);
 const modelTitle = (m) => (m.name ? `${m.name} (${name(m.profile)})` : name(m.profile));
 
-/** A treasure waiting to be given out, by gathering id:
- *  {kind, choices?, greater?, source?}. Another gathering never sees it. */
-const pendings = new Map();
-const pendingOf = (g) => pendings.get(g.id) || null;
+/** A treasure waiting to be given out lives in the gathering's campaign state. */
+const pendingOf = (g) => getPendingTreasure(g);
 /** Queue a treasure to roll or pick (the after-battle rewards step uses it). */
-export function setPending(g, p) { if (p) pendings.set(g.id, p); else pendings.delete(g.id); }
+export function setPending(g, p) { setPendingTreasure(g, p); }
 export const pendingTreasure = (g) => pendingOf(g);
 /** Model (or spell) chosen for each completed ambition's reward, by
  *  gathering id and ambition key. */
