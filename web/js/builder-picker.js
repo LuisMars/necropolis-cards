@@ -25,6 +25,7 @@ import { slug, TRAIT_CATEGORIES, WEAPON_CATEGORIES } from "./builder/catalog.js"
 import { campaignStarted } from "./builder/rules.js";
 import { buyPrice, sellValue } from "./builder/campaign.js";
 import { label, itemName } from "./builder/messages.js";
+import { splitByRule, effectLine } from "./builder/pick-order.js";
 
 const esc = escapeHtml;
 const lang = () => state.lang || "en";
@@ -103,6 +104,8 @@ let rows = [];            // what's drawn: [{value, el}]
  * @param {object} h  hooks from builder-tab.js:
  *   working()                → the gathering on screen
  *   reasons(uid, values)     → Map value → why adding it breaks a rule
+ *   effects(uid, values)     → Map value → { reason, delta, total } (optional;
+ *                              replaces reasons and fills the effect line)
  *   add(uid, value)          → make the change ("list|key" or "stash|i")
  *   remove(uid, list, i, how) → how: "sell" | "stash" | "discard"
  */
@@ -227,6 +230,7 @@ function drawShell() {
              autocomplete="off" spellcheck="false"></div>
       ${chips}
       <div class="bd-picker-list" id="bd-picker-list" role="listbox" aria-label="${esc(L(ctx.list))}"></div>
+      <p class="bd-picker-effect" role="status" aria-live="polite"></p>
       <footer class="bd-picker-foot">
         <p class="bd-picker-status" role="status" aria-live="polite"></p>
         <button type="button" class="primary" data-pk="close">${esc(L("done"))}</button>
@@ -255,7 +259,11 @@ function drawList() {
     .filter(([e]) => e.list === ctx.list && keep(e.key, catalog().row(e.key) || {})) : [];
   const shown = groups.map(gr => ({ ...gr, rows: gr.rows.filter(([k, r]) => keep(k, r)) })).filter(gr => gr.rows.length);
   const values = [...stash.map(([, i]) => `stash|${i}`), ...shown.flatMap(gr => gr.rows.map(([k]) => `${ctx.list}|${k}`))];
-  const why = hooks.reasons(ctx.uid, values);
+  const fx = hooks.effects ? hooks.effects(ctx.uid, values) : new Map();
+  ctx.fx = fx;
+  const why = hooks.effects
+    ? new Map([...fx].filter(([, f]) => f.reason).map(([v, f]) => [v, f.reason]))
+    : hooks.reasons(ctx.uid, values);
   // A line every row would repeat (the list is at its limit: "6 spells; it should
   // have 5") is said once above the list; row-specific reasons stay on their rows.
   // When only some rows carry it (a trait list where just the basic traits break
@@ -296,10 +304,19 @@ function drawList() {
     return gr.title ? `<div class="bd-picker-group" role="group" aria-label="${esc(gr.title)}">
         <div class="bd-picker-group-title" aria-hidden="true">${esc(gr.title)}</div>${body}</div>` : body;
   };
-  let html = shown.map(groupHtml).join("");
+  // Rows that break no rule come first, in the cards' order; the rest follow
+  // under one heading. With nothing legal to put first there is no split.
+  const catValue = ([k]) => `${ctx.list}|${k}`;
+  const split = shown.map(gr => splitByRule(gr.rows, catValue, why));
+  const breaking = split.flatMap(x => x.breaking);
+  const ordered = breaking.length && split.some(x => x.legal.length)
+    ? [...shown.map((gr, i) => ({ ...gr, rows: split[i].legal })).filter(gr => gr.rows.length),
+       { id: "breaks", title: L("breaksRuleHead"), rows: breaking }]
+    : shown;
+  let html = ordered.map(groupHtml).join("");
   if (campaign) {
     html = (stash.length ? section(L("fromStash"), stash.map(([e, i]) => row(`stash|${i}`, e.key, L("free"))).join("")) : "") +
-      (shown.length ? (buys ? section(L("buyAtMarkets"), html) : html) : "");
+      (ordered.length ? (buys ? section(L("buyAtMarkets"), html) : html) : "");
   }
   if (shared) html = `<p class="bd-picker-limit" id="bd-pk-limit" role="status">${icon("triangle-alert")}<span>${esc(shared)}</span></p>` + html;
   const list = dlg.querySelector(".bd-picker-list");
@@ -318,6 +335,8 @@ function setActive(r, scroll = true) {
   const input = dlg.querySelector(".bd-picker-search");
   if (r) input?.setAttribute("aria-activedescendant", r.el.id); else input?.removeAttribute("aria-activedescendant");
   if (r && scroll) r.el.scrollIntoView({ block: "nearest" });
+  const eff = dlg.querySelector(".bd-picker-effect");
+  if (eff) eff.textContent = r ? effectLine(ctx.fx?.get(r.value), lang()) : "";
 }
 
 function add(value) {
