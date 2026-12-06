@@ -43,7 +43,7 @@ import {
   weaponLocked, carriedBy, dismissModel, buyPrice, deployCosts, payDeployment, startAfterBattle,
 } from "./builder/campaign.js";
 import { loadSample } from "./import.js";
-import { ruleLines, openKey } from "./builder/rulehelp.js";
+import { ruleLines, openKey, headLine, damageTerm, STAT_TERMS } from "./builder/rulehelp.js";
 import { isFolded, setFolded, forgetFolds } from "./builder-fold.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
 import { campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
@@ -1107,7 +1107,9 @@ function modelHtml(g, m, e, idx) {
     ["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
     ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp],
     ...(leader ? [["mana", e.mana], ["spells", e.spellsAllowed]] : []),
-  ].map(([k, v]) => `<div class="bd-stat"><dt>${esc(L(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
+  ].map(([k, v]) => `<div class="bd-stat"><dt>${STAT_TERMS.includes(k) ? statTerm(m, k) : esc(L(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
+  const statBoxes = STAT_TERMS.filter(k => openRules.has(openKey(m.uid, "stat", k)))
+    .map(k => `<p class="bd-term-box" id="bd-stat-${uid}-${k}">${esc(L("term" + k[0].toUpperCase() + k.slice(1)))}</p>`).join("");
 
   // What it carries: every list the model can have, in the card's order,
   // each with its own add menu under its chips. Sellswords come armed.
@@ -1163,7 +1165,7 @@ function modelHtml(g, m, e, idx) {
       </header>
       <div class="bd-model-body" id="bd-mbody-${uid}"${folded ? " hidden" : ""}>
       ${affinityWarn}
-      <dl class="bd-stats">${stats}</dl>
+      <dl class="bd-stats">${stats}</dl>${statBoxes}
       ${warnList(e.warnings.filter(w => !shown.has(warnField(m, w))))}
       <div class="bd-lists">${lists.join("")}</div>
       <footer class="bd-model-foot">
@@ -1195,6 +1197,23 @@ function foldButton({ uid, sec, folded, label, text, summary = "", cls = "" }) {
 /** Chips whose rule text is unfolded: in memory only, never saved. */
 const openRules = new Set();
 
+/** The Damage label inside a weapon's box: a button that names both numbers. */
+function damageHtml(m, key, row, rid) {
+  const text = damageTerm(row, L);
+  if (!text) return "";
+  const rk = openKey(m.uid, "dmg", key), open = openRules.has(rk), id = `${rid}-dmg`, name = L("damageShort");
+  return `<button type="button" class="bd-term bd-dmg-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${esc(m.uid)}-dmg-${esc(key)}" aria-expanded="${open}" aria-controls="${id}" ` +
+    `aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(name)} ${esc(String(row.damage).replace(/\s+/g, " "))}</button>` +
+    `<span class="bd-term-box" id="${id}"${open ? "" : " hidden"}>${esc(text)}</span>`;
+}
+
+/** A stat label as a term button: opens the rulebook's one-line meaning under the stat strip. */
+function statTerm(m, k) {
+  const uid = esc(m.uid), rk = openKey(m.uid, "stat", k), open = openRules.has(rk), name = L(k);
+  return `<button type="button" class="bd-term bd-stat-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-stat-${k}" aria-expanded="${open}" ` +
+    `aria-controls="bd-stat-${uid}-${k}" aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(name)}</button>`;
+}
+
 function chipsHtml(m, list, g) {
   const uid = esc(m.uid);
   // Master Abyssal Artillery (p.67): +1 to channel the spell it was given to.
@@ -1206,7 +1225,8 @@ function chipsHtml(m, list, g) {
     const bonus = channel[key] ? `<small class="bd-bonus">${esc(L("channelBonus").replace("{n}", channel[key]))}</small>` : "";
     // A beast's last weapon has no ✕: it needs one, and no free one replaces it.
     const locked = weaponLocked(catalog(), m, list, i);
-    const lines = ruleLines(catalog().row(key), lang(), L);
+    const row = catalog().row(key);
+    const lines = ruleLines(row, lang(), L);
     const rk = openKey(m.uid, list, key);
     const open = lines.length > 0 && openRules.has(rk);
     const text = `${esc(name)}${cost ? `<small>${cost}</small>` : ""}${bonus}`;
@@ -1217,7 +1237,7 @@ function chipsHtml(m, list, g) {
     return `<span class="bd-item has-rule${open ? " open" : ""}"${tip}>` +
       `<button type="button" class="bd-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-rule-${list}-${i}" aria-expanded="${open}" aria-controls="${rid}" ` +
       `aria-label="${esc(fill(L(open ? "hideRule" : "showRule"), { name }))}">${text}</button>${del}` +
-      `<span class="bd-rule" id="${rid}"${open ? "" : " hidden"}>${lines.map(t => `<span>${esc(t)}</span>`).join("")}</span></span>`;
+      `<span class="bd-rule" id="${rid}"${open ? "" : " hidden"}><strong class="bd-rule-head">${esc(headLine(row, key, lang(), L))}</strong>${lines.map(t => `<span>${esc(t)}</span>`).join("")}${damageHtml(m, key, row, rid)}</span></span>`;
   }).join("");
 }
 
