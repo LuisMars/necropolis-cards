@@ -102,10 +102,29 @@
 /* Control weight (CLARITY-RULES C1): a fill is only the one primary action.
    A chosen / current / count state is shown by a line and weight, never a fill. */
 @media screen {
-  html .bd-views button[aria-pressed="true"],
-  html .bd-views button[aria-pressed="true"]:is(:hover,:focus-visible){
-    background:transparent;color:var(--nc-bone);border:1px solid transparent;border-bottom:2px solid var(--nc-bone);
+  /* One tab style for every tab-like control (top nav, view tabs, roster and
+     cards switches, after-battle steps, picker categories, phone Play toggle):
+     quiet words, a bone bar under the selected one, a grey bar on hover. */
+  html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button,
+  html header.app nav.tabs .nav-item{
+    background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;
+    color:var(--nc-secondary);font-weight:700;
   }
+  html header.app nav.tabs .nav-item a{color:var(--nc-secondary);text-decoration:none}
+  html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button[aria-pressed="true"],
+  html[data-nc-palette] :is(.bd-views,.bd-crumbs) button[aria-current="step"],
+  html header.app nav.tabs .nav-item.active{
+    background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-bone);
+  }
+  html header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:none}
+  @media (hover:hover){
+    html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:hover,
+    html header.app nav.tabs .nav-item:hover{background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-line)}
+    html[data-nc-palette] :is(.bd-views,.bd-crumbs,.bd-picker-chips) button:is([aria-pressed="true"],[aria-current="step"]):hover,
+    html header.app nav.tabs .nav-item.active:hover{border-bottom-color:var(--nc-bone)}
+    html header.app nav.tabs .nav-item:hover a{color:var(--nc-bone)}
+  }
+  html .bd-bar-play.on{background:transparent;border:1px solid var(--nc-line);border-bottom:2px solid var(--nc-bone);color:var(--nc-bone)}
   html .bd-nav-model[aria-current="true"]{background:transparent;color:var(--nc-bone);border-color:var(--nc-bone)}
   html .bd-nav-model[aria-current="true"] :is(.bd-nav-type,.bd-nav-cost,.bd-nav-n){color:var(--nc-secondary)}
   html .bd-model-fold.folded .bd-fold-cost{background:none;color:var(--nc-bone);border:1px solid var(--nc-line-soft)}
