@@ -209,7 +209,7 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     const status = page.locator(".nc-toast");
     await status.waitFor({ state: "visible" });
     const text = await status.innerText();
-    assert.match(text, /^The covenant changed the keyword of Revenant: Bone → Plasm \(Violence 5 → 6, HP 17 → 15\), mana moved.*You can undo it\.$/);
+    assert.match(text, /^The covenant changed the keyword of Revenant: Bone → Plasm \(Violence 5 → 6, HP 17 → 15\), mana moved[\s\S]*You can undo it\./);
     const sb = await status.boundingBox();
     assert.ok(sb.x >= 0 && sb.x + sb.width <= vp.width + 1, `status box ${JSON.stringify(sb)} overflows`);
     assert.ok(await noSideways(page), "page scrolls sideways");

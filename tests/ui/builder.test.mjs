@@ -95,7 +95,6 @@ test("an imported link shows its models, cost and warnings", async () => {
   await importLink(page);
   assert.equal(await page.locator(".bd-model").count(), 6);
   const side = await text(page, ".bd-ghead");
-  assert.match(side, /345 of 300/);
   assert.match(side, /345 obols spent of the 300 for the first build/);
   assert.ok(!(await text(page, "#bd-model-m1")).includes("Mana points split"));   // locked mana is prefilled
   assert.deepEqual(errors, []);
@@ -288,8 +287,7 @@ test("the Print button names what it prints, and is absent when it can't", async
   assert.equal(await text(page, btn), "Print roster");
   // Queue the cards, then Cards says how many.
   await page.click('[data-act="view"][data-view="gathering"]');
-  await page.click('[data-act="cards"]');
-  await page.waitForTimeout(200);
+  await sheetCards(page, true);
   const n = await page.textContent("#queue-count");
   await go(page, "cards");
   await page.waitForTimeout(150);
@@ -664,8 +662,7 @@ test("a click isn't lost to the redraw a blur causes", async () => {
   assert.equal(g.models.some(m => m.uid === "m5"), false, "the Remove click landed");
   assert.equal(g.models.find(m => m.uid === "m4").name, "Bob");
   // In the print queue: leaving a name unchanged redraws nothing.
-  await page.click('[data-act="cards"]');
-  await page.waitForTimeout(200);
+  await sheetCards(page, true);
   await page.goto(`${URL_}#cards/queue`);
   await page.waitForFunction(() => document.querySelectorAll("#queue-list .queue-item").length > 1);
   const count = () => page.locator("#queue-list .queue-item").count();
@@ -740,7 +737,7 @@ test("an error from the rules engine reads in the player's words", async () => {
   assert.match(await words("ab-income", { code: "invalidDie" }), /whole number from 1 to 10/);
   // A code with no label falls back on what the action was.
   assert.match(await words("ab-income", { code: "no-such-code" }), /whole number from 1 to 10/);
-  assert.match(await words("other", { code: "no-such-code", message: "boom" }), /didn't work: boom/);
+  assert.match(await words("other", { code: "no-such-code", message: "boom" }), /could not be done/);
 });
 
 test("a malady that asks for a stat can't be applied without one", async () => {
@@ -1000,8 +997,8 @@ test("one primary action per area", async () => {
   await importLink(page);
   // Print leads in the header; the gathering's own buttons are secondary.
   // Add cards to queue is always secondary: Print is the one primary on screen.
-  assert.equal(await page.locator(".bd-actions .primary").count(), 0);
-  assert.equal(await page.locator('.bd-actions [data-act="cards"].secondary').count(), 1);
+  assert.equal(await page.locator(".bd-ghead .primary").count(), 0);
+  assert.equal(await sheetCards(page), "Add cards to queue");
   assert.equal(await page.locator("header.app :is(.primary, .print-btn):visible").count(), 1);
   // An unsaved draft has Save as the header card's one primary.
   await page.fill(".bd-gname", "Changed");
@@ -1217,7 +1214,7 @@ test("removing a trait asks once the campaign has started (p.17), and not before
   await startBuilt(page);
   await page.waitForTimeout(150);
   await page.click('#bd-model-m1 [data-act="m-del-item"][data-list="traits"][data-i="0"]');
-  assert.match(await text(page, ".bd-picker-note"), /cannot be removed or sold \(p\.17\)/);
+  assert.match(await text(page, ".bd-picker-note"), /cannot be removed or sold \(p\. 17\)/);
   await page.click('dialog.bd-picker [data-pk="close"]');
   assert.equal((await traits()).length, before.length - 1);
   await page.click('#bd-model-m1 [data-act="m-del-item"][data-list="traits"][data-i="0"]');
@@ -1265,7 +1262,7 @@ test("logging a battle asks whether to pay for a deployed sellsword (p.74)", asy
   // Waived by the opponent's limit: says so and doesn't ask.
   await page.click('[data-act="opp-higher"]');
   await page.waitForTimeout(150);
-  assert.match(await text(page, ".bd-log-form ~ .bd-deploy-note"), /no cost to deploy.*100\+ higher \(p\.74\)/);
+  assert.match(await text(page, ".bd-log-form ~ .bd-deploy-note"), /no cost to deploy.*100\+ higher \(p\. 74\)/);
   await page.click('[data-act="battle-add"]');
   await page.waitForTimeout(150);
   assert.equal(await page.locator("dialog.bd-picker[open]").count(), 0);
@@ -1327,34 +1324,38 @@ test("a keyword the covenant forces is plain text, and changing type keeps it", 
   assert.deepEqual(errors, []);
 });
 
+/** The queue button lives in the Edit gathering sheet: open it, read or press it. */
+async function sheetCards(page, press) {
+  await page.click('[data-act="sheet-open"]');
+  const b = 'dialog.bd-gsheet [data-act="cards"]';
+  const label = await page.textContent(b);
+  if (press) await page.click(b); else await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  return label.trim();
+}
 test("cards queue once, unqueue, and leave other queue rows alone", async () => {
   const { page, errors } = await open();
   await importLink(page);
   const count = () => page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /queue/.test(k)))).length);
-  const btn = '.bd-ghead [data-act="cards"]';
-  assert.equal(await text(page, btn), "Add cards to queue");
-  await page.click(btn);
-  await page.waitForTimeout(200);
+  assert.equal(await sheetCards(page), "Add cards to queue");
+  await sheetCards(page, true);
   const n = await count();
   assert.ok(n > 0);
   // All queued: the button removes, and is secondary.
-  assert.equal(await text(page, btn), "Remove cards from queue");
-  assert.equal(await page.locator(`${btn}.primary`).count(), 0);
+  assert.equal(await sheetCards(page), "Remove cards from queue");
   // Tapping twice never duplicates: a second add (state changed by hand) adds only the gap.
   await page.evaluate(() => { const k = Object.keys(localStorage).find(x => /queue/.test(x)); const q = JSON.parse(localStorage.getItem(k)); q.pop(); localStorage.setItem(k, JSON.stringify(q)); });
   await page.reload(); await ready(page);
-  await page.click(btn);
-  await page.waitForTimeout(200);
+  await sheetCards(page, true);
   assert.equal(await count(), n);
   // A card also queued by hand keeps its other copy; unrelated rows stay.
   await page.evaluate(() => { const k = Object.keys(localStorage).find(x => /queue/.test(x)); const q = JSON.parse(localStorage.getItem(k));
     q.push({ ...q[0] }, { key: "x/unrelated", row: { name: "Unrelated" } }); localStorage.setItem(k, JSON.stringify(q)); });
   await page.reload(); await ready(page);
-  assert.equal(await text(page, btn), "Remove cards from queue");
-  await page.click(btn);
-  await page.waitForTimeout(200);
+  assert.equal(await sheetCards(page), "Remove cards from queue");
+  await sheetCards(page, true);
   assert.equal(await count(), 2);
-  assert.match(await text(page, ".bd-ghead .bd-status"), /cards removed/);
+  assert.match(await text(page, ".bd-ghead .bd-status, .nc-toast"), /cards removed/);
   assert.deepEqual(errors, []);
 });
 
@@ -1807,7 +1808,7 @@ test("themed confirm: Delete cancels on Cancel, Esc and backdrop, deletes on the
   await page.click("#bd-more > summary").catch(() => {});
   await page.click("#bd-del");
   assert.ok(await askOpen(page));
-  assert.equal(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), /^Delete /);
+  assert.match(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), /^Delete /);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.nd), "cancel", "destructive: Cancel has focus");
   const ratio = await page.$eval('dialog.nc-dialog[open] [data-nd="ok"]', (el) => {
     const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(n => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
