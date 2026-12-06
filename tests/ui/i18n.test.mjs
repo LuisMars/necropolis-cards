@@ -8,6 +8,7 @@
  */
 
 import { test, before, after } from "node:test";
+import { freePort } from "./free-port.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -15,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PORT = 8768;
+const PORT = Number(process.env.NC_TEST_PORT) || await freePort();
 const URL_ = `http://localhost:${PORT}/`;
 const EXPORT = readFileSync(new URL("../fixtures/companion-export.json", import.meta.url), "utf8");
 

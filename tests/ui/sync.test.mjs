@@ -5,6 +5,7 @@
  */
 
 import { test, before, after } from "node:test";
+import { freePort } from "./free-port.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,7 @@ import { chromium } from "playwright";
 import { createFakeCouch } from "../fake-couch.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PORT = 8770;
+const PORT = Number(process.env.NC_TEST_PORT) || await freePort();
 const URL_ = `http://localhost:${PORT}/`;
 const SERVER = "https://couch.luismars.com";
 const PW = "a long password";

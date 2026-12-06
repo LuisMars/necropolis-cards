@@ -26,7 +26,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
   ".ico": "image/x-icon", ".ttf": "font/ttf", ".woff2": "font/woff2" };
 
 /** A tiny static server we can stop (for the offline test). */
-function serve(dir, port) {
+function serve(dir) {
   const sockets = new Set();
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -37,8 +37,10 @@ function serve(dir, port) {
     res.end(readFileSync(file));
   });
   server.on("connection", (s) => { sockets.add(s); s.on("close", () => sockets.delete(s)); });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({
-    url: `http://localhost:${port}/`,
+  // port 0: the OS picks a free one, so this never clashes with a preview server
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({
+    port: server.address().port,
+    url: `http://localhost:${server.address().port}/`,
     stop: () => new Promise((r) => { for (const s of sockets) s.destroy(); server.close(r); }),
   })));
 }
@@ -64,7 +66,7 @@ const cacheKeys = (page) => page.evaluate(() => caches.keys());
 /* ---- manifest ------------------------------------------------------------ */
 
 test("the manifest is linked, valid, and its icons load", async () => {
-  const srv = await serve(WEB, 8781);
+  const srv = await serve(WEB);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -95,7 +97,7 @@ test("the manifest is linked, valid, and its icons load", async () => {
 /* ---- first install, offline ---------------------------------------------- */
 
 test("first install does not reload; after it the app works fully offline", async () => {
-  const srv = await serve(WEB, 8782);
+  const srv = await serve(WEB);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -141,7 +143,7 @@ test("first install does not reload; after it the app works fully offline", asyn
 
 test("an update waits behind a notice, keeps typed data, and Update reloads once", async () => {
   const dir = copyWeb(); temps.push(dir);
-  const srv = await serve(dir, 8783);
+  const srv = await serve(dir);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -207,7 +209,7 @@ test("an update waits behind a notice, keeps typed data, and Update reloads once
 test("a tab opened on the first install still reloads when Update is pressed later", async () => {
   const dir = copyWeb(); temps.push(dir);
   bundleSw(dir);
-  const srv = await serve(dir, 8786);
+  const srv = await serve(dir);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -232,7 +234,7 @@ test("a tab opened on the first install still reloads when Update is pressed lat
 });
 
 test("other pages are not replaced by the app, and fall back to it only offline", async () => {
-  const srv = await serve(WEB, 8787);
+  const srv = await serve(WEB);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -254,7 +256,7 @@ test("other pages are not replaced by the app, and fall back to it only offline"
 
 test("Settings > Check for updates reports checking, up to date, available and offline", async () => {
   const dir = copyWeb(); temps.push(dir);
-  const srv = await serve(dir, 8784);
+  const srv = await serve(dir);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -303,7 +305,7 @@ test("Settings > Check for updates reports checking, up to date, available and o
 /* ---- sync server ---------------------------------------------------------- */
 
 test("sync server requests are never answered from the cache or stored", async () => {
-  const srv = await serve(WEB, 8785);
+  const srv = await serve(WEB);
   const ctx = await browser.newContext();
   let hits = 0;
   await ctx.route(`${COUCH}/**`, (route) => {
@@ -373,7 +375,7 @@ test("sw.js lists what the app needs offline and its version tracks every precac
 test("without sw.js the app still runs with no errors", async () => {
   const dir = copyWeb(); temps.push(dir);
   rmSync(join(dir, "sw.js"));
-  const srv = await serve(dir, 8786);
+  const srv = await serve(dir);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -389,7 +391,7 @@ test("without sw.js the app still runs with no errors", async () => {
 
 test("the kill switch template removes the worker and its caches", async () => {
   const dir = copyWeb(); temps.push(dir);
-  const srv = await serve(dir, 8787);
+  const srv = await serve(dir);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -422,7 +424,7 @@ test("the kill switch template removes the worker and its caches", async () => {
 /* ---- install action in Settings ------------------------------------------- */
 
 test("Settings offers Install app after a beforeinstallprompt and hides it once installed", async () => {
-  const srv = await serve(WEB, 8789);
+  const srv = await serve(WEB);
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -459,7 +461,7 @@ test("Settings offers Install app after a beforeinstallprompt and hides it once 
 });
 
 test("iOS Safari gets a hint and no button; an installed app shows nothing", async () => {
-  const srv = await serve(WEB, 8790);
+  const srv = await serve(WEB);
   const ios = await browser.newContext({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
   try {
     const page = await ios.newPage();
@@ -479,7 +481,7 @@ test("iOS Safari gets a hint and no button; an installed app shows nothing", asy
 });
 
 test("with service workers blocked the app runs without errors and Settings still works", async () => {
-  const srv = await serve(WEB, 8787);
+  const srv = await serve(WEB);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   try {
     const page = await ctx.newPage();

@@ -3,13 +3,14 @@
  * stat rows, phone jump row, first-visit covenant buttons, phone bottom bar.
  */
 import { test, before, after } from "node:test";
+import { freePort } from "./free-port.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PORT = Number(process.env.NC_TEST_PORT) || 8772;
+const PORT = Number(process.env.NC_TEST_PORT) || await freePort();
 const URL_ = `http://localhost:${PORT}/`;
 const LINK = "c1;pl0,a1,tc2,tb6,sn0,sn3,sn1,sb3,sb1;pm4,a1,ewm8;pm3,a1,ewm1;pm1,a1,ewm4,ea0;pm1,a1,ewm4,ea0;pm5,a1,twu8,ewm8";
 const PHONE = { width: 390, height: 800 };
