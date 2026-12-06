@@ -409,7 +409,6 @@ textarea.json-in { resize: vertical; }
 .bd-prose { font-size: var(--fs-s); }
 /* The mana split is three inputs side by side: give it the full row. */
 .bd-lists .bd-list:has(.bd-mana) { grid-column: 1 / -1; }
-.bd-model-foot button[data-act="m-up"], .bd-model-foot button[data-act="m-down"] { font-size: var(--fs-xl); min-width: var(--nc-target); }
 .bd-item {
   display: inline-flex; align-items: center; gap: 2px;
   background: var(--panel); border-radius: 0; padding: 2px 0 2px var(--s2); font-size: var(--fs-s);
@@ -425,8 +424,6 @@ textarea.json-in { resize: vertical; }
 .bd-mana { display: inline-flex; gap: var(--s3); flex-wrap: wrap; }
 .bd-mana label { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-s); color: var(--muted); }
 #bd-body .bd-mana input { width: 3.6em; }
-.bd-model-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); }
-.bd-model-foot .spacer { flex: 1; }
 button.link.danger:hover, button.secondary.danger:hover { color: var(--bad); }
 .bd-add-model { padding: var(--s3) 0 0; }
 @keyframes bd-flash { 0%, 30% { background: var(--nc-warning-bg); } 100% { background: transparent; } }

@@ -100,6 +100,8 @@ const UI = {
   damage:         ["Damage", "Daño"],
   expandList:     ["Expand {section} of {name}", "Expandir {section} de {name}"],
   countOf:        ["{n} of {total}", "{n} de {total}"],
+  expandAll:    ["Expand all", "Expandir todo"],
+  collapseAll:  ["Collapse all", "Contraer todo"],
   noneYet:      ["None yet", "Ninguno aún"],
   filterOptions:  ["Type to filter…", "Escribe para filtrar…"],
   pick_traits:    ["Add a trait to {model}", "Añadir un rasgo a {model}"],

@@ -36,8 +36,8 @@
   button.secondary,header.app button.print-btn.quiet{color:var(--nc-bone);background:transparent;border:2px solid var(--nc-line)}
   button.secondary:hover,header.app button.print-btn.quiet:hover{background:var(--nc-hover);border-color:var(--nc-bone)}
   /* Third weight: words only; the underline appears on hover and focus. */
-  button.quiet:not(.print-btn),.bd-model-foot button.secondary:is([data-act="m-up"],[data-act="m-down"],[data-act="m-remove"]){color:var(--nc-secondary);background:transparent;border:0;padding:var(--s2) var(--s3);min-height:var(--nc-target);min-width:var(--nc-target);font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;cursor:pointer}
-  button.quiet:not(.print-btn):hover,button.quiet:not(.print-btn):focus-visible,.bd-model-foot button.secondary:is([data-act="m-up"],[data-act="m-down"],[data-act="m-remove"]):hover{color:var(--nc-bone);text-decoration:underline;text-underline-offset:3px}
+  button.quiet:not(.print-btn){color:var(--nc-secondary);background:transparent;border:0;padding:var(--s2) var(--s3);min-height:var(--nc-target);min-width:var(--nc-target);font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;cursor:pointer}
+  button.quiet:not(.print-btn):hover,button.quiet:not(.print-btn):focus-visible{color:var(--nc-bone);text-decoration:underline;text-underline-offset:3px}
   button.primary,header.app button.print-btn:not(.quiet){box-shadow:3px 3px 0 var(--nc-line-soft)}
   button.primary:active,header.app button.print-btn:not(.quiet):active{box-shadow:none;transform:translate(3px,3px)}
   #bd-body select,.bd-toolbar select,.lib-toolbar select,header.app .lang-picker select,.print-toolbar select,

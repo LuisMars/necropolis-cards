@@ -345,8 +345,6 @@
 
   @media (max-width:540px){
     header.app{position:static}
-    .bd-model-foot .spacer{display:none}
-    .bd-model-foot button[data-act="m-remove"]{margin-left:auto}
     #bd-body .bd-wizard{padding:var(--s3) var(--s3) var(--s3)}
     .bd-fold-body{padding:0 var(--s3) var(--s3)}
     .bd-fold > summary{padding:var(--s3)}
@@ -459,7 +457,6 @@
     background:transparent;border:1px dashed var(--nc-line);color:var(--nc-secondary);
   }
   @media (hover:hover){#bd-body .bd-add-btn:hover{background:var(--nc-hover);border-style:solid;color:var(--nc-bone)}}
-  .bd-model-foot{margin-top:var(--s3)}
   .bd-list .bd-mana{display:flex;flex-direction:column;align-items:stretch;gap:2px}
   /* Desktop: Mana has the whole row, so its three rows sit side by side. */
   @media (min-width:541px){
@@ -596,7 +593,6 @@
   #bd-body .bd-add-btn{display:inline-flex;align-items:center;gap:var(--s1)}
   #bd-body .bd-add-btn .nc-icon{margin:0;width:1em;height:1em}
   .bd-item button .nc-icon{width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
-  .bd-model-foot button .nc-icon{width:var(--ic-m);height:var(--ic-m);vertical-align:-3px}
   .bd-picker-searchbox{position:relative}
   .bd-picker-searchbox > .nc-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--nc-muted);pointer-events:none}
   .bd-picker-searchbox .bd-picker-search{padding-left:var(--s6)}
@@ -1348,4 +1344,27 @@
   .bd-gsheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
   .bd-gsheet-actions button.link,.bd-gsheet .bd-hint button.link{min-height:44px;padding:0 var(--s1)}
   .bd-gsheet .bd-picker-head .quiet{min-width:var(--nc-target);min-height:var(--nc-target)}
+}
+
+@media screen {
+  /* K2: models start folded, one open at a time; the open editor is one
+     column. Each list is a section on a rule; its rows span the width with
+     the cost in one right-aligned column; an empty list is one line. */
+  .bd-lists{flex-direction:column;flex-wrap:nowrap;gap:0;margin:var(--s2) 0 0}
+  .bd-lists > .bd-list{flex:none}
+  #bd-body .bd-model .bd-list{padding:var(--s2) 0}
+  .bd-model .bd-list .bd-items{flex-direction:column;align-items:stretch;gap:0}
+  .bd-model .bd-list .bd-item{display:flex;width:100%;box-sizing:border-box;background:transparent;border:0;
+    border-bottom:1px solid var(--nc-line-soft);padding:0 0 0 var(--s2);min-height:var(--nc-target-sm)}
+  .bd-model .bd-list .bd-item > small:not(.bd-bonus){margin-left:auto;min-width:2.5em;text-align:right}
+  .bd-model .bd-list .bd-item .bd-term{flex:1 1 0;display:flex;align-items:center;gap:var(--s2);text-align:left;min-width:0}
+  .bd-model .bd-list .bd-item .bd-term small{margin-left:auto;min-width:2.5em;text-align:right}
+  .bd-model .bd-list .bd-item:not(.has-rule) > button{margin-left:var(--s2)}
+  .bd-model .bd-list .bd-item.has-rule.open{flex:none}
+  #bd-body .bd-model .bd-list.empty{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+  .bd-list.empty .bd-list-body{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);flex:1 1 auto}
+  .bd-list.empty .bd-items{flex:0 0 auto}
+  .bd-type-h{font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
+  .bd-listtools{margin:0 0 var(--s2);text-align:right}
+  .bd-listtools button.link{min-height:var(--nc-target-sm)}
 }

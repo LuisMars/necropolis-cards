@@ -69,6 +69,12 @@ async function importLink(page) {
   await page.fill("#json-in", LINK);
   await page.click("#load-warband-btn");
   await page.waitForTimeout(300);
+  await expandAll(page);
+}
+/** Models start folded; the old all-open view is the "Expand all" action. */
+async function expandAll(page) {
+  const b = page.locator('[data-act="fold-all"]');
+  if (await b.count() && /Expand all/.test(await b.textContent())) { await b.click(); await page.waitForTimeout(100); }
 }
 /** Add an item through a list's "+ Add …" picker, then close it. */
 async function pick(page, uid, list, value) {
@@ -1501,7 +1507,7 @@ test("a model card and a list fold and unfold; the state survives an edit and a 
   await page.click('[data-act="fold"][data-uid="m1"][data-sec="model"]');
   assert.equal(await page.locator('#bd-model-m1 [data-sec="traits"]').getAttribute("aria-expanded"), "false");
   await page.click('[data-act="fold"][data-uid="m1"][data-sec="traits"]');
-  assert.equal(await stored(page, FOLD_KEY), null, "empty entries are cleaned up");
+  assert.ok(!((await stored(page, FOLD_KEY)) || "").includes("traits"), "empty section entries are cleaned up");
 
   // Export and backup have no fold data (folds are set again first).
   await page.click('[data-act="fold"][data-uid="m1"][data-sec="model"]');
@@ -1543,6 +1549,7 @@ test("a folded card and list still show their warnings; a list jump unfolds the 
   }
 
   // Adding to a folded list opens it.
+  await expandAll(page);                                   // opening a card folded the others
   await page.click(`[data-act="fold"][data-uid="m3"][data-sec="armour"]`);
   assert.equal(await page.locator("#bd-sec-m3-armour").isHidden(), true);
   assert.equal(await page.locator("#bd-model-m3 .bd-list.folded .bd-fold-warn").count(), 1, "folded list keeps its warning");

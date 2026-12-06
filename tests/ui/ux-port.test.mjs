@@ -42,6 +42,12 @@ async function importLink(page) {
   await page.fill("#json-in", LINK);
   await page.click("#load-warband-btn");
   await page.waitForSelector(".bd-bar");
+  await expandAll(page);
+}
+/** Models start folded; the old all-open view is the "Expand all" action. */
+async function expandAll(page) {
+  const b = page.locator('[data-act="fold-all"]');
+  if (await b.count() && /Expand all/.test(await b.textContent())) { await b.click(); await page.waitForTimeout(100); }
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -189,6 +195,7 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     });
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#bd-body > *"));
+    await expandAll(page);
     assert.match(await keyword(), /Bone/);
     const hp = () => page.locator("[id^=bd-model-]").first().innerText();
     const before = await hp();

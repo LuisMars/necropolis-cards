@@ -44,7 +44,7 @@ import {
 } from "./builder/campaign.js";
 import { loadSample } from "./import.js";
 import { ruleLines, openKey } from "./builder/rulehelp.js";
-import { isFolded, setFolded, forgetFolds } from "./builder-fold.js";
+import { isFolded, setFolded, forgetFolds, openOnly } from "./builder-fold.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
 import { campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
 import { bazaarChange, bazaarClick } from "./builder-bazaar.js";
@@ -356,6 +356,7 @@ function onChange_(e) {
   if (act === "roster-boxes") { hooks.setRosterBoxes?.(el.checked); return; }
   if (act === "roster-skip") { hooks.setRosterSkip?.(el.checked); return; }
   edit(g => {
+    const was = new Set(g.models.map(x => x.uid));
     if (act.startsWith("ab-")) { abBegin(g); abPreview = null; }
     if (afterBattleChange(act, el, g) || bazaarChange(act, el, g) || campaignChange(act, el, g)) return;
     const m = uid ? findModel(g, uid) : null;
@@ -369,6 +370,8 @@ function onChange_(e) {
         // In a campaign a new minion is recruited at the Bazaar price (p.72).
         if (campaignStarted(g) && categoryOf(v) === "minions") recruit(g, catalog(), v);
         else addModel(g, v);
+        // The model just added is the one open card.
+        openOnly(g.models.find(x => !was.has(x.uid))?.uid, g.models.map(x => x.uid));
         break;
       case "m-name":     m.name = v.trim(); break;
       case "m-profile":  changeProfile(g, m, v); break;
@@ -465,7 +468,17 @@ function onClick(e) {
       return;
     case "view":    goView(el.dataset.view); return;
     case "rule":    { const k = el.dataset.rk; if (openRules.has(k)) openRules.delete(k); else openRules.add(k); renderBuilder(); return; }
-    case "fold":    setFolded(uid, el.dataset.sec, el.getAttribute("aria-expanded") === "true"); renderBuilder(); return;
+    case "fold": {
+      const opening = el.getAttribute("aria-expanded") !== "true";
+      if (el.dataset.sec === "model" && opening && g) openOnly(uid, g.models.map(m => m.uid));
+      else setFolded(uid, el.dataset.sec, !opening);
+      renderBuilder(); return;
+    }
+    case "fold-all": {
+      const some = g.models.some(m => isFolded(m.uid, "model"));
+      for (const m of g.models) setFolded(m.uid, "model", !some);
+      renderBuilder(); return;
+    }
     case "t-open":  toggleTreasure(el.dataset.tid); renderBuilder(); return;
     case "import":  $importBtn.click(); return;
     case "open-queue": hooks.navigate?.("cards/queue"); return;
@@ -789,6 +802,7 @@ function draw() {
       <div class="bd-layout">
         <div class="bd-main">
           ${campaignStarted(g) ? `<p class="bd-hint">${esc(L("campaignShop"))}</p>` : ""}
+          ${g.models.length > 1 ? `<p class="bd-listtools"><button type="button" class="link" data-act="fold-all" data-fid="fold-all">${esc(L(g.models.some(m => isFolded(m.uid, "model")) ? "expandAll" : "collapseAll"))}</button></p>` : ""}
           ${g.models.length ? g.models.map((m, i) => modelHtml(g, m, ev.models[i], i)).join("") : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
         </div>
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
@@ -1111,7 +1125,7 @@ function gotoModel(uid) {
   if (view !== "gathering") { goView("gathering"); renderBuilder(); }
   const card = document.getElementById(`bd-model-${uid}`);
   if (!card) return;
-  if (isFolded(uid, "model")) { setFolded(uid, "model", false); renderBuilder(); return gotoModel(uid); }
+  if (isFolded(uid, "model")) { openOnly(uid, working().models.map(m => m.uid)); renderBuilder(); return gotoModel(uid); }
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   card.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
   card.focus({ preventScroll: true });
@@ -1180,10 +1194,10 @@ function modelHtml(g, m, e, idx) {
   const name = m.name && !sameAsType(m.name, typeName) ? m.name : typeName;
   // A list folds under its heading, which then shows how many it holds and
   // how many rule warnings are inside; the body stays in the page, hidden.
-  const list = (sec, title, body, extra = "", count = "") => {
+  const list = (sec, title, body, extra = "", count = "", empty = false) => {
     const folded = isFolded(m.uid, sec);
     const warns = e.warnings.filter(w => warnField(m, w) === sec).length;
-    return `<div class="bd-list${folded ? " folded" : ""}"><h4>` +
+    return `<div class="bd-list${folded ? " folded" : ""}${empty ? " empty" : ""}"><h4>` +
       foldButton({ uid, sec, folded, label: fill(L(folded ? "expandList" : "collapseList"), { section: title, name }),
         text: esc(title), summary: folded ? `<span class="bd-fold-n">${esc(count)}</span>${warnBadge(warns)}` : "" }) + `</h4>` +
       `<div class="bd-list-body" id="bd-sec-${uid}-${sec}"${folded ? " hidden" : ""}><div class="bd-items">${body}</div>${extra}</div></div>`;
@@ -1195,7 +1209,7 @@ function modelHtml(g, m, e, idx) {
     lists = ADD_LISTS.filter(l => leader || !l.leader).map(l => l.list === "mana"
       ? list("mana", L("mana"), manaHtml(m, e.mana), inline("mana"),
           fill(L("countOf"), { n: AFFINITIES.reduce((n, a) => n + (Number(m.mana?.[a]) || 0), 0), total: e.mana }))
-      : list(l.list, L(l.list), chipsHtml(m, l.list, g), inline(l.list) + addButtonHtml(m, l), String((m[l.list] || []).length)));
+      : list(l.list, L(l.list), chipsHtml(m, l.list, g), inline(l.list) + addButtonHtml(m, l), String((m[l.list] || []).length), !(m[l.list] || []).length));
   }
   const folded = isFolded(m.uid, "model");
   const wn = e.warnings.length;
@@ -1215,6 +1229,7 @@ function modelHtml(g, m, e, idx) {
           <input type="text" class="bd-model-name" data-act="m-name" data-uid="${uid}" data-fid="${uid}-name"
                  value="${esc(sameAsType(m.name, typeName) ? "" : m.name || "")}" placeholder="${esc(typeName)}" aria-label="${esc(L("modelName"))}">
           <div class="bd-model-type">
+            ${sw ? "" : `<span class="bd-type-h">${esc(L("modelType"))}</span>`}
             ${sw ? `<span class="bd-type">${esc(typeName)}, ${esc(L("sellsword").toLowerCase())}</span>`
                  : `<select data-act="m-profile" data-uid="${uid}" data-fid="${uid}-profile" aria-label="${esc(L("modelType"))}">
                       <optgroup label="${esc(L("leaders"))}">${profiles("leaders")}</optgroup>
