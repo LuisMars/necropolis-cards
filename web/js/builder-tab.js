@@ -40,7 +40,7 @@ import { categoryOf, slug } from "./builder/catalog.js";
 import { describe, describeAffinityChanges, covenantReason, label, itemName, plural, fill } from "./builder/messages.js";
 import {
   ensureCampaign, buyGear, sellGear, discardGear, recruitPrice, recruit, record, stashGear, takeGear, channelBonuses, startingWeapon,
-  weaponLocked, buyPrice, deployCosts, payDeployment, startAfterBattle,
+  weaponLocked, carriedBy, dismissModel, buyPrice, deployCosts, payDeployment, startAfterBattle,
 } from "./builder/campaign.js";
 import { loadSample } from "./import.js";
 import { ruleLines, openKey } from "./builder/rulehelp.js";
@@ -506,12 +506,16 @@ function onClick(e) {
       const m = g && findModel(g, uid);
       if (!m) break;
       const who = m.name || itemName(catalog(), m.profile, lang());
-      confirmDialog(fill(L("confirmRemoveModel"), { name: who }), { okLabel: L("removeModel"), danger: true }).then((ok) => {
+      const carried = campaignStarted(g) ? carriedBy(m) : { treasures: [], gear: [] };
+      const moved = [...carried.treasures, ...carried.gear.map(e => e.key)].map(k => itemName(catalog(), k, lang()));
+      const text = fill(L("confirmRemoveModel"), { name: who }) +
+        (moved.length ? " " + fill(L("confirmRemoveCarried"), { items: moved.join(", ") }) : "");
+      confirmDialog(text, { okLabel: L("removeModel"), danger: true }).then((ok) => {
         if (!ok || working()?.id !== g.id || !findModel(working(), uid)) return;
         edit(g => {
           const m = findModel(g, uid);
-          if (campaignStarted(g)) record(g, "dismiss", { item: m.profile, uid });
-          g.models = g.models.filter(x => x.uid !== uid);
+          if (campaignStarted(g)) dismissModel(g, catalog(), uid);
+          else g.models = g.models.filter(x => x.uid !== uid);
         });
         forgetFolds(uid);
       });

@@ -74,6 +74,8 @@ const UI = {
   moveDown:       ["Move down", "Bajar"],
   removeModel:    ["Remove", "Quitar"],
   confirmRemoveModel: ["Remove {name} from this gathering?", "¿Quitar a {name} de este Séquito?"],
+  confirmRemoveCarried: ["Its treasures and gear ({items}) go to the stash.", "Sus tesoros y su equipo ({items}) pasan al almacén."],
+  sellswordFixed: ["A sellsword's armaments are fixed (pp.74-76).", "Los armamentos de un mercenario son fijos (pp. 74-76)."],
   addTrait:       ["Add trait", "Añadir rasgo"],
   addSpell:       ["Add spell", "Añadir hechizo"],
   addWeapon:      ["Add weapon", "Añadir arma"],

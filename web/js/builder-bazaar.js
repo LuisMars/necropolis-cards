@@ -21,7 +21,7 @@ import { label, itemName } from "./builder/messages.js";
 import {
   ensureCampaign, buyGear, buyPrice, recruit, recruitPrice, sellGear, sellValue, sellTreasure,
   soulBinder, tombRobber, hasAlchemy, buyAlchemy, price, rollScenarioPart, canRerollOmen,
-  rollTreasure, treasureTable, weaponLocked,
+  rollTreasure, treasureTable, weaponLocked, canBuyGear,
 } from "./builder/campaign.js";
 import { maladiesOf } from "./builder/ledger.js";
 
@@ -40,7 +40,7 @@ export const val = (id) => document.getElementById(id)?.value ?? "";
 export function select(id, opts, current, { act = "", attrs = "", empty = null, label = "" } = {}) {
   return `<select id="${id}"${act ? ` data-act="${act}"` : ""}${label ? ` aria-label="${esc(label)}"` : ""}${attrs}>` +
     (empty != null ? `<option value="">${esc(empty)}</option>` : "") +
-    opts.map(([v, t]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(t)}</option>`).join("") + `</select>`;
+    opts.map(([v, t, why]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}${why ? ` disabled title="${esc(why)}"` : ""}>${esc(t)}</option>`).join("") + `</select>`;
 }
 /** The rows of a category as select options. */
 export const opts = (cat) => rows(cat).map(([k, r]) => [k, pickField(r, "name", lang())]);
@@ -103,6 +103,8 @@ export function bazaarPanel(g) {
   const locs = Object.fromEntries((catalog().rules.bazaar?.locations || []).map(l => [l.key, l]));
   const text = (k) => `<p class="bd-hint">${esc(pickField(locs[k] || {}, "effect", lang()))}</p>`;
   const models = g.models.map(m => [m.uid, modelTitle(m)]);
+  // A sellsword's armaments are fixed (pp.74-76): greyed out for gear, with the reason.
+  const buyers = g.models.map(m => canBuyGear(m) ? [m.uid, modelTitle(m)] : [m.uid, `${modelTitle(m)} (${L("sellswordFixed")})`, L("sellswordFixed")]);
 
   // Markets: buy gear, recruit, sell gear and treasures.
   // Thrown weapons are Miscellaneous Equipment (p.41).
@@ -149,7 +151,7 @@ export function bazaarPanel(g) {
 
   return { title: esc(L("bazaarT")), body: `
     <h4>${esc(L("markets"))}</h4>${text("markets")}
-    <div class="bd-inline">${select("ab-buy-item", gear, null, { label: L("itemToBuy") })} ${esc(L("forModel"))} ${select("ab-buy-model", models, null, { label: L("buyFor") })}
+    <div class="bd-inline">${select("ab-buy-item", gear, null, { label: L("itemToBuy") })} ${esc(L("forModel"))} ${select("ab-buy-model", buyers, null, { label: L("buyFor") })}
       <button type="button" class="secondary" data-act="ab-buy">${esc(L("buyGear"))}</button></div>
     <div class="bd-inline">${select("ab-recruit-key", recruits, null, { label: L("minionToRecruit") })}
       <button type="button" class="secondary" data-act="ab-recruit">${esc(L("recruit"))}</button></div>
