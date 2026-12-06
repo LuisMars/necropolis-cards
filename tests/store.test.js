@@ -32,3 +32,18 @@ test("survives corrupt storage", () => {
   storage.setItem("necropolis-builder-gatherings-v1", "{not json");
   assert.deepEqual(createStore(storage).list(), []);
 });
+
+test("a deleted gathering saved again comes back, clears its tombstone and is newer than it", async () => {
+  const store = createStore(memoryStorage());
+  const g = store.save(newGathering({ name: "Keep" }));
+  store.save(newGathering({ name: "Other" }));
+  const saved = store.get(g.id);
+  store.remove(g.id);
+  const dead = store.tombstones()[g.id];
+  assert.ok(dead > 0);
+  await new Promise(r => setTimeout(r, 3));
+  store.save(saved);
+  assert.equal(store.get(g.id).name, "Keep");
+  assert.equal(store.tombstones()[g.id], undefined);
+  assert.ok(store.updatedAt(g.id) > dead);
+});

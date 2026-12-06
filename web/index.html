@@ -22,8 +22,9 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
 <header class="app">
-  <h1 class="brand">Necropolis</h1>
+  <h1 class="brand"><a href="#gatherings" data-i18n-aria-label="brandHome" aria-label="Necropolis, home">Necropolis</a></h1>
   <nav class="tabs" id="main-nav" aria-label="Main">
     <span class="nav-item" data-dest="gatherings">
       <a class="nav-dest" href="#gatherings" data-dest="gatherings">Gatherings</a>
@@ -115,7 +116,7 @@
   </div>
 </dialog>
 
-<main>
+<main id="main" tabindex="-1">
 
   <section class="tab" data-tab="builder">
     <div class="bd-toolbar">

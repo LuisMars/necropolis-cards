@@ -27,6 +27,7 @@ import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
+import { showToast } from "./toast.js";
 import { pushUndo, popUndo, canUndo, clearUndo } from "./builder/undo.js";
 import { applyPayload, payloadCards } from "./import.js";
 import { evaluate, campaignStarted, AFFINITIES, allowedAffinities as allowedFor, forcedAffinity, covenantAllows, applyForcedAffinities, lockMana } from "./builder/rules.js";
@@ -148,9 +149,17 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
     store.save({ ...structuredClone(g), id: newGathering().id, name: `${g.name || L("untitled")} ${L("copySuffix")}` });
     renderBuilder();
   });
-  $delBtn.addEventListener("click", async () => {
+  $delBtn.addEventListener("click", () => {
     const g = store.current();
-    if (g && await confirmDialog(L("confirmDelete"), { okLabel: L("delete"), danger: true }) && store.current()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder(); }
+    if (!g) return;
+    // No confirm: the toast's Undo puts the gathering (and its draft) back.
+    const saved = store.get(g.id), draft = drafts.get(g.id);
+    clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder();
+    showToast(L("gatheringDeleted"), { action: L("undo"), onAction: () => {
+      if (saved) store.save(saved);
+      if (draft) drafts.set(draft);
+      renderBuilder();
+    } });
   });
   // The ⋯ menu closes on a choice, on Escape and on a tap outside it.
   const $more = document.getElementById("bd-more");

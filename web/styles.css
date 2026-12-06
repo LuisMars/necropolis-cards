@@ -97,6 +97,13 @@ header.app {
   position: sticky; top: 0; z-index: 10;
 }
 header.app h1 { margin: 0; line-height: 1; }
+header.app h1 a { color: inherit; text-decoration: none; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 14px; background: var(--paper, #fff); color: inherit; border: 2px solid currentColor; }
+.skip-link:focus { top: 8px; }
+main:focus { outline: none; }
+.nc-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90; display: flex; gap: 12px; align-items: center; padding: 8px 8px 8px 16px; background: var(--paper, #fff); color: inherit; border: 2px solid currentColor; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.nc-toast button { min-height: 44px; min-width: 44px; cursor: pointer; }
+@media print { .nc-toast, .skip-link { display: none; } }
 /* Two destinations. Each is a link (aria-current="page" on the open one);
  * Cards carries the print-queue count as a second link beside it. The open
  * one is marked by its border and raised background (design-v5.css). */
