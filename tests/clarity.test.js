@@ -180,6 +180,8 @@ test("C1: the header Print is outlined except in the print queue", () => {
 });
 test("C1: selected states are lines, not fills", () => {
   const css = read("../web/design-palettes.css");
-  assert.match(css, /html \.bd-views button\[aria-pressed="true"\][^}]*background:transparent/);
+  // One tab style: a bone bar under the selected tab, no fill, for every kind of tab.
+  assert.match(css, /\.bd-views,\.bd-crumbs,\.bd-picker-chips\) button\[aria-pressed="true"\][\s\S]*?\{\s*background:transparent;color:var\(--nc-bone\);border-bottom-color:var\(--nc-bone\)/);
+  assert.match(css, /nav\.tabs \.nav-item\.active\{\s*background:transparent/);
   assert.match(css, /html \.bd-nav-model\[aria-current="true"\]\{background:transparent/);
 });
