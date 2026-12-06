@@ -29,6 +29,19 @@
 1. Keep the card art, ink splatters, SVG templates, the fonts inside printed cards, the 63 × 88 mm size and the A4 layout unchanged. Don't copy a mock card into production; the gallery loads the real rendered card.
 2. Typefaces have fixed roles. **JSL Blackletter** is for the brand, the gathering's name, model names (as on their cards), the roster title and the cards. **Alegreya SC** is for other headings, labels and actions. **Alegreya** is for prose, numbers and field values.
 3. Palettes are tokens only (`--nc-*`, plus the legacy `--bg` … `--bad`), each with its own `color-scheme`. Success, warning and error must reach WCAG AA (4.5:1) as text, on their `-bg` and on every surface; the gallery's contrast table checks the palette in use. Keep them semantic, never decorative.
+4. Type and space use tokens, defined once in `web/design-v5.css` (plain `:root`, px values so print is unchanged). Never write a raw px font size or padding, margin or gap in app CSS; pick the nearest step.
+
+   | Type | Size | Use |
+   |---|---|---|
+   | `--fs-xs` | 13 | footers, tags, fine print |
+   | `--fs-s` | 15 | controls, labels, tabs, most chrome |
+   | `--fs-m` | 16 | body and prose |
+   | `--fs-l` | 18 | section heads, emphasised values |
+   | `--fs-xl` | 20 | sub-titles, panel heads |
+   | `--fs-2xl` | 24 | large values, dialog titles |
+   | `--fs-title` | 30 | gathering name, page title |
+
+   Space: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s5` 24, `--s6` 32 px. Touch targets stay `--nc-target` 44 (`-sm` 36, `-xs` 32). Sizes in mm (card and roster print) are not tokens.
 4. Don't pile decorative frames on editable panels. Card artwork can be ornate; the application chrome puts usable hierarchy, clear fields and visible state first.
 5. Keep `design-v5.css`, `design-palettes.css` and `select.css` within `@media screen`. Screen palettes must **never** recolour the card SVGs or affect the `@media print` styles. `tests/ui/print.test.mjs` compares the printed sheets and the roster pixel for pixel across every palette.
 6. Active states (tabs, view switches, chips, the current model) are a border plus a raised background. No underline, no inset shadow.

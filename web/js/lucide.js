@@ -3,7 +3,8 @@
  * ISC licence (web/icons/LICENSE-lucide.txt). Only the icons the app uses
  * are copied in, as their SVG children; regenerate from the package rather
  * than drawing new ones, so every icon keeps Lucide's 24px grid and 2px
- * stroke. Screen chrome only: the roster sheet's glyphs (icons.js) and the
+ * stroke; caps are squared and joins mitred to sit with the blackletter
+ * and the square-cornered cards. Screen chrome only: the roster sheet's glyphs (icons.js) and the
  * card SVGs are separate and printed.
  *
  *   icon("x")                      decorative: aria-hidden, the button names it
@@ -46,5 +47,5 @@ export function icon(name, { label } = {}) {
     ? `role="img" aria-label="${String(label).replace(/[&"<>]/g, c => `&#${c.charCodeAt(0)};`)}"`
     : `aria-hidden="true" focusable="false"`;
   return `<svg class="nc-icon nc-icon-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ` +
-    `stroke-linecap="round" stroke-linejoin="round" ${a11y}>${body}</svg>`;
+    `stroke-linecap="square" stroke-linejoin="miter" ${a11y}>${body}</svg>`;
 }
