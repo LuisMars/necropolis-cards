@@ -27,6 +27,7 @@ import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
+import { pushUndo, popUndo, canUndo, clearUndo } from "./builder/undo.js";
 import { applyPayload, payloadCards } from "./import.js";
 import { evaluate, campaignStarted, AFFINITIES, allowedAffinities as allowedFor, forcedAffinity, covenantAllows, applyForcedAffinities, lockMana } from "./builder/rules.js";
 import { newGathering, newModel } from "./builder/gathering.js";
@@ -96,6 +97,17 @@ const dirty = (g) => !!g && !!drafts.get(g.id) && !same(drafts.get(g.id), store.
 /** Does the gathering on screen have unsaved changes? (main.js: Print yields to Save.) */
 export const hasDraft = () => dirty(store.current());
 
+/** Step back one edit: the copy as it was before the latest change. */
+function undo() {
+  const cur = store.current();
+  if (!cur) return;
+  const prev = popUndo(cur.id, store.get(cur.id));
+  if (!prev) return;
+  keep(prev);
+  status = esc(L("undone"));
+  renderBuilder();
+}
+
 function keep(g) {
   status = "";   // "Changes saved", a copied link… no longer describe it
   // Back to exactly what is saved: no draft needed.
@@ -136,12 +148,21 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   });
   $delBtn.addEventListener("click", async () => {
     const g = store.current();
-    if (g && await confirmDialog(L("confirmDelete"), { okLabel: L("delete"), danger: true }) && store.current()?.id === g.id) { drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder(); }
+    if (g && await confirmDialog(L("confirmDelete"), { okLabel: L("delete"), danger: true }) && store.current()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder(); }
   });
   // The ⋯ menu closes on a choice, on Escape and on a tap outside it.
   const $more = document.getElementById("bd-more");
   $more.querySelector(".lib-more-panel").addEventListener("click", (e) => {
     if (e.target.closest("button")) $more.open = false;
+  });
+  // Ctrl/Cmd+Z undoes the last edit, unless the player is typing (native undo wins there).
+  document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable], dialog[open]")) return;
+    const cur = store.current();
+    if (!cur || !canUndo(cur.id, store.get(cur.id))) return;
+    e.preventDefault();
+    undo();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !$more.open) return;
@@ -202,6 +223,7 @@ function edit(fn, act = "") {
   // `cur` already shows the forced keywords, so a stored copy that needs correcting
   // doesn't turn into a draft by itself.
   if (sameForPlayer(g, cur)) { redraw(); return; }
+  pushUndo(cur.id, cur, store.get(cur.id));
   keep(g);
   redraw();
 }
@@ -341,6 +363,7 @@ function campaignAct(act, el, g, before = null) {
   if (handled) {
     setNotice(null);
     abPreview = null;
+    pushUndo(g.id, g, store.get(g.id));
     keep(clone);
     redraw();
   }
@@ -372,10 +395,11 @@ function onClick(e) {
     case "t-open":  toggleTreasure(el.dataset.tid); renderBuilder(); return;
     case "import":  $importBtn.click(); return;
     case "open-queue": hooks.navigate?.("cards/queue"); return;
-    case "save":    store.save(drafts.get(g.id)); drafts.remove(g.id); status = esc(L("saved")); renderBuilder(); return;
+    case "undo":    undo(); return;
+    case "save":    clearUndo(g.id); store.save(drafts.get(g.id)); drafts.remove(g.id); status = esc(L("saved")); renderBuilder(); return;
     case "discard":
       confirmDialog(L("confirmDiscardDraft"), { okLabel: L("discard"), danger: true }).then((ok) => {
-        if (ok && working()?.id === g.id) { drafts.remove(g.id); status = ""; renderBuilder(); }
+        if (ok && working()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); status = ""; renderBuilder(); }
       });
       return;
   }
@@ -748,6 +772,7 @@ function draftHtml(g) {
   return dirty(g) ? `
       <div class="bd-draft" role="status">
         <p>${esc(L("unsaved"))}</p>
+        ${canUndo(g.id, store.get(g.id)) ? `<button type="button" class="secondary" data-act="undo" aria-label="${esc(L("undo"))}">${icon("undo-2")}<span class="long">${esc(L("undo"))}</span></button>` : ""}
         <button type="button" class="primary" data-act="save" aria-label="${esc(L("saveChanges"))}"><span class="long">${esc(L("saveChanges"))}</span><span class="short" aria-hidden="true">${esc(L("saveShort"))}</span></button>
         <button type="button" class="secondary" data-act="discard" aria-label="${esc(L("discardChanges"))}"><span class="long">${esc(L("discardChanges"))}</span><span class="short" aria-hidden="true">${esc(L("discardShort"))}</span></button>
       </div>` : "";

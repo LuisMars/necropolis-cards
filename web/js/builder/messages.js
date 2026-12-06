@@ -592,6 +592,7 @@ const UI = {
                    "Aún no hay tesoros. Llegan con las recompensas por la victoria y las ambiciones cumplidas; también puedes añadir o tirar uno aquí."],
   refundUpgrade:  ["Refund", "Reembolsar"],
   undo:           ["Undo", "Deshacer"],
+  undone:         ["Undone", "Deshecho"],
   noChangesYet:   ["No campaign changes yet:", "Aún sin cambios de campaña:"],
   stat:           ["Stat", "Atributo"],
   amount:         ["Amount", "Cantidad"],
