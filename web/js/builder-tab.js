@@ -27,7 +27,7 @@ import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
 import { playHtml, playAction, toggleRule as togglePlayRule, toggleReserve as togglePlayReserve, keepAwake, undoPlay } from "./builder-play.js";
-import { confirmDialog } from "./dialog.js";
+import { confirmDialog, numberDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
 import { pushUndo, popUndo, canUndo, clearUndo, rebaseUndo } from "./builder/undo.js";
@@ -469,9 +469,10 @@ function onClick(e) {
     case "pl-hp-set": {
       if (!g) return;
       const max = Number(el.dataset.max) || 0;
-      const v = window.prompt(L("playHpPrompt").replace("{max}", max), "");
-      if (v === null || v.trim() === "" || !Number.isFinite(Number(v))) return;
-      if (playAction(g, evaluate(g, catalog()), act, uid, Number(v))) renderBuilder();
+      numberDialog(L("playHpPrompt").replace("{max}", max), { max }).then((v) => {
+        if (v === null || String(v).trim() === "" || !Number.isFinite(Number(v))) return;
+        if (working()?.id === g.id && playAction(g, evaluate(g, catalog()), act, uid, Number(v))) renderBuilder();
+      });
       return;
     }
     case "pl-next":
