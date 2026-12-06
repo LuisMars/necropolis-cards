@@ -840,3 +840,18 @@ footer.app-foot .muted { font-size: 13px; }
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }
+
+/* A chip's rule text unfolds in place (builder/rulehelp.js). */
+.bd-item.has-rule { flex-wrap: wrap; padding-left: 0; }
+.bd-item.has-rule.open { flex: 1 1 100%; }
+.bd-item .bd-term {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;
+  min-height: var(--nc-target, 44px); padding: 0 6px 0 9px; font: inherit; color: inherit;
+}
+.bd-item .bd-term:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.bd-item .bd-term::after { content: "\25BE"; margin-left: 6px; font-size: 11px; color: var(--muted); }
+.bd-item.open .bd-term::after { content: "\25B4"; }
+.bd-item .bd-rule { flex: 1 0 100%; display: block; padding: 2px 10px 8px; font-size: 15px; line-height: 1.35; }
+.bd-item .bd-rule[hidden] { display: none; }
+.bd-item .bd-rule span { display: block; }
+.bd-item .bd-rule span + span { margin-top: 4px; }
