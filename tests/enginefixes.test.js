@@ -230,3 +230,27 @@ test("an Apprentice may know one spell its leader knows (p.22)", () => {
   g.models[1].spells = ["spells/summon"];
   assert.ok(codes().includes("spells-on-minion"));
 });
+
+/* A covenant change that moves keywords says so, moves the mana, and undoes. */
+
+test("Cairn-born to Crescent of Mourn: Bone Revenant becomes Plasm with its mana, and is reported", async () => {
+  const { switchCovenantAffinities } = await import("../web/js/builder/rules.js");
+  const { describeAffinityChanges } = await import("../web/js/builder/messages.js");
+  const { pushUndo, popUndo } = await import("../web/js/builder/undo.js");
+  const g = newGathering({ covenant: "covenants/cairn-born" });
+  g.models.push(newModel(g, { profile: "leaders/revenant", affinity: "bone", mana: { bone: 3 },
+    spells: ["spells/summon"], weapons: ["melee-weapons/blade"] }));
+  const before = structuredClone(g);
+  pushUndo(g.id, g, null);
+  g.covenant = "covenants/the-crescent-of-mourn";
+  const changes = switchCovenantAffinities(g, catalog);
+  assert.equal(g.models[0].affinity, "plasm");
+  assert.deepEqual(g.models[0].mana, { plasm: 3 });
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].from, "bone");
+  assert.equal(changes[0].to, "plasm");
+  assert.ok(changes[0].manaMoved);
+  assert.ok(changes[0].stats.hp, "HP change is reported");
+  assert.match(describeAffinityChanges(changes, catalog, "en"), /Bone → Plasm/);
+  assert.deepEqual(popUndo(g.id, null), before);                    // the existing undo restores it
+});

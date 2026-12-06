@@ -719,6 +719,18 @@ const UI = {
 };
 
 /** A row key's card name in the given language. */
+/** One line telling the player which models changed keyword after a covenant change. */
+export function describeAffinityChanges(changes, catalog, lang = "en") {
+  const es = lang === "es";
+  const cap = (a) => a ? a.charAt(0).toUpperCase() + a.slice(1) : (es ? "ninguno" : "none");
+  const parts = changes.map(c => {
+    const stats = Object.entries(c.stats || {}).map(([k, [x, y]]) => `${k} ${x} → ${y}`).join(", ");
+    return `${itemName(catalog, c.profile, lang)}: ${cap(c.from)} → ${cap(c.to)}` +
+      (stats ? ` (${stats})` : "") + (c.manaMoved ? (es ? ", maná movido" : ", mana moved") : "");
+  });
+  return `${es ? "El pacto cambió el keyword de" : "The covenant changed the keyword of"} ${parts.join("; ")}. ${es ? "Puedes deshacerlo." : "You can undo it."}`;
+}
+
 export function itemName(catalog, key, lang) {
   const row = catalog.row(key);
   if (!row) return key || "?";
