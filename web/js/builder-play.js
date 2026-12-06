@@ -137,7 +137,7 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
     const row = catalog.row(key);
     const lines = ruleLines(row, lang, L);
     const name = (row && pickField(row, "name", lang)) || key;
-    const nums = numsOf(row, lang, L);
+    const n0 = numsOf(row, lang, L), nums = n0 ? `<span class="bd-play-nums">${n0}</span>` : "";
     if (!lines.length) return `<span class="bd-item bd-play-item"><span class="bd-play-iname">${esc(name)}</span>${nums}</span>`;
     const rk = openKey(m.uid, list, key), open = openRules.has(rk), id = `bd-play-rule-${esc(m.uid)}-${list}-${i}`;
     return `<span class="bd-item bd-play-item has-rule${open ? " open" : ""}"><button type="button" class="bd-term bd-play-iname" data-act="pl-rule" data-rk="${esc(rk)}" aria-expanded="${open}" aria-controls="${id}">${esc(name)}</button>${nums}` +
