@@ -43,8 +43,8 @@ import {
   weaponLocked, carriedBy, dismissModel, buyPrice, deployCosts, payDeployment, startAfterBattle,
 } from "./builder/campaign.js";
 import { loadSample } from "./import.js";
-import { ruleLines, openKey } from "./builder/rulehelp.js";
-import { isFolded, setFolded, forgetFolds } from "./builder-fold.js";
+import { isFolded, setFolded, forgetFolds, openOnly } from "./builder-fold.js";
+import { ruleLines, openKey, headLine, damageTerm, STAT_TERMS } from "./builder/rulehelp.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
 import { campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
 import { bazaarChange, bazaarClick } from "./builder-bazaar.js";
@@ -158,7 +158,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   });
   $delBtn.addEventListener("click", async () => {
     const g = store.current();
-    if (!g || !await confirmDialog(L("confirmDelete"), { okLabel: L("delete"), danger: true }) || store.current()?.id !== g.id) return;
+    if (!g || !await confirmDialog(plural("confirmDelete", (g.models || []).length, lang(), { name: g.name || L("untitled") }), { okLabel: fill(L("deleteNamed"), { name: g.name || L("untitled") }), danger: true }) || store.current()?.id !== g.id) return;
     // Confirm first; the toast's Undo is a second safety net that puts the gathering (and its draft) back.
     const saved = store.get(g.id), draft = drafts.get(g.id);
     clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder();
@@ -212,6 +212,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
       else discardGear(g, catalog(), uid, list, i);
     }),
   });
+  initSheet();
   $body.addEventListener("click", onClick);
   $draft.addEventListener("click", onClick);
   // A die typed or a choice made (no redraw) can enable an Apply button.
@@ -250,7 +251,7 @@ function edit(fn, act = "") {
   if (sameForPlayer(g, cur)) { redraw(); return; }
   pushUndo(cur.id, cur, store.get(cur.id));
   keep(g);
-  if (affinityNote?.length) status = esc(describeAffinityChanges(affinityNote, catalog(), lang()));
+  if (affinityNote?.length) showToast(describeAffinityChanges(affinityNote, catalog(), lang()), { action: L("undo"), onAction: undo });
   affinityNote = null;
   if (retypeNote) status = esc(L("retypeCharged").replace("{n}", retypeNote));
   redraw();
@@ -355,6 +356,7 @@ function onChange_(e) {
   if (act === "roster-boxes") { hooks.setRosterBoxes?.(el.checked); return; }
   if (act === "roster-skip") { hooks.setRosterSkip?.(el.checked); return; }
   edit(g => {
+    const was = new Set(g.models.map(x => x.uid));
     if (act.startsWith("ab-")) { abBegin(g); abPreview = null; }
     if (afterBattleChange(act, el, g) || bazaarChange(act, el, g) || campaignChange(act, el, g)) return;
     const m = uid ? findModel(g, uid) : null;
@@ -368,6 +370,8 @@ function onChange_(e) {
         // In a campaign a new minion is recruited at the Bazaar price (p.72).
         if (campaignStarted(g) && categoryOf(v) === "minions") recruit(g, catalog(), v);
         else addModel(g, v);
+        // The model just added is the one open card.
+        openOnly(g.models.find(x => !was.has(x.uid))?.uid, g.models.map(x => x.uid));
         break;
       case "m-name":     m.name = v.trim(); break;
       case "m-profile":  changeProfile(g, m, v); break;
@@ -437,10 +441,14 @@ function onClick(e) {
   if (!el) return;
   const { act, uid, list, i } = el.dataset;
   const g = working();
+  if (el.closest(".bd-gsheet") && SHEET_CLOSES.has(act)) sheet.close();
   if (act === "m-menu") { setModelMenu(el, el.getAttribute("aria-expanded") !== "true"); return; }
   if (el.closest(".bd-menu-panel")) closeModelMenus();
   switch (act) {
     case "new":     $newBtn.click(); return;
+    case "sheet-open": openSheet(); return;
+    case "sheet-close": sheet.close(); return;
+    case "sheet-cov": edit(g => setCovenant(g, g.covenant === el.dataset.cov ? "" : el.dataset.cov), act); return;
     case "first-cov": firstCov = el.dataset.cov === firstCov ? null : el.dataset.cov; renderBuilder(); return;
     case "start-first": {
       const g0 = newGathering();
@@ -449,7 +457,7 @@ function onClick(e) {
     }
     case "load-sample": loadSample(); return;
     case "pl-reset":
-      if (g) confirmDialog(L("playReset") + "?", { okLabel: L("playReset"), danger: true }).then((ok) => {
+      if (g) confirmDialog(L("confirmPlayReset"), { okLabel: L("playReset"), danger: true }).then((ok) => {
         if (ok && working()?.id === g.id && playAction(g, evaluate(g, catalog()), act)) renderBuilder();
       });
       return;
@@ -460,7 +468,17 @@ function onClick(e) {
       return;
     case "view":    goView(el.dataset.view); return;
     case "rule":    { const k = el.dataset.rk; if (openRules.has(k)) openRules.delete(k); else openRules.add(k); renderBuilder(); return; }
-    case "fold":    setFolded(uid, el.dataset.sec, el.getAttribute("aria-expanded") === "true"); renderBuilder(); return;
+    case "fold": {
+      const opening = el.getAttribute("aria-expanded") !== "true";
+      if (el.dataset.sec === "model" && opening && g) openOnly(uid, g.models.map(m => m.uid));
+      else setFolded(uid, el.dataset.sec, !opening);
+      renderBuilder(); return;
+    }
+    case "fold-all": {
+      const some = g.models.some(m => isFolded(m.uid, "model"));
+      for (const m of g.models) setFolded(m.uid, "model", !some);
+      renderBuilder(); return;
+    }
     case "t-open":  toggleTreasure(el.dataset.tid); renderBuilder(); return;
     case "import":  $importBtn.click(); return;
     case "open-queue": hooks.navigate?.("cards/queue"); return;
@@ -765,11 +783,7 @@ function draw() {
 
   if (!g) {
     $draft.innerHTML = "";
-    const covs = (catalog().rules.covenants || []).map(c => {
-      const kw = (c.keywords_any || []).map(k => { const l = L(k.toLowerCase()); return l === k.toLowerCase() ? k : l; }).join(" · ");
-      return `<button type="button" class="bd-cov-choice" data-act="first-cov" data-cov="${esc(c.key)}" aria-pressed="${c.key === firstCov}">` +
-        `<span>${esc(itemName(catalog(), c.key, lang()))}</span>${kw ? `<i>${esc(kw)}</i>` : ""}</button>`;
-    }).join("");
+    const covs = covenantChoicesHtml(firstCov, "first-cov");
     $body.innerHTML = `<div class="bd-empty"><h2 class="bd-first-title">${esc(L("newGathering"))}</h2>
       <p class="bd-cov-prompt" id="bd-cov-prompt">${esc(L("pickCovenantFirst"))}</p>
       <div class="bd-cov-choices" role="group" aria-labelledby="bd-cov-prompt">${covs}</div>
@@ -794,12 +808,13 @@ function draw() {
       <div class="bd-layout">
         <div class="bd-main">
           ${campaignStarted(g) ? `<p class="bd-hint">${esc(L("campaignShop"))}</p>` : ""}
+          ${g.models.length > 1 ? `<p class="bd-listtools"><button type="button" class="link" data-act="fold-all" data-fid="fold-all">${esc(L(g.models.some(m => isFolded(m.uid, "model")) ? "expandAll" : "collapseAll"))}</button></p>` : ""}
           ${g.models.length ? g.models.map((m, i) => modelHtml(g, m, ev.models[i], i)).join("") : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
         </div>
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
       </div>`;
   }
-  $draft.innerHTML = draftHtml(g);
+  $draft.innerHTML = "";
   watchModels();
   syncRequired($body);
 
@@ -815,18 +830,19 @@ function draw() {
     Promise.resolve().then(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click());
   }
   refreshPicker();
+  drawSheet();
   measureBar();
 }
 
 /* The summary bar wraps on a phone, so the jump row sticks under its real height. */
 function measureBar() {
   const bar = document.querySelector(".bd-bar");
-  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 48}px`);
+  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 0}px`);
 }
 window.addEventListener("resize", measureBar);
 
 /**
- * The bar that sticks to the top of the viewport in every view: the same
+ * The bar fixed to the bottom of the sheet (merged with the draft actions) in every view: the same
  * figures the header opens with (spend against the first build's budget, or
  * the treasury once the campaign has started), the model count and the
  * warning count. Only the warning count is a button. It has no live region:
@@ -838,17 +854,20 @@ function summaryBarHtml(g, ev) {
   const over = first ? ev.total > ev.budget : Number(g.treasury) < 0;
   const pct = first ? Math.min(100, Math.round(ev.total / ev.budget * 100)) : 0;
   const cost = first
-    ? `<b>${ev.total}</b> ${esc(L("of"))} ${ev.budget} ${esc(L("obols"))}<span class="bd-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`
-    : `<span class="bd-bar-lbl">${esc(L("treasury"))}</span> <b>${Number(g.treasury) || 0}</b> ${esc(L("obols"))}`;
+    ? `<b>${ev.total}</b> <span class="bd-bar-lbl">${esc(L("of"))} ${ev.budget} ${esc(L("obols"))}</span><span class="bd-meter" aria-hidden="true"><span style="width:${pct}%"></span></span>`
+    : `<b>${Number(g.treasury) || 0} ${esc(L("obols"))}</b> <span class="bd-bar-lbl">${esc(L("treasury"))}</span>`;
   const n = ev.warnings.length;
   return `
     <section class="bd-bar" aria-label="${esc(L("summary"))}">
-      <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? ` <strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
-      <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
-      <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
-      ${n
-        ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}">${icon("triangle-alert")}<b>${n}</b></button>`
-        : `<span class="bd-bar-ok">${icon("check")}<span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}
+      ${draftHtml(g)}
+      <div class="bd-bar-row">
+        <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? ` <strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
+        <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
+        ${n
+          ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}"><span class="bd-bar-num">${icon("triangle-alert")}<b>${n}</b></span><span class="bd-bar-lbl">${esc(plural("problemsBar", n, lang()))}</span></button>`
+          : `<span class="bd-bar-ok"><span class="bd-bar-num">${icon("check")}</span><span class="bd-bar-lbl">${esc(L("validBar"))}</span><span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}
+        <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
+      </div>
     </section>`;
 }
 
@@ -921,76 +940,114 @@ const warnField = (m, w) => WARN_FIELD[w.code] || (w.item && ITEM_LISTS.find(l =
  *  nothing to add. */
 const hiddenWarnings = (ev) => (view === "gathering" ? 0 : ev.warnings.length);
 
+/** The covenant buttons (T4): the first-visit form and the Edit gathering
+ *  sheet are one control. `act` is the data-act each button carries. */
+function covenantChoicesHtml(selected, act) {
+  return (catalog().rules.covenants || []).map(c => {
+    const kw = (c.keywords_any || []).map(k => { const l = L(k.toLowerCase()); return l === k.toLowerCase() ? k : l; }).join(" · ");
+    return `<button type="button" class="bd-cov-choice" data-act="${act}" data-cov="${esc(c.key)}" data-fid="g-cov-${esc(slug(c.key))}" aria-pressed="${c.key === selected}">` +
+      `<span>${esc(itemName(catalog(), c.key, lang()))}</span>${kw ? `<i>${esc(kw)}</i>` : ""}</button>`;
+  }).join("");
+}
+
 /**
- * The gathering's header, above every view: its name in blackletter, the
- * covenant and lair, the figures that matter (spend against budget,
- * treasury, deployment limit, models), the gathering's own warnings, the
- * draft's Save / Discard, and a secondary row of what to do with it.
+ * The gathering's header, above every view: two lines. The name (with the
+ * "Edit gathering" button), then one summary line (covenant, lair,
+ * deployment limit). Everything else about the gathering (covenant, lair,
+ * share, export, queue) is in the Edit gathering sheet; totals live in the
+ * bar. The gathering's own problems and the last action's message follow.
  */
 function gatheringHeadHtml(g, ev) {
-  // Campaign and Roster lead with their own content: there the header keeps
-  // the name, the figures and the warning count, and leaves the fields to
-  // the Gathering view.
   const full = view === "gathering";
-  const covs = (catalog().rules.covenants || []).map(c =>
-    `<option value="${esc(c.key)}"${c.key === g.covenant ? " selected" : ""}>${esc(itemName(catalog(), c.key, lang()))}</option>`).join("");
-  const lairs = (catalog().rules.lair_names || []).map(e =>
-    `<option value="${e.roll}">${e.roll}. ${esc(pickField(e, "name", lang()))}</option>`).join("");
-
-  const first = ev.budget != null;
-  const over = first && ev.total > ev.budget;
-  const pct = first ? Math.min(100, Math.round(ev.total / ev.budget * 100)) : 0;
-  const fig = (k, v, extra = "", cls = "") =>
-    `<div class="bd-fig${cls}"><dt>${esc(L(k))}</dt><dd>${v}${extra}</dd></div>`;
-  const figures = [
-    first
-      ? fig("obolsSpent", `<b>${ev.total}</b> ${esc(L("of"))} ${ev.budget}`, `<span class="bd-meter"><span style="width:${pct}%"></span></span>`, over ? " over" : "")
-      : fig("treasury", `<b>${Number(g.treasury) || 0}</b> ${esc(L("obols"))}`, "", Number(g.treasury) < 0 ? " over" : ""),
-    first ? "" : fig("rosterValue", `<b>${ev.total}</b> ${esc(L("obols"))}`),
-    fig("deploymentLimit", `<b>${ev.deploymentLimit}</b>`),
-    fig("modelsLabel", `<b>${g.models.length}</b>`),
-  ].join("");
+  const over = ev.budget != null && ev.total > ev.budget;
+  const lairText = g.lair?.name ? `${L("lair").toLowerCase()} ${g.lair.name}` : "";
+  const summary = [g.covenant ? itemName(catalog(), g.covenant, lang()) : L("noCovenant"), lairText,
+    `${L("deployment")} ${ev.deploymentLimit}`].filter(Boolean).join(" · ");
 
   const own = ev.warnings.filter(w => !w.model);
   const n = ev.warnings.length;
   const warnings = n ? `
       <div class="bd-ledger-warn">
         ${full ? warnList(own) : ""}
+        ${full && over ? `<button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button>` : ""}
         ${hiddenWarnings(ev) ? `<button type="button" class="link bd-warn-toggle" data-act="summary" aria-expanded="${summaryOpen}">
           ${icon("triangle-alert")}<span>${esc(summaryOpen ? L("hideWarnings") : plural("warningsAll", n, lang()))}</span></button>` : ""}
-      </div>` : `<p class="bd-good">${icon("check")} ${esc(L("noWarnings"))}</p>`;
+      </div>` : "";
 
   return `
-    <section class="bd-ghead${full ? "" : " compact"}" aria-label="${esc(L("gathering"))}">
+    <section class="bd-ghead compact" aria-label="${esc(L("gathering"))}">
       <input type="text" class="bd-gname" data-act="name" data-fid="g-name" value="${esc(g.name)}"
              placeholder="${esc(L("untitled"))}" aria-label="${esc(L("name"))}">
-      ${full ? `<div class="bd-fields">
-        <label class="bd-gfield">${esc(L("covenant"))}
-          <select data-act="covenant" data-fid="g-cov" data-clearable><option value="">${esc(L("chooseCovenant"))}</option>${covs}</select></label>
+      <button type="button" class="secondary bd-gedit" data-act="sheet-open" data-fid="g-edit" aria-haspopup="dialog">${icon("pencil")} ${esc(L("editGathering"))}</button>
+      <p class="bd-gsum">${esc(summary)}</p>
+      ${warnings}
+      ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
+    </section>`;
+}
+
+/* ---- the Edit gathering sheet -------------------------------------------------
+ * One themed dialog (swipe down closes it, via swipe.js; Escape and the
+ * backdrop too). It follows the working copy: every edit redraws it. */
+
+let sheet = null;
+const SHEET_CLOSES = new Set(["link", "export", "backup", "cards", "start-built"]);
+
+function initSheet() {
+  const host = document.querySelector('section.tab[data-tab="builder"]') || document.body;
+  sheet = document.createElement("dialog");
+  sheet.className = "bd-picker bd-picker-small bd-gsheet";
+  sheet.setAttribute("aria-labelledby", "bd-gsheet-title");
+  host.append(sheet);
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); else onClick(e); });
+  sheet.addEventListener("change", onChange_);
+  sheet.addEventListener("close", () => {
+    sheet.innerHTML = "";
+    document.querySelector('[data-fid="g-edit"]')?.focus();
+  });
+}
+
+function openSheet() {
+  if (!sheet || !working()) return;
+  drawSheet(true);
+  sheet.showModal();
+  (sheet.querySelector('.bd-cov-choice[aria-pressed="true"]') || sheet.querySelector("button, input"))?.focus();
+}
+
+/** After every Builder redraw: an open sheet follows the working copy. */
+function drawSheet(force = false) {
+  if (!sheet || !(force || sheet.open)) return;
+  const g = working();
+  if (!g) { sheet.close(); return; }
+  const ev = evaluate(g, catalog());
+  const fid = sheet.contains(document.activeElement) ? sourceOf(document.activeElement)?.dataset?.fid : null;
+  const first = ev.budget != null;
+  const lairs = (catalog().rules.lair_names || []).map(e =>
+    `<option value="${e.roll}">${e.roll}. ${esc(pickField(e, "name", lang()))}</option>`).join("");
+  sheet.innerHTML = `
+    <div class="bd-picker-box">
+      <header class="bd-picker-head"><h2 id="bd-gsheet-title">${esc(L("editGathering"))}</h2>
+        <button type="button" class="quiet" data-act="sheet-close" data-fid="g-sheet-close" aria-label="${esc(L("close"))}">${icon("x")}</button></header>
+      <fieldset class="bd-gsheet-cov"><legend>${esc(L("covenant"))}</legend>
+        <div class="bd-cov-choices">${covenantChoicesHtml(g.covenant, "sheet-cov")}</div></fieldset>
+      <div class="bd-fields">
         <label class="bd-gfield">${esc(L("lair"))}
           <input type="text" data-act="lair-name" data-fid="g-lair" value="${esc(g.lair?.name || "")}" placeholder="${esc(L("lairPlaceholder"))}"></label>
         <div class="bd-lair-tools">
           <button type="button" class="link" data-act="lair-roll" data-fid="g-roll">${icon("dices")} ${esc(L("rollLair"))}</button>
           <select data-act="lair-pick" data-fid="g-lair-pick" aria-label="${esc(L("pickLair"))}"><option value="">${esc(L("pickLairShort"))}</option>${lairs}</select>
         </div>
-      </div>` : ""}
-      ${view === "roster" ? "" : `<dl class="bd-figs">${figures}</dl>`}
-      ${first && full ? `<p class="bd-hint">${over ? "" : `${esc(L("firstBuildNote"))} `}<button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button></p>` : ""}
-      ${warnings}
-      <div class="bd-actions">
-        ${view === "roster" ? "" : `
-        ${queueButtonHtml(g)}`}
-        <details class="bd-share">
-          <summary>${esc(L("shareExport"))} ${icon("chevron-down")}</summary>
-          <div class="bd-share-menu">
-            <button type="button" class="link" data-act="link">${esc(L("copyLink"))}</button>
-            <button type="button" class="link" data-act="export">${esc(L("exportJson"))}</button>
-            <button type="button" class="link" data-act="backup">${esc(L("backup"))}</button>
-          </div>
-        </details>
       </div>
-      ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
-    </section>`;
+      ${first ? `<p class="bd-hint">${esc(L("firstBuildNote"))} <button type="button" class="link" data-act="start-built">${esc(L("alreadyBuilt"))}</button></p>` : ""}
+      <div class="bd-gsheet-actions">
+        ${queueButtonHtml(g)}
+        <button type="button" class="link" data-act="link">${esc(L("copyLink"))}</button>
+        <button type="button" class="link" data-act="export">${esc(L("exportJson"))}</button>
+        <button type="button" class="link" data-act="backup">${esc(L("backup"))}</button>
+      </div>
+      <div class="bd-picker-choices"><button type="button" class="primary" data-act="sheet-close">${esc(L("done"))}</button></div>
+    </div>`;
+  enhanceSelects(sheet);
+  if (fid) sheet.querySelector(`[data-fid="${CSS.escape(fid)}"]`)?.focus();
 }
 
 /**
@@ -998,6 +1055,20 @@ function gatheringHeadHtml(g, ev) {
  * the gathering's order, leader first, each a jump to its card; the one in
  * view is marked (aria-current). "Add model" sits at the end.
  */
+/** "Skeletal Husk 80 + weapons 10 + armour 20 = 110 obols": the parts of a
+ *  model's cost (N3). Parts at 0 are left out; a model with only its base
+ *  cost has nothing to add up, so no line. */
+export function costSumHtml(m, e, typeName, cls) {
+  const price = (k) => Number(catalog().row(k)?.obols) || 0;
+  const parts = [[typeName, Number(catalog().row(m.profile)?.obols) || 0]];
+  for (const [list, lab] of [["weapons", "costWeapons"], ["armour", "costArmour"], ["equipment", "costEquipment"]])
+    parts.push([L(lab), (m[list] || []).reduce((n, k) => n + price(k), 0)]);
+  const used = parts.filter(([, n], i) => i === 0 || n);
+  if (used.length < 2) return "";
+  const sum = used.map(([t, n]) => `${t} ${n}`).join(" + ");
+  return `<span class="${cls}">${esc(fill(L("costSumLine"), { sum, total: e.cost }))}</span>`;
+}
+
 function modelsNavHtml(g, ev) {
   const rows = g.models.map((m, i) => {
     const e = ev.models[i];
@@ -1005,7 +1076,7 @@ function modelsNavHtml(g, ev) {
     const w = e.warnings.length;
     return `<li><button type="button" class="bd-nav-model${e.isLeader ? " leader" : ""}" data-act="goto" data-uid="${esc(m.uid)}">
         <span class="bd-nav-name">${esc(m.name || type)}</span>
-        <span class="bd-nav-cost">${e.cost}</span>
+        <span class="bd-nav-cost">${e.cost} ${esc(L("obols"))}</span>
         ${w ? `<span class="bd-nav-warn" title="${esc(`${w} ${L(w === 1 ? "warning" : "warnings")}`)}">${icon("triangle-alert")}<span class="bd-nav-n">${w}</span>` +
               `<span class="visually-hidden"> ${esc(L(w === 1 ? "warning" : "warnings"))}</span></span>` : ""}
       </button></li>`;
@@ -1080,7 +1151,7 @@ function gotoModel(uid) {
   if (view !== "gathering") { goView("gathering"); renderBuilder(); }
   const card = document.getElementById(`bd-model-${uid}`);
   if (!card) return;
-  if (isFolded(uid, "model")) { setFolded(uid, "model", false); renderBuilder(); return gotoModel(uid); }
+  if (isFolded(uid, "model")) { openOnly(uid, working().models.map(m => m.uid)); renderBuilder(); return gotoModel(uid); }
   const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   card.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
   card.focus({ preventScroll: true });
@@ -1141,7 +1212,9 @@ function modelHtml(g, m, e, idx) {
     ["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
     ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp],
     ...(leader ? [["mana", e.mana], ["spells", e.spellsAllowed]] : []),
-  ].map(([k, v]) => `<div class="bd-stat"><dt>${esc(L(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
+  ].map(([k, v]) => `<div class="bd-stat"><dt>${STAT_TERMS.includes(k) ? statTerm(m, k) : esc(L(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
+  const statBoxes = STAT_TERMS.filter(k => openRules.has(openKey(m.uid, "stat", k)))
+    .map(k => `<p class="bd-term-box" id="bd-stat-${uid}-${k}">${esc(L("term" + k[0].toUpperCase() + k.slice(1)))}</p>`).join("");
 
   // What it carries: every list the model can have, in the card's order,
   // each with its own add menu under its chips. Sellswords come armed.
@@ -1149,10 +1222,10 @@ function modelHtml(g, m, e, idx) {
   const name = m.name && !sameAsType(m.name, typeName) ? m.name : typeName;
   // A list folds under its heading, which then shows how many it holds and
   // how many rule warnings are inside; the body stays in the page, hidden.
-  const list = (sec, title, body, extra = "", count = "") => {
+  const list = (sec, title, body, extra = "", count = "", empty = false) => {
     const folded = isFolded(m.uid, sec);
     const warns = e.warnings.filter(w => warnField(m, w) === sec).length;
-    return `<div class="bd-list${folded ? " folded" : ""}"><h4>` +
+    return `<div class="bd-list${folded ? " folded" : ""}${empty ? " empty" : ""}"><h4>` +
       foldButton({ uid, sec, folded, label: fill(L(folded ? "expandList" : "collapseList"), { section: title, name }),
         text: esc(title), summary: folded ? `<span class="bd-fold-n">${esc(count)}</span>${warnBadge(warns)}` : "" }) + `</h4>` +
       `<div class="bd-list-body" id="bd-sec-${uid}-${sec}"${folded ? " hidden" : ""}><div class="bd-items">${body}</div>${extra}</div></div>`;
@@ -1164,7 +1237,7 @@ function modelHtml(g, m, e, idx) {
     lists = ADD_LISTS.filter(l => leader || !l.leader).map(l => l.list === "mana"
       ? list("mana", L("mana"), manaHtml(m, e.mana), inline("mana"),
           fill(L("countOf"), { n: AFFINITIES.reduce((n, a) => n + (Number(m.mana?.[a]) || 0), 0), total: e.mana }))
-      : list(l.list, L(l.list), chipsHtml(m, l.list, g), inline(l.list) + addButtonHtml(m, l), String((m[l.list] || []).length)));
+      : list(l.list, L(l.list), chipsHtml(m, l.list, g), inline(l.list) + addButtonHtml(m, l), String((m[l.list] || []).length), !(m[l.list] || []).length));
   }
   const folded = isFolded(m.uid, "model");
   const wn = e.warnings.length;
@@ -1173,7 +1246,8 @@ function modelHtml(g, m, e, idx) {
     label: fill(L(folded ? "expandModel" : "collapseModel"), { name }),
     text: folded ? `<span class="bd-fold-name">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
     summary: folded ? `<span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
-      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
+      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` +
+      costSumHtml(m, e, typeName, "bd-fold-sum") : "",
   });
 
   return `
@@ -1184,6 +1258,7 @@ function modelHtml(g, m, e, idx) {
           <input type="text" class="bd-model-name" data-act="m-name" data-uid="${uid}" data-fid="${uid}-name"
                  value="${esc(sameAsType(m.name, typeName) ? "" : m.name || "")}" placeholder="${esc(typeName)}" aria-label="${esc(L("modelName"))}">
           <div class="bd-model-type">
+            ${sw ? "" : `<span class="bd-type-h">${esc(L("modelType"))}</span>`}
             ${sw ? `<span class="bd-type">${esc(typeName)}, ${esc(L("sellsword").toLowerCase())}</span>`
                  : `<select data-act="m-profile" data-uid="${uid}" data-fid="${uid}-profile" aria-label="${esc(L("modelType"))}">
                       <optgroup label="${esc(L("leaders"))}">${profiles("leaders")}</optgroup>
@@ -1192,7 +1267,7 @@ function modelHtml(g, m, e, idx) {
             ${affinityHtml}
           </div>
         </div>
-        <div class="bd-model-cost"${folded ? " hidden" : ""}><b>${e.cost}</b> ${esc(L("obols"))}${sw
+        <div class="bd-model-cost"${folded ? " hidden" : ""}><b>${e.cost}</b> ${esc(L("obols"))}${costSumHtml(m, e, typeName, "bd-cost-sum")}${sw
           ? `<small>${esc(L("deployCost"))} ${Number(swRow.deploy_obols) || 0}</small>` : ""}</div>
         <div class="bd-model-menu">
           <button type="button" class="quiet bd-menu-btn" data-act="m-menu" data-uid="${uid}" data-fid="${uid}-menu" aria-haspopup="true" aria-expanded="false" aria-controls="bd-mmenu-${uid}" aria-label="${esc(L("modelActions"))}" title="${esc(L("modelActions"))}">${icon("ellipsis")}</button>
@@ -1205,7 +1280,7 @@ function modelHtml(g, m, e, idx) {
       </header>
       <div class="bd-model-body" id="bd-mbody-${uid}"${folded ? " hidden" : ""}>
       ${affinityWarn}
-      <dl class="bd-stats">${stats}</dl>
+      <dl class="bd-stats">${stats}</dl>${statBoxes}
       ${warnList(e.warnings.filter(w => !shown.has(warnField(m, w))))}
       <div class="bd-lists">${lists.join("")}</div>
       </div>
@@ -1231,21 +1306,39 @@ function foldButton({ uid, sec, folded, label, text, summary = "", cls = "" }) {
 /** Chips whose rule text is unfolded: in memory only, never saved. */
 const openRules = new Set();
 
+/** The Damage label inside a weapon's box: a button that names both numbers. */
+function damageHtml(m, key, row, rid) {
+  const text = damageTerm(row, L);
+  if (!text) return "";
+  const rk = openKey(m.uid, "dmg", key), open = openRules.has(rk), id = `${rid}-dmg`, name = L("damageShort");
+  return `<button type="button" class="bd-term bd-dmg-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${esc(m.uid)}-dmg-${esc(key)}" aria-expanded="${open}" aria-controls="${id}" ` +
+    `aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(name)} ${esc(String(row.damage).replace(/\s+/g, " "))}</button>` +
+    `<span class="bd-term-box" id="${id}"${open ? "" : " hidden"}>${esc(text)}</span>`;
+}
+
+/** A stat label as a term button: opens the rulebook's one-line meaning under the stat strip. */
+function statTerm(m, k) {
+  const uid = esc(m.uid), rk = openKey(m.uid, "stat", k), open = openRules.has(rk), name = L(k);
+  return `<button type="button" class="bd-term bd-stat-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-stat-${k}" aria-expanded="${open}" ` +
+    `aria-controls="bd-stat-${uid}-${k}" aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(name)}</button>`;
+}
+
 function chipsHtml(m, list, g) {
   const uid = esc(m.uid);
   // Master Abyssal Artillery (p.67): +1 to channel the spell it was given to.
   const channel = list === "spells" ? channelBonuses(g) : {};
-  if (!(m[list] || []).length) return `<span class="bd-none">${esc(L("noneYet"))}</span>`;
+  if (!(m[list] || []).length) return `<span class="bd-none">${esc(L(({ traits: "noneTraits", spells: "noneSpells", weapons: "noneWeapons", armour: "noneArmour", equipment: "noneEquipment" })[list] || "noneYet"))}</span>`;
   return m[list].map((key, i) => {
     const name = itemName(catalog(), key, lang());
     const cost = Number(catalog().row(key)?.obols) || 0;
     const bonus = channel[key] ? `<small class="bd-bonus">${esc(L("channelBonus").replace("{n}", channel[key]))}</small>` : "";
     // A beast's last weapon has no ✕: it needs one, and no free one replaces it.
     const locked = weaponLocked(catalog(), m, list, i);
-    const lines = ruleLines(catalog().row(key), lang(), L);
+    const row = catalog().row(key);
+    const lines = ruleLines(row, lang(), L);
     const rk = openKey(m.uid, list, key);
     const open = lines.length > 0 && openRules.has(rk);
-    const text = `${esc(name)}${cost ? `<small>${cost}</small>` : ""}${bonus}`;
+    const text = `${esc(name)}${cost ? `<small>${cost} ${esc(L("obols"))}</small>` : ""}${bonus}`;
     const del = locked ? "" : `<button type="button" data-act="m-del-item" data-uid="${uid}" data-list="${list}" data-i="${i}" aria-label="${esc(L("remove"))} ${esc(name)}">${icon("x")}</button>`;
     const tip = locked ? ` title="${esc(L("weaponLocked"))}"` : "";
     if (!lines.length) return `<span class="bd-item"${tip}>${text}${del}</span>`;
@@ -1253,7 +1346,7 @@ function chipsHtml(m, list, g) {
     return `<span class="bd-item has-rule${open ? " open" : ""}"${tip}>` +
       `<button type="button" class="bd-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-rule-${list}-${i}" aria-expanded="${open}" aria-controls="${rid}" ` +
       `aria-label="${esc(fill(L(open ? "hideRule" : "showRule"), { name }))}">${text}</button>${del}` +
-      `<span class="bd-rule" id="${rid}"${open ? "" : " hidden"}>${lines.map(t => `<span>${esc(t)}</span>`).join("")}</span></span>`;
+      `<span class="bd-rule" id="${rid}"${open ? "" : " hidden"}><strong class="bd-rule-head">${esc(headLine(row, key, lang(), L))}</strong>${lines.map(t => `<span>${esc(t)}</span>`).join("")}${damageHtml(m, key, row, rid)}</span></span>`;
   }).join("");
 }
 

@@ -42,6 +42,12 @@ async function importLink(page) {
   await page.fill("#json-in", LINK);
   await page.click("#load-warband-btn");
   await page.waitForSelector(".bd-bar");
+  await expandAll(page);
+}
+/** Models start folded; the old all-open view is the "Expand all" action. */
+async function expandAll(page) {
+  const b = page.locator('[data-act="fold-all"]');
+  if (await b.count() && /Expand all/.test(await b.textContent())) { await b.click(); await page.waitForTimeout(100); }
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -99,7 +105,7 @@ test("folded rows: five stats and the cost fit at 390 px", async () => {
   assert.ok(fb.x >= 0 && fb.x + fb.width <= PHONE.width + 1);
 });
 
-test("phone: jump row is one line and sticks under the summary bar", async () => {
+test("phone: jump row is one line and sticks at the top, clear of the bottom band", async () => {
   const page = await open(PHONE);
   await importLink(page);
   await page.evaluate(() => window.scrollTo(0, 1800));
@@ -107,7 +113,8 @@ test("phone: jump row is one line and sticks under the summary bar", async () =>
   const side = await box(page, ".bd-nav-list"), bar = await box(page, ".bd-bar");
   assert.ok(side && bar);
   assert.ok(!overlaps(side, bar), `jump row ${JSON.stringify(side)} overlaps summary ${JSON.stringify(bar)}`);
-  assert.ok(Math.abs(side.y - (bar.y + bar.height)) < 3 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
+  assert.ok(side.y >= 0 && side.y < 24 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
+  assert.ok(bar.y > PHONE.height / 2 && bar.y + bar.height <= PHONE.height, "summary band is at the bottom");
 });
 
 test("first visit: covenant buttons and one Start button", async () => {
@@ -134,6 +141,7 @@ test("phone: the bottom bar clears the summary and draft bars; the update notice
   const nav = await box(page, "nav.tabs"), bar = await box(page, ".bd-bar");
   assert.ok(nav.y > PHONE.height / 2 && nav.y + nav.height >= PHONE.height - 1);
   assert.ok(!overlaps(nav, bar));
+  assert.ok(Math.abs(bar.y + bar.height - nav.y) < 2, "the band sits right on the bottom nav");
   const draft = page.locator(".bd-draft");
   if (await draft.count() && await draft.isVisible()) assert.ok(!overlaps(nav, await draft.boundingBox()), "draft bar over bottom bar");
   await page.evaluate(() => { document.getElementById("nc-update").hidden = false; });
@@ -170,7 +178,7 @@ test("Spanish roster list at 390 px: the sheet is scaled to the screen and the s
   assert.ok(await noSideways(page));
   const th = await page.locator(".cl-table thead th").evaluateAll(els => els.map(e => e.getBoundingClientRect().height));
   assert.ok(th.every(h => h === th[0]), "a column header wraps");
-  const kids = await page.locator(".bd-bar > *").evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+  const kids = await page.locator(".bd-bar-row > *").evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
   for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) assert.ok(!overlaps(kids[i], kids[j]), `summary bar items ${i} and ${j} overlap`);
 });
 
@@ -189,13 +197,16 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     });
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#bd-body > *"));
+    await expandAll(page);
     assert.match(await keyword(), /Bone/);
     const hp = () => page.locator("[id^=bd-model-]").first().innerText();
     const before = await hp();
-    await page.selectOption('[data-act="covenant"]', "covenants/the-crescent-of-mourn");
+    await page.click('[data-act="sheet-open"]');
+    await page.click('dialog.bd-gsheet [data-cov="covenants/the-crescent-of-mourn"]');
     await page.waitForTimeout(300);
+    await page.click('dialog.bd-gsheet .bd-picker-choices [data-act="sheet-close"]');
     assert.match(await keyword(), /Plasm/);
-    const status = page.locator(".bd-ghead .bd-status");
+    const status = page.locator(".nc-toast");
     await status.waitFor({ state: "visible" });
     const text = await status.innerText();
     assert.match(text, /^The covenant changed the keyword of Revenant: Bone → Plasm \(Violence 5 → 6, HP 17 → 15\), mana moved.*You can undo it\.$/);
@@ -204,7 +215,7 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 900 }]) {
     assert.ok(await noSideways(page), "page scrolls sideways");
     await status.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `/tmp/claude-1000/s/533103347705/scratchpad/shots/cov-${vp.width}.png` });
-    await page.click('[data-act="undo"]');
+    await page.click('.nc-toast button');
     await page.waitForTimeout(200);
     assert.match(await keyword(), /Bone/);
     assert.equal(await hp(), before, "HP and mana are back");

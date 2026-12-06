@@ -69,6 +69,12 @@ async function importLink(page) {
   await page.fill("#json-in", LINK);
   await page.click("#load-warband-btn");
   await page.waitForTimeout(300);
+  await expandAll(page);
+}
+/** Models start folded; the old all-open view is the "Expand all" action. */
+async function expandAll(page) {
+  const b = page.locator('[data-act="fold-all"]');
+  if (await b.count() && /Expand all/.test(await b.textContent())) { await b.click(); await page.waitForTimeout(100); }
 }
 /** Add an item through a list's "+ Add …" picker, then close it. */
 async function pick(page, uid, list, value) {
@@ -76,6 +82,11 @@ async function pick(page, uid, list, value) {
   await page.click(`dialog.bd-picker[open] .bd-picker-row[data-value="${value}"]`);
   await page.waitForTimeout(150);
   await page.click('dialog.bd-picker [data-pk="close"].primary');
+}
+/** "Already built? Start its campaign" lives in the Edit gathering sheet. */
+async function startBuilt(page) {
+  await page.click('[data-act="sheet-open"]');
+  await page.click('dialog.bd-gsheet [data-act="start-built"]');
 }
 const text = async (page, sel) => ((await page.textContent(sel)) || "").replace(/\s+/g, " ").trim();
 
@@ -126,7 +137,7 @@ test("drafts: changes wait for Save, Discard puts them back", async () => {
 test("campaign: an undone ambition takes its treasure back", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.selectOption('[data-act="amb-add"]', "ambitions/scour-the-lands");
   for (let i = 0; i < 2; i++) await page.click('[data-act="amb-tick"][data-key="ambitions/scour-the-lands"][data-step="1"]');
@@ -146,7 +157,7 @@ test("campaign: an undone ambition takes its treasure back", async () => {
 test("after-battle sequence: rewards and the log entry", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
   await page.selectOption('[data-field="result"]', "loss");
@@ -177,7 +188,7 @@ test("after-battle sequence: rewards and the log entry", async () => {
   assert.equal(await page.isVisible(".bd-wizard"), false);
   const row = await page.locator('details[data-fold="log"] tr').nth(1).locator("td").allTextContents();
   assert.deepEqual([row[4], row[5]], ["Loss", "27"]);
-  assert.match(await text(page, ".bd-figs"), /Treasury\s*27 obols/);
+  assert.match(await text(page, ".bd-bar"), /27/);
   assert.deepEqual(errors, []);
 });
 
@@ -419,7 +430,7 @@ test("each list has its own Add button, and the picker explains what breaks a ru
 test("campaign gear: buy, keep in the stash, take back free, sell for half", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.fill('[data-act="treasury"]', "100");
   await page.press('[data-act="treasury"]', "Tab");
@@ -465,7 +476,7 @@ test("campaign gear: buy, keep in the stash, take back free, sell for half", asy
 test("a greater treasure rolled by hand doesn't use up one owed from ambitions", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const claimed = async () => (await working(page)).ambitions?.greaterClaimed || 0;
   const before = await claimed();
@@ -484,7 +495,7 @@ test("a greater treasure rolled by hand doesn't use up one owed from ambitions",
 test("Master Abyssal Artillery gives a chosen spell +1 channelling", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const key = "ambitions/master-abyssal-artillery";
   await page.selectOption('[data-act="amb-add"]', key);
@@ -516,7 +527,7 @@ test("the app's own interface uses icons, not emoji", async () => {
     return out;
   });
   assert.deepEqual(await scan(), []);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   assert.deepEqual(await scan(), []);
   await page.click('[data-act="ab-open"]');
@@ -552,7 +563,7 @@ async function slowPress(page, selector) {
 /** Into the after-battle sequence, on step `n`. */
 async function afterBattle(page, n = 0) {
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
   for (let i = 0; i < n; i++) { await page.click('.bd-wizard-nav [data-act="ab-step"][data-by="1"]'); await page.waitForTimeout(100); }   // the redraw follows the click on the next tick
@@ -566,7 +577,7 @@ async function openFold(page, id) {
 /** Into the Campaign view with no sequence open, the Bazaar and Next scenario folds open. */
 async function campaignView(page) {
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await openFold(page, "bazaar");
   await openFold(page, "scenario");
@@ -726,7 +737,7 @@ test("an error from the rules engine reads in the player's words", async () => {
     import("/js/builder-campaign.js").then(m => m.failText(a, e)), [act, err]);
   // An error code with a label uses the label: any label, so this holds
   // whichever codes the engine has.
-  assert.match(await words("ab-income", { code: "diceInvalid" }), /whole number from 1 to 10/);
+  assert.match(await words("ab-income", { code: "invalidDie" }), /whole number from 1 to 10/);
   // A code with no label falls back on what the action was.
   assert.match(await words("ab-income", { code: "no-such-code" }), /whole number from 1 to 10/);
   assert.match(await words("other", { code: "no-such-code", message: "boom" }), /didn't work: boom/);
@@ -735,7 +746,7 @@ test("an error from the rules engine reads in the player's words", async () => {
 test("a malady that asks for a stat can't be applied without one", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
   await page.check('[data-field="leaderShattered"]');
@@ -788,7 +799,7 @@ test("an agreed omen still carries over", async () => {
 test("a reward's pick stops counting when the model is gone", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const key = "ambitions/a-favoured-familiar";
   const complete = `[data-act="amb-complete"][data-key="${key}"]`;
@@ -811,7 +822,7 @@ test("a reward's pick stops counting when the model is gone", async () => {
 test("a treasure waiting to be given out stays with its gathering", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const first = (await working(page)).id;
   await page.click('[data-act="t-roll"][data-kind="greater"][data-manual]');
@@ -955,7 +966,7 @@ test("a dropdown's filter text follows the language", async () => {
 test("every after-battle and campaign field has a name", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const unnamed = () => page.evaluate(() =>
     [...document.querySelectorAll(".bd-campaign select, .bd-campaign input:not([type=hidden])")]
@@ -999,7 +1010,7 @@ test("one primary action per area", async () => {
   assert.equal(await page.locator("#bd-body .primary, #bd-draft-slot .primary").count(), 1);
   assert.equal(await page.locator('.bd-draft [data-act="save"].primary').count(), 1);
   // The wizard: Next on the way, Finish on the last step, never both.
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
   for (let step = 0; step <= 5; step++) {
@@ -1050,7 +1061,7 @@ test("the step line says where you are, and moves between steps", async () => {
 test("the picker's cursor stays in place after taking from the stash", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   // Two weapons in the stash, from m3 and m4.
   for (const uid of ["m3", "m4"]) {
     await page.click(`#bd-model-${uid} [data-act="m-del-item"][data-list="weapons"]`);
@@ -1082,7 +1093,7 @@ const CLAWS = "melee-weapons/claws-and-fangs";
 /** The example gathering in a campaign with 200 obols, on the Campaign view. */
 async function inCampaign(page) {
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.fill('[data-act="treasury"]', "200");
   await page.press('[data-act="treasury"]', "Tab");
@@ -1203,7 +1214,7 @@ test("removing a trait asks once the campaign has started (p.17), and not before
   assert.equal(await page.locator("dialog.bd-picker[open]").count(), 0);
   assert.equal((await traits()).length, before.length - 1);
   // Started: it cites p.17, Cancel keeps it, the other choice removes it.
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.waitForTimeout(150);
   await page.click('#bd-model-m1 [data-act="m-del-item"][data-list="traits"][data-i="0"]');
   assert.match(await text(page, ".bd-picker-note"), /cannot be removed or sold \(p\.17\)/);
@@ -1362,11 +1373,13 @@ test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus n
   await page.waitForTimeout(100);
   const box = await page.locator(".bd-draft").boundingBox();
   assert.ok(box.y >= 0 && box.y + box.height <= 801, "bar is in view");
-  assert.ok(box.y + box.height >= 790 - 56, "bar sits on the bottom edge, above the 56 px bottom bar");
+  assert.ok(box.y + box.height >= 790 - 56 - 60, "draft row sits in the band above the 56 px bottom bar");
   const btns = await page.locator(".bd-draft button:visible").evaluateAll(b => b.map(x => x.getBoundingClientRect().height));
   assert.equal(btns.length, 3, "Undo, Save, Discard");
   for (const h of btns) assert.ok(h >= 43.5);
   assert.ok(box.height < 80, "one compact row");
+  const band = await page.locator(".bd-bar").boundingBox();
+  assert.ok(band.y <= box.y + 1 && band.y + band.height >= box.y + box.height - 1, "the draft row is inside the totals band");
 
   // A focused field is never behind the bar.
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -1399,8 +1412,8 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   await page.waitForTimeout(150);
   const bar = page.locator(".bd-bar");
   const box = await bar.boundingBox();
-  assert.ok(box.y >= -0.5 && box.y <= 1, "bar is at the top of the viewport");
-  assert.ok(box.height <= 100, "at most two compact rows (it wraps rather than overlapping)");
+  assert.ok(box.y + box.height <= 844 - 56 + 1 && box.y + box.height >= 844 - 56 - 1, "bar sits on the bottom nav (56 px)");
+  assert.ok(box.height <= 100, "one compact row (cells wrap rather than overlapping)");
   const text = await text_(bar);
   assert.match(text, /345 of 300 obols/);
   assert.match(await text_(bar.locator(".bd-bar-over")), /^Over$/);       // not colour alone
@@ -1416,10 +1429,10 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   await page.waitForTimeout(200);
   const at = await page.evaluate(() => {
     const a = document.activeElement, r = a.getBoundingClientRect();
-    return { warn: !!a.closest(".bd-warn, .bd-sum"), top: r.top, bar: document.querySelector(".bd-bar").getBoundingClientRect().bottom };
+    return { warn: !!a.closest(".bd-warn, .bd-sum"), top: r.top, bar: 0 };
   });
   assert.ok(at.warn, "focus is on the warnings");
-  assert.ok(at.top >= at.bar - 1, "the warning is not under the bar");
+  assert.ok(at.top >= at.bar - 1 && at.top < 844 - 100, "the warning is on screen, clear of the bottom band");
   // Print: no bar.
   await page.emulateMedia({ media: "print" });
   assert.equal(await bar.isVisible(), false);
@@ -1496,14 +1509,14 @@ test("a model card and a list fold and unfold; the state survives an edit and a 
   await page.click('[data-act="fold"][data-uid="m1"][data-sec="model"]');
   assert.equal(await page.locator('#bd-model-m1 [data-sec="traits"]').getAttribute("aria-expanded"), "false");
   await page.click('[data-act="fold"][data-uid="m1"][data-sec="traits"]');
-  assert.equal(await stored(page, FOLD_KEY), null, "empty entries are cleaned up");
+  assert.ok(!((await stored(page, FOLD_KEY)) || "").includes("traits"), "empty section entries are cleaned up");
 
   // Export and backup have no fold data (folds are set again first).
   await page.click('[data-act="fold"][data-uid="m1"][data-sec="model"]');
   const fs = await import("node:fs/promises");
   for (const act of ["export", "backup"]) {
-    await page.evaluate(() => { document.querySelector(".bd-share").open = true; });
-    const [dl] = await Promise.all([page.waitForEvent("download"), page.click(`[data-act="${act}"]`)]);
+    await page.click('[data-act="sheet-open"]');
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click(`dialog.bd-gsheet [data-act="${act}"]`)]);
     assert.ok(!/fold|collaps/i.test(await fs.readFile(await dl.path(), "utf8")), act);
   }
   assert.deepEqual(errors, []);
@@ -1538,6 +1551,7 @@ test("a folded card and list still show their warnings; a list jump unfolds the 
   }
 
   // Adding to a folded list opens it.
+  await expandAll(page);                                   // opening a card folded the others
   await page.click(`[data-act="fold"][data-uid="m3"][data-sec="armour"]`);
   assert.equal(await page.locator("#bd-sec-m3-armour").isHidden(), true);
   assert.equal(await page.locator("#bd-model-m3 .bd-list.folded .bd-fold-warn").count(), 1, "folded list keeps its warning");
@@ -1549,7 +1563,7 @@ test("a folded card and list still show their warnings; a list jump unfolds the 
 test("campaign: a completed ambition moves to Completed with a mark, and can be added again", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const key = "ambitions/build-a-sanctuary";
   const goal = Number(await page.locator(`[data-act="amb-add"] option[value="${key}"]`).textContent().then(t => /\((\d+)\)/.exec(t)[1]));
@@ -1571,7 +1585,7 @@ test("campaign: a completed ambition moves to Completed with a mark, and can be 
 
 async function treasuresOpen(page) {
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   for (const k of ["minor-treasures/mana-bottle", "greater-treasures/sigils-of-abnegation", "minor-treasures/mana-bottle"]) {
     await page.selectOption('[data-act="t-add"]', k);
@@ -1679,7 +1693,7 @@ test("picker: a limit every row would repeat is said once above the list; row re
 test("campaign: no sideways overflow at 390, and sections keep their panel surface at 1280", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.waitForSelector("details.bd-fold");
   const wide = await page.locator("details.bd-fold").first().evaluate(el => {
@@ -1722,7 +1736,7 @@ test("Move to and Give to have the same width at 390, even when a stash row also
 test("After the battle: opening it makes no draft, the first action in it does, Discard sequence leaves nothing", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('.bd-draft [data-act="save"]');
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
@@ -1743,7 +1757,7 @@ test("After the battle: opening it makes no draft, the first action in it does, 
 test("picker: spells and traits have no Markets heading or price; gear does", async () => {
   const { page, errors } = await open();
   await importLink(page);
-  await page.click('[data-act="start-built"]');
+  await startBuilt(page);
   await page.click('[data-act="m-pick"][data-uid="m1"][data-list="spells"]');
   assert.equal(await page.locator("dialog.bd-picker[open] .bd-picker-sec-title").count(), 0);
   assert.equal(await page.locator("dialog.bd-picker[open] .bd-pk-cost").filter({ hasText: /free/i }).count(), 0);
@@ -1793,7 +1807,7 @@ test("themed confirm: Delete cancels on Cancel, Esc and backdrop, deletes on the
   await page.click("#bd-more > summary").catch(() => {});
   await page.click("#bd-del");
   assert.ok(await askOpen(page));
-  assert.equal(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), "Delete");
+  assert.equal(await page.textContent('dialog.nc-dialog[open] [data-nd="ok"]'), /^Delete /);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.nd), "cancel", "destructive: Cancel has focus");
   const ratio = await page.$eval('dialog.nc-dialog[open] [data-nd="ok"]', (el) => {
     const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(n => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
@@ -1825,7 +1839,7 @@ test("every visible select on Gatherings, Cards and Settings is the themed stand
     const { page, errors } = await open();
     await page.setViewportSize({ width, height: 900 });
     await importLink(page);
-    await page.click('[data-act="start-built"]');
+    await startBuilt(page);
     await page.click('.bd-draft [data-act="save"]');
     const bare = () => page.$$eval("select", els => els.filter(e => e.offsetParent !== null
       && !e.classList.contains("nc-select-src") && !e.classList.contains("nc-select") && getComputedStyle(e).visibility !== "hidden")

@@ -1,0 +1,148 @@
+/**
+ * Static checks that keep docs/builder/CLARITY-RULES.md true (ticket K16).
+ * No browser: strings and stylesheets are read as text. A check whose rule is
+ * still being built is `test.todo` with the rule id; a real violation that
+ * needs more than a one-line fix runs with `{ todo }`, so it is reported but
+ * does not fail the suite. Flip either to a plain `test` when the rule lands.
+ * Browser-only checks (first model offset, folded row height, sideways
+ * scroll at 360/390/1280 px, EN and ES) are listed in tests/ui/CLARITY-BROWSER.md.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { ROSTER } from "../web/js/i18n.js";
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+const msgSrc = read("../web/js/builder/messages.js");
+
+// messages.js keeps its table private: evaluate just the object literal.
+const start = msgSrc.indexOf("const UI = {") + "const UI = ".length;
+const UI = new Function(`return ${msgSrc.slice(start, msgSrc.indexOf("\n};", start) + 2)}`)();
+const keys = Object.keys(UI);
+
+/** Every visible string: [where, text]. */
+const strings = [];
+for (const k of keys) UI[k].forEach((s, i) => s && strings.push([`UI.${k}[${["en", "es"][i]}]`, s]));
+for (const [k, e] of Object.entries(ROSTER)) for (const l of ["en", "es"]) if (e[l]) strings.push([`ROSTER.${k}.${l}`, e[l]]);
+
+const holes = (re) => strings.filter(([, s]) => re.test(s)).map(([w, s]) => `${w}: ${s}`);
+
+// ---- Words (W1, owner decisions) ----
+test("W1: glossary words are gone from visible strings", () => {
+  assert.deepEqual(holes(/\bwarnings?\b|\bfielded\b|\bAFF\b|\bAFIN\b|\baviso/i), []);
+});
+
+test("W1: Keyword, not affinity, in visible strings", () => {
+  assert.deepEqual(holes(/\baffinit(y|ies)\b|\bafinidad/i), []);
+});
+
+// ---- Twins ----
+test("every EN string has an ES twin with the same placeholders", () => {
+  const bad = [];
+  for (const k of keys) {
+    const [en, es] = UI[k];
+    if (!es) { bad.push(`${k}: no Spanish`); continue; }
+    const ph = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join();
+    if (ph(en) !== ph(es)) bad.push(`${k}: placeholders differ`);
+    // Spanish may split one English form by gender or number ("falta|faltan"); the reverse loses it.
+    if (en.split("|").length > es.split("|").length) bad.push(`${k}: English has plural forms Spanish lacks`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("every roster label has both languages", () => {
+  assert.deepEqual(Object.entries(ROSTER).filter(([, e]) => !e.en || !e.es).map(([k]) => k), []);
+});
+
+// ---- Numbers carry units (N1) ----
+test("N1: no string is a bare count placeholder", () => {
+  const bare = strings.filter(([, s]) => /^\{(n|count|total|budget|limit)\}\s*$/.test(s.trim()));
+  assert.deepEqual(bare.map(([w]) => w), []);
+});
+
+// ---- Stylesheets (L13, D2, U1) ----
+const screenCss = ["styles.css", "design-v5.css", "design-palettes.css", "select.css"]
+  .map(f => [f, read(`../web/${f}`).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ""))]);
+const cssLines = (re, skip) => screenCss.flatMap(([f, css]) =>
+  css.split("\n").map((l, i) => [`${f}:${i + 1}`, l]).filter(([, l]) => re.test(l) && !(skip && skip.test(l)))
+    .map(([w, l]) => `${w} ${l.trim().slice(0, 90)}`));
+
+test("L13: no text-overflow: ellipsis in any stylesheet", () => {
+  assert.deepEqual(cssLines(/text-overflow\s*:\s*ellipsis/), []);
+});
+
+test("L13: no line-clamp", () => {
+  assert.deepEqual(cssLines(/line-clamp/), []);
+});
+
+test("D2: no rounded corners or pills", () => {
+  assert.deepEqual(cssLines(/border-radius\s*:\s*(?!0\s*[;}!]|0\s*$|inherit|none)(?=\S)/), []);
+});
+
+test("D2: no blurred shadows or blur filters", () => {
+  const len = String.raw`-?\d*\.?\d+(?:px|rem|em)`;
+  const blurred = new RegExp(`(?:box|text)-shadow\\s*:[^;]*?${len}\\s+${len}\\s+0*[1-9]\\d*(?:\\.\\d+)?(?:px|rem|em)`);
+  assert.deepEqual(cssLines(blurred), []);
+  assert.deepEqual(cssLines(/\bfilter\s*:\s*blur|backdrop-filter/), []);
+});
+
+test("U1: font sizes use the --fs tokens, not raw px", () => {
+  assert.deepEqual(cssLines(/font-size\s*:\s*\d+(\.\d+)?px/, /^\s*--/), []);
+});
+
+// ---- Templates (accessible names) ----
+test("icon-only buttons carry an aria-label or title", () => {
+  const files = ["builder-tab", "builder-campaign", "builder-play", "builder-picker", "builder-afterbattle", "builder-bazaar", "warband", "library", "gatherings"];
+  const bad = [];
+  for (const f of files) {
+    const s = read(`../web/js/${f}.js`);
+    for (const m of s.matchAll(/<button\b([^>]*)>\s*\$\{icon\([^)]*\)\}\s*<\/button>/g)) {
+      if (!/aria-label|title=/.test(m[1])) bad.push(`${f}: ${m[0].slice(0, 80)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+// ---- Rules still being built: flip to test() when they land ----
+test("K1/L4,L5 the gathering head has no 'Obols spent' or 'Models' figure", () => {
+  const src = read("../web/js/builder-tab.js");
+  const head = src.slice(src.indexOf("function gatheringHeadHtml"), src.indexOf("/* ---- the Edit gathering sheet"));
+  assert.ok(!/obolsSpent|modelsLabel|bd-figs/.test(head));
+});
+test("K2/L6 a model with no stored fold state is folded; opening one folds the other", () => {
+  const src = read("../web/js/builder-fold.js");
+  assert.ok(/sec === "model" \? !load\(\)\[uid\]\?\.includes\(OPEN\)/.test(src));
+  assert.ok(/export function openOnly/.test(src));
+});
+test("K9/N3 the model cost shows its sum and every figure has its unit", () => {
+  const tab = read("../web/js/builder-tab.js");
+  assert.ok(/export function costSumHtml/.test(tab));
+  assert.ok(/costSumHtml\(m, e, typeName, "bd-fold-sum"\)/.test(tab), "folded row shows the sum");
+  assert.ok(/costSumHtml\(m, e, typeName, "bd-cost-sum"\)/.test(tab), "open editor shows the sum");
+  assert.ok(/<small>\$\{cost\} \$\{esc\(L\("obols"\)\)\}<\/small>/.test(tab), "chip cost has its unit");
+  assert.ok(/bd-nav-cost">\$\{e\.cost\} \$\{esc\(L\("obols"\)\)\}/.test(tab), "jump row cost has its unit");
+  assert.match(UI.costSumLine[0], /\{sum\} = \{total\} obols/);
+  assert.match(UI.costSumLine[1], /\{sum\} = \{total\} óbolos/);
+  assert.equal(UI.none[0], "None");
+});
+test.todo("K13/M4 an error string names what happened, what is safe, and the next step; every code has a sentence");
+test.todo("K14/M5 confirm strings name the thing and what is lost; the button names the action");
+test.todo("K15/W6 no '(s)' and no ternary plurals; page references in one form '(p. 72)', '(pp. 74-76)'");
+test.todo("K15/W5 no typed capitals of 4 letters or more outside LABELS");
+test.todo("K15/D1 no em dash in interface text");
+test.todo("K15/S4 no glyph status marks in strings or templates");
+test("K8/L2 one structural breakpoint: every screen width query is 860 px", () => {
+  const widths = new Set();
+  for (const f of ["../web/design-v5.css", "../web/design-palettes.css", "../web/select.css", "../web/styles.css"]) {
+    for (const m of read(f).matchAll(/\((max|min)-width:\s*(\d+)px\)/g)) widths.add(m[1] === "min" ? +m[2] - 1 : +m[2]);
+  }
+  assert.deepEqual([...widths], [860]);
+});
+test("K5/L3 totals band is fixed to the bottom and holds the draft actions", () => {
+  const css = read("../web/design-v5.css"), tab = read("../web/js/builder-tab.js");
+  assert.match(css, /\.bd-bar\{\s*position:fixed;[^}]*bottom:0/);
+  assert.doesNotMatch(css, /\.bd-bar\{[^}]*white-space:nowrap/);
+  assert.match(tab, /\$\{draftHtml\(g\)\}\s*<div class="bd-bar-row">/);
+  assert.match(css, /\.bd-bar\{bottom:var\(--nc-botbar-h\)/);
+});
+test.todo("N5 every label on the printed roster is the screen's label for that figure");

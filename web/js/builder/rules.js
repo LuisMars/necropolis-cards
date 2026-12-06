@@ -216,7 +216,7 @@ export function evaluateModel(model, catalog, gathering = {}) {
     const kwOk = !req.keywords || req.keywords.some(k => keywords.includes(k));
     const affOk = !req.affinity || req.affinity.includes(capital(affinity));
     const leaderOk = !req.not_leader || !isLeader;
-    if (!kwOk || !affOk || !leaderOk) warn("trait-requirement", { item: t.key });
+    if (!kwOk || !affOk || !leaderOk) warn("trait-requirement", { item: t.key, params: { keywords: req.keywords, affinity: req.affinity, notLeader: req.not_leader } });
   }
 
   // Stats: card base + every source above.

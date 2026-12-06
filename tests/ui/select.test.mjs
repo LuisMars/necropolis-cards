@@ -310,7 +310,7 @@ test("a tap outside closes without a change and does not click through", async (
 });
 
 test("wider layouts keep the dropdown, touch or not", async () => {
-  const { page } = await open({ viewport: { width: 820, height: 800 }, hasTouch: true });
+  const { page } = await open({ viewport: { width: 900, height: 800 }, hasTouch: true });
   await page.tap(trig("short"));
   assert.equal(await page.locator(".nc-select-pop.nc-select-sheet").count(), 0);
   assert.equal(await page.locator(".nc-select-backdrop").count(), 0);

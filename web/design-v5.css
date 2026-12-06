@@ -80,7 +80,7 @@
     background-position:calc(100% - 22px) 50%,calc(100% - 17px) 50%;
     background-size:5px 5px,5px 5px;background-repeat:no-repeat;
     border-width:1px;border-style:solid;border-radius:0;
-    font-family:'Alegreya',Georgia,serif;font-size:var(--fs-m);text-overflow:ellipsis;
+    font-family:'Alegreya',Georgia,serif;font-size:var(--fs-m);line-height:1.2;
   }
   #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],
   #bd-body input[type="search"],.bd-toolbar input,.lib-toolbar input[type="text"],
@@ -241,17 +241,17 @@
   #bd-body .bd-callout{border-left-color:var(--nc-primary)}
   #bd-body .bd-prog{color:var(--nc-bone)}
   .lib-tile .tile-head{gap:var(--s3);min-height:var(--nc-target)}
-  .lib-tile .tile-head .cat{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lib-tile .tile-head .cat{min-width:0;max-width:100%;overflow-wrap:anywhere}
   .lib-tile .printed-n{color:var(--nc-bone)}
 
-  @media(max-width:900px){
+  @media(max-width:860px){
     header.app{flex-wrap:wrap;gap:var(--s2) var(--s3)}
     main{padding:var(--s4)}
     .queue-panel{flex-direction:column}
     .queue-list{width:100%;max-height:none;overflow:visible}
     .print-area{width:100%;overflow-x:auto}
   }
-  @media(max-width:540px){
+  @media(max-width:860px){
     header.app{padding:var(--s3) var(--s3)}
     header.app h1{font-size:var(--fs-2xl)}
     main{padding:var(--s3)}
@@ -343,10 +343,8 @@
   .bd-sell{min-height:var(--nc-target-xs);font-size:var(--fs-s);color:var(--nc-secondary)}
   @media (hover:hover){.bd-sell:hover{color:var(--nc-bone)}}
 
-  @media (max-width:540px){
+  @media (max-width:860px){
     header.app{position:static}
-    .bd-model-foot .spacer{display:none}
-    .bd-model-foot button[data-act="m-remove"]{margin-left:auto}
     #bd-body .bd-wizard{padding:var(--s3) var(--s3) var(--s3)}
     .bd-fold-body{padding:0 var(--s3) var(--s3)}
     .bd-fold > summary{padding:var(--s3)}
@@ -359,7 +357,7 @@
 }
 @media screen {
   .bd-log td:first-child{white-space:nowrap}
-  @media (max-width:540px){
+  @media (max-width:860px){
     /* A treasure with its "Move to" menu takes the full row. */
     .bd-items .bd-item:has(select){width:100%;box-sizing:border-box;flex-wrap:nowrap;padding-right:2px}
     #bd-body .bd-items .bd-item:has(select) :is(select:not(.nc-select-src),.nc-select){flex:1 1 0;min-width:0;width:auto}
@@ -367,19 +365,19 @@
 }
 @media screen {
   /* Import actions wrap whole; Close stands apart. */
-  @media (max-width:540px){
+  @media (max-width:860px){
     .bd-import-actions > button{flex:1 1 auto;white-space:nowrap}
     #load-warband-btn{flex-basis:100%}
     #bd-import-close{min-height:var(--nc-target);min-width:var(--nc-target);padding:0 var(--s3)}
     .match-fold > summary{display:flex;align-items:center;min-height:var(--nc-target)}
   }
 }
-@media screen and (max-width:900px){
+@media screen and (max-width:860px){
   /* The A4 roster keeps its size; on a phone it scrolls inside its tab
      instead of pushing the whole page sideways. */
   section.tab.active[data-tab="warband"]{overflow-x:clip}
 }
-@media screen and (max-width:540px){
+@media screen and (max-width:860px){
   .bd-choice{width:100%;box-sizing:border-box;flex-wrap:wrap;gap:var(--s2) var(--s2);padding:var(--s2) var(--s2) var(--s2) var(--s3)}
   #bd-body .bd-choice :is(select,.nc-select){flex:1 1 160px}
 }
@@ -420,7 +418,7 @@
   .bd-import-intro{color:var(--nc-secondary)}
   .bd-import-intro a{color:var(--nc-bone)}
   .bd-empty button + button{margin-left:var(--s2)}
-  @media (max-width:720px){
+  @media (max-width:860px){
     html{scroll-padding-top:0}
     header.app{
       position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;
@@ -432,7 +430,7 @@
     nav.tabs a.nav-dest{padding:0 var(--s3)}
     header.app button.print-btn{grid-area:print}
   }
-  @media (max-width:480px){
+  @media (max-width:860px){
     header.app h1{font-size:var(--fs-2xl)}
     header.app button.print-btn .pb-rest{display:none}
     header.app button.print-btn{padding:var(--s2) var(--s3)}
@@ -459,10 +457,9 @@
     background:transparent;border:1px dashed var(--nc-line);color:var(--nc-secondary);
   }
   @media (hover:hover){#bd-body .bd-add-btn:hover{background:var(--nc-hover);border-style:solid;color:var(--nc-bone)}}
-  .bd-model-foot{margin-top:var(--s3)}
   .bd-list .bd-mana{display:flex;flex-direction:column;align-items:stretch;gap:2px}
   /* Desktop: Mana has the whole row, so its three rows sit side by side. */
-  @media (min-width:541px){
+  @media (min-width:861px){
     .bd-list .bd-mana{flex-direction:row;flex-wrap:wrap;gap:var(--s2) var(--s5)}
     .bd-list .bd-mana-row{flex:0 1 auto}
     .bd-list .bd-mana-left{flex:1 0 100%;margin-top:0}
@@ -480,7 +477,7 @@
   .bd-mana-left.off{color:var(--nc-warning)}
   .bd-gear-stash{margin-top:var(--s3)}
   .bd-gear-stash .bd-hint{margin:0 0 var(--s2)}
-  @media (max-width:540px){
+  @media (max-width:860px){
     .bd-lists{flex-direction:column;flex-wrap:nowrap;gap:var(--s2)}
     .bd-lists > .bd-list{flex:none}
     #bd-body .bd-model .bd-list{padding:var(--s2) var(--s2) var(--s2)}
@@ -535,7 +532,7 @@
   .bd-picker-status{flex:1;margin:0;color:var(--nc-success);font-size:var(--fs-s);min-height:1.4em}
   .bd-picker-note{margin:0;color:var(--nc-secondary);font-size:var(--fs-s)}
   .bd-picker-choices{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
-  @media (max-width:540px){
+  @media (max-width:860px){
     dialog.bd-picker:not(.bd-picker-small){
       width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;
     }
@@ -548,7 +545,7 @@
   .bd-pk-nl{font-style:normal;font-weight:400;color:var(--nc-muted)}
   .bd-pk-head{display:none}
   /* Wide: the add picker is a table (K6). The head sits outside the listbox. */
-  @media (min-width:720px){
+  @media (min-width:861px){
     dialog.bd-picker:not(.bd-picker-small){width:min(72rem,calc(100vw - 32px));max-height:calc(100vh - 24px)}
     dialog.bd-picker:not(.bd-picker-small)[open] .bd-picker-box{max-height:calc(100vh - 24px)}
     .bd-pk-head:not([hidden]){display:grid;grid-template-columns:minmax(9rem,1.1fr) repeat(var(--pk-n),5.5rem) minmax(0,1.9fr) 6.5rem;
@@ -596,7 +593,6 @@
   #bd-body .bd-add-btn{display:inline-flex;align-items:center;gap:var(--s1)}
   #bd-body .bd-add-btn .nc-icon{margin:0;width:1em;height:1em}
   .bd-item button .nc-icon{width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
-  .bd-model-foot button .nc-icon{width:var(--ic-m);height:var(--ic-m);vertical-align:-3px}
   .bd-picker-searchbox{position:relative}
   .bd-picker-searchbox > .nc-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--nc-muted);pointer-events:none}
   .bd-picker-searchbox .bd-picker-search{padding-left:var(--s6)}
@@ -692,7 +688,7 @@
   .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
   /* Narrow: the list becomes a wrapping row of model chips above the cards. */
-  @media (max-width:1080px){
+  @media (max-width:860px){
     .bd-layout{grid-template-columns:minmax(0,1fr)}
     .bd-side{order:-1;position:static;max-height:none;overflow:visible;padding:var(--s3)}
     .bd-nav-title{display:none}
@@ -703,13 +699,13 @@
     .bd-nav-type{display:none}
     .bd-side .bd-add-model{border-top:0;padding-top:var(--s2);margin-top:0}
   }
-  @media (max-width:540px){
-    /* The jump row: one scrolling line that sticks under the summary bar (48px).
+  @media (max-width:860px){
+    /* The jump row: one scrolling line that sticks under the header.
        The aside dissolves so the list's containing block is the whole layout. */
     .bd-layout{display:flex;flex-direction:column}
     .bd-layout > *,.bd-side .bd-nav-list{min-width:0;max-width:100%}
     .bd-side,.bd-side .bd-nav{display:contents}
-    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--nc-bar-h,48px));z-index:7;margin:0 0 var(--s2);padding:var(--s2);
+    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--s2));z-index:7;margin:0 0 var(--s2);padding:var(--s2);
       flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--nc-surface);border:1px solid var(--nc-line-soft);border-radius:0}
     .bd-side .bd-nav-list > li{flex:none}
     .bd-side .bd-add-model{order:-1;margin:0 0 var(--s2);padding:0;border:0}
@@ -724,7 +720,7 @@
 @media screen {
   /* Gatherings toolbar: Duplicate and Delete wrap together, never alone. */
   .bd-toolbar-links{display:inline-flex;align-items:center;gap:var(--s1) var(--s3);white-space:nowrap}
-  @media (max-width:540px){
+  @media (max-width:860px){
     .bd-toolbar{gap:var(--s2) var(--s3)}
     .bd-toolbar > button.secondary{padding:var(--s2) var(--s3)}
   }
@@ -752,7 +748,7 @@
 @media screen {
   /* Why Print is unavailable: a tooltip beside the button, plain text on phones. */
   #print-reason{display:none}
-  @media (min-width:721px){
+  @media (min-width:861px){
     #global-print-btn:is(:hover,:focus-visible) + #print-reason:not([hidden]){
       display:block;position:absolute;right:19px;top:calc(100% - 4px);z-index:20;
       max-width:280px;padding:var(--s2) var(--s3);pointer-events:none;
@@ -761,7 +757,7 @@
       font-size:var(--fs-s);line-height:1.35;
     }
   }
-  @media (max-width:720px){
+  @media (max-width:860px){
     #print-reason:not([hidden]){
       display:block;grid-column:1 / -1;text-align:right;
       color:var(--nc-secondary);font-size:var(--fs-xs);line-height:1.35;
@@ -776,7 +772,7 @@
   .bd-notice > .nc-icon{color:var(--nc-warning);margin-top:.12em}
   /* Phones show one progress line (Back and Next are below the step); wider screens the full list. */
   .bd-stepper{display:none}
-  @media (max-width:540px){
+  @media (max-width:860px){
     .bd-crumbs{display:none}
     .bd-stepper{display:block;margin:var(--s3) 0}
     .bd-stepper-now{display:block;color:var(--nc-bone);font-size:var(--fs-s);font-weight:600}
@@ -787,7 +783,7 @@
 }
 @media screen {
   .bd-ghead .bd-hint button.link{padding-left:0;padding-right:0}
-  @media (max-width:540px){
+  @media (max-width:860px){
     .bd-ghead .bd-lair-tools{flex-wrap:wrap}
     #bd-body .bd-ghead .bd-lair-tools :is(select,.nc-select){flex:1 1 100%}
   }
@@ -872,7 +868,7 @@
 /* === Print button: absent while there is nothing to print === */
 @media screen {
   header.app button.print-btn[hidden]{display:none}
-  @media (max-width:720px){
+  @media (max-width:860px){
     header.app:has(> button.print-btn[hidden]){grid-template-areas:"brand settings" "nav nav"}
   }
 }
@@ -918,7 +914,7 @@
   #bd-body .bd-ghead input.bd-gname{margin-left:-11px;width:calc(100% + 11px)}
   .bd-ghead .bd-draft{margin-bottom:var(--s2)}
 
-  @media (max-width:540px){
+  @media (max-width:860px){
     #bd-body .bd-ghead input.bd-gname{margin-left:-7px;width:calc(100% + 7px)}
     /* Stats: 4 + 3 for leaders; five fit one row for the rest. */
     .bd-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2) var(--s2)}
@@ -965,7 +961,7 @@
   .lib-tile,.lib-tile button{scroll-margin-top:calc(var(--nc-header-h,0px) + var(--lib-filter-h,60px) + 8px)}
   .lib-tile{content-visibility:auto;contain-intrinsic-size:auto 260px}
 }
-@media screen and (max-width:540px){
+@media screen and (max-width:860px){
   section.tab[data-tab="library"]{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s3)}
   section.tab[data-tab="library"] > *{flex:0 0 100%;min-width:0}
   section.tab[data-tab="library"] > .lib-toolbar{display:contents}
@@ -991,13 +987,13 @@
   }
   .queue-item .cat{padding-left:var(--s1)}
 }
-@media screen and (min-width:901px){
+@media screen and (min-width:861px){
   .bd-empty{margin-inline:auto}
 }
 
 /* Touch targets on a phone: 44px hit areas; visuals stay where a bigger box
    would look wrong (the count chip and checkboxes draw inside a larger target). */
-@media screen and (max-width:540px){
+@media screen and (max-width:860px){
   nav.tabs a.nav-dest{min-height:44px}
   nav.tabs a.nav-count{
     position:relative;min-width:44px;min-height:44px;margin:0 0 0 -8px;padding:0;
@@ -1031,24 +1027,17 @@
   /* Draft bar: sticky at the foot of #bd-body, a neutral raised surface with a
      top rule (not a rule warning). Below the header menus and dialogs. */
   .bd-draft{
-    position:sticky;bottom:0;z-index:5;margin:var(--s4) 0 0;
-    display:flex;align-items:center;gap:var(--s2) var(--s3);
-    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-    background:var(--nc-raised);border-top:1px solid var(--nc-line);
+    display:flex;align-items:center;gap:var(--s2) var(--s3);padding:var(--s1) 0;
+    border-bottom:1px solid var(--nc-line-soft);
   }
-  /* The bar lives after every tab (Roster is a sibling of the Builder), so its
-     sticky range covers the roster pages too; it shows only with the Builder. */
-  #bd-draft-slot{display:contents}
-  main:not(:has(> section.tab.active[data-tab="builder"])) #bd-draft-slot{display:none}
   .bd-draft p{margin:0;flex:1 1 auto;font-size:var(--fs-s);color:var(--nc-bone)}
   .bd-draft button{min-height:44px;min-width:44px}
   .bd-draft .short{display:none}
-  html:has(.bd-draft){scroll-padding-bottom:84px}
-  .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:50%;
+  .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:0;
     background:var(--nc-bone);border:2px solid var(--nc-surface);box-shadow:0 0 0 1px var(--nc-bone);vertical-align:middle}
 }
-@media screen and (max-width:540px) {
-  .bd-draft{gap:var(--s2);padding-left:var(--s3);padding-right:var(--s3)}
+@media screen and (max-width:860px) {
+  .bd-draft{gap:var(--s2)}
   .bd-draft p{font-size:var(--fs-s)}
   .bd-draft .long{display:none}
   .bd-draft .short{display:inline}
@@ -1066,8 +1055,8 @@
   }
   .nav-settings-btn .nav-ico .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
   @media (hover:hover){.nav-settings-btn:hover{background:var(--nc-hover);border-color:var(--nc-line-soft);color:var(--nc-bone)}}
-  @media (max-width:720px){.nav-settings-btn{grid-area:settings;justify-self:end}}
-  @media (max-width:540px){
+  @media (max-width:860px){.nav-settings-btn{grid-area:settings;justify-self:end}}
+  @media (max-width:860px){
     .nav-settings-btn{width:44px;padding:0}
     .nav-settings-btn #nav-settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   }
@@ -1105,11 +1094,11 @@
   .settings-body label > span:first-child{font:700 14px 'Alegreya SC',Georgia,serif;color:var(--nc-secondary)}
   .settings-body :is(input,select,.nc-select){width:100%;max-width:none;box-sizing:border-box}
   .settings-body .nc-sync-actions button,.settings-body .nc-pwa-install button,.settings-body .nc-pwa-ready button{min-height:44px}
-  @media (max-width:540px){.settings-body .nc-sync-actions button,.settings-body .nc-pwa-install button{flex:1 1 100%}}
+  @media (max-width:860px){.settings-body .nc-sync-actions button,.settings-body .nc-pwa-install button{flex:1 1 100%}}
   .nc-pwa-install,.nc-pwa-updates,.nc-pwa-ready{display:flex;flex-direction:column;gap:var(--s3)}
   .nc-pwa-ready[hidden]{display:none}
   .nc-pwa-install[hidden],.nc-pwa-updates[hidden],.nc-pwa-install [hidden]{display:none}
-  @media (min-width:541px){
+  @media (min-width:861px){
     dialog.settings-sheet{inset:0 0 0 auto;width:420px;max-width:100vw;border-left:1px solid var(--nc-line)}
   }
   /* Themed confirm / alert (js/dialog.js): the settings sheet's surface, centred. */
@@ -1122,45 +1111,57 @@
   .nc-dialog-actions{display:flex;justify-content:flex-end;gap:var(--s3)}
   .nc-dialog-actions button{min-height:44px;min-width:44px}
   .nc-dialog-actions button[hidden]{display:none}
-  @media (max-width:540px){.nc-dialog-actions button{flex:1}}
+  @media (max-width:860px){.nc-dialog-actions button{flex:1}}
   .nc-dialog-actions button.danger,.nc-dialog-actions button.danger:hover{background:var(--nc-error);color:var(--nc-on-primary);border-color:var(--nc-error)}
 }
 @media print{dialog.settings-sheet,dialog.nc-dialog{display:none !important}}
 /* ==== Summary bar (own block) ====================================================
- * Sticks to the top of the viewport in the Gathering, Campaign and Roster views:
- * spend against budget (or treasury), model count, warning count. Wide: it sticks
- * under the sticky header, whose height library.js publishes as --nc-header-h
- * (0 on phones, where the header scrolls away). Below dialogs, menus, the select
- * sheet and the header (z-index 10); above the page and the draft bar (5). */
+ * One band fixed to the foot of the sheet (72rem, centred) in the Gathering,
+ * Campaign, Roster and Play views. Row 1 (only while a draft exists): the draft
+ * message with Undo, Save and Discard. Row 2: cells with the number over its
+ * label: spent of limit (or treasury), models, problems (or "Valid list"), Play.
+ * On a phone it sits above the bottom nav (--nc-botbar-h). library.js publishes
+ * the header height as --nc-header-h; builder-tab.js measures the band's height
+ * into --nc-bar-h. Below dialogs, menus and the select sheet; above the page. */
 @media screen {
   .bd-bar{
-    position:sticky;top:var(--nc-header-h,0px);z-index:8;box-sizing:border-box;
-    display:flex;align-items:center;gap:0 var(--s3);height:48px;margin:0 0 var(--s3);padding:0 var(--s3);
-    background:var(--nc-raised);border:1px solid var(--nc-line-soft);border-radius:0;
-    font-size:var(--fs-s);color:var(--nc-secondary);white-space:nowrap;overflow:hidden;
+    position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:8;box-sizing:border-box;
+    width:min(100%,72rem);display:flex;flex-direction:column;margin:0;
+    padding:0 var(--s3) env(safe-area-inset-bottom);
+    background:var(--nc-raised);border:1px solid var(--nc-line);border-bottom:0;border-radius:0;
+    font-size:var(--fs-s);color:var(--nc-secondary);
   }
+  .bd-bar-row{display:flex;align-items:stretch;gap:0 var(--s3);min-height:52px}
   .bd-bar b{color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
-  .bd-bar-cost{display:flex;align-items:center;gap:var(--s1);flex:1 1 auto;min-width:0}
-  .bd-bar .bd-meter{display:inline-block;width:60px;height:4px;margin:0 0 0 var(--s1);background:var(--nc-line-soft);flex:none}
+  .bd-bar-cost,.bd-bar-models,.bd-bar-warn,.bd-bar-ok{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
+  .bd-bar-cost{flex:1 1 auto}
+  .bd-bar-cost > b{font-size:var(--fs-m)}
+  .bd-bar-models,.bd-bar-warn,.bd-bar-ok{flex:none;align-items:center;text-align:center}
+  .bd-bar-models b{font-size:var(--fs-m)}
+  .bd-bar-lbl{display:block;font-size:var(--fs-s);overflow-wrap:anywhere}
+  .bd-bar-num{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--fs-m)}
+  .bd-bar .bd-meter{display:block;width:60px;max-width:100%;height:4px;margin:var(--s1) 0 0;background:var(--nc-line-soft)}
   .bd-bar .bd-meter span{display:block;height:100%;background:var(--nc-bone)}
   .bd-bar-cost.over b,.bd-bar-over{color:var(--nc-error)}
   .bd-bar-cost.over .bd-meter span{background:var(--nc-error)}
   .bd-bar-over{font-weight:700}
-  .bd-bar-models{flex:none}
-  .bd-bar-warn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);flex:none;
-    min-height:44px;min-width:44px;margin-right:-8px;padding:0 var(--s2);background:transparent;border:0;
-    cursor:pointer;color:var(--nc-warning);font:inherit}
+  .bd-bar-warn{min-height:44px;min-width:44px;padding:0 var(--s2);background:transparent;border:0;cursor:pointer;color:var(--nc-warning);font:inherit}
   .bd-bar-warn b{color:inherit}
-  .bd-bar-play{flex:none;min-height:44px;min-width:44px;padding:0 var(--s3);background:transparent;border:1px solid var(--nc-line);border-radius:0;color:inherit;font:inherit;cursor:pointer}
-  .bd-bar-play.on{background:var(--nc-raised);font-weight:700}
-  .bd-bar-ok{display:inline-flex;align-items:center;flex:none;color:var(--nc-secondary)}
-  html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
-  .bd-side{top:calc(var(--nc-header-h,0px) + 60px);max-height:calc(100vh - var(--nc-header-h,0px) - 76px)}
-  @media (max-width:540px){
-    .bd-bar{padding:0 var(--s3);gap:0 var(--s3);font-size:var(--fs-s)}
-    .bd-bar .bd-meter{width:32px}
-    .bd-bar{height:auto;min-height:48px;flex-wrap:wrap;white-space:normal;padding-top:var(--s1);padding-bottom:var(--s1)}
-    .bd-bar-cost{flex-wrap:wrap}
+  .bd-bar-warn .bd-bar-lbl{color:var(--nc-secondary)}
+  .bd-bar-play{flex:none;align-self:center;min-height:44px;min-width:44px;padding:0 var(--s3);background:transparent;border:1px solid var(--nc-line);border-radius:0;color:inherit;font:inherit;cursor:pointer}
+  .bd-bar-play.on{background:var(--nc-surface);font-weight:700}
+  .bd-bar-ok{color:var(--nc-secondary)}
+  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-bar-h,0px) + 16px)}
+  .tab[data-tab="builder"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
+  .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - var(--nc-bar-h,0px) - 32px)}
+  /* Toast and update notice rise above the band while the Builder shows it. */
+  html:has(main > section.tab.active[data-tab="builder"] .bd-bar){--nc-stack-h:var(--nc-bar-h,0px)}
+  .nc-update,.nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px)}
+  @media (max-width:860px){
+    .bd-bar{bottom:var(--nc-botbar-h);width:100%;padding-bottom:0;border-left:0;border-right:0}
+    .bd-bar-row{gap:0 var(--s2)}
+    .bd-bar .bd-meter{width:100%}
+    html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
   }
 }
 @media print{.bd-bar{display:none !important}}
@@ -1227,7 +1228,7 @@
   .bd-tr-rules p{margin:2px 0;font-size:var(--fs-s);line-height:1.4;white-space:pre-line;color:var(--nc-bone)}
   .bd-tr-rules .bd-tr-line{color:var(--nc-secondary)}
   .bd-tr-rules[hidden]{display:none}
-  @media (max-width:540px){
+  @media (max-width:860px){
     #bd-body .bd-items .bd-item.bd-tr{grid-template-columns:minmax(0,1fr)}
     .bd-tr-act{grid-template-columns:minmax(0,1fr) 44px;width:100%}
     .bd-tr-act:not(.bd-tr-gear) > button{grid-column:2}
@@ -1263,13 +1264,13 @@
 }
 /* Wide screens: the solid Print button sits beside the nav, so the open
    destination is an outlined, bold word, not a second solid block. */
-@media screen and (min-width:541px){
+@media screen and (min-width:861px){
   header.app nav.tabs .nav-item.active{background:transparent;border-color:var(--nc-bone)}
   header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 }
 /* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
    The draft bar and the page end rise above it by the bar's height. */
-@media screen and (max-width:540px){
+@media screen and (max-width:860px){
   :root{--nc-botbar-h:calc(56px + env(safe-area-inset-bottom))}
   header.app{grid-template-areas:"brand print"}
   nav.tabs,.nav-settings-btn{
@@ -1289,9 +1290,8 @@
   .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
   main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
   footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
-  .bd-draft{bottom:var(--nc-botbar-h)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + 12px);left:12px;right:12px;transform:none;max-width:none}
-  html:has(.bd-draft){scroll-padding-bottom:calc(84px + var(--nc-botbar-h))}
+  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 12px);left:12px;right:12px;transform:none;max-width:none}
+  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-botbar-h) + var(--nc-bar-h,0px) + 16px)}
 }
 
 /* Play view: tally of turn, HP, AP and activated models. Palette variables only. */
@@ -1327,6 +1327,52 @@
   .roster-strip .print-check{flex:1 1 100%;margin:0;color:var(--nc-secondary)}
   .roster-strip .wb-toolbar .primary{margin-left:auto}
 }
-@media (max-width:640px){
+@media (max-width:860px){
   .roster-strip .wb-toolbar .primary{margin-left:0;flex:1 1 100%}
 }
+
+@media screen {
+  /* K1: the gathering head is two lines (name and Edit gathering, then one
+     summary line); the rest is in the Edit gathering sheet. */
+  .bd-ghead.compact{gap:var(--s1) var(--s3);padding:var(--s2) var(--s3);margin-bottom:var(--s3)}
+  #bd-body .bd-ghead.compact input.bd-gname{flex:1 1 12rem;min-width:0}
+  .bd-ghead .bd-gedit{flex:none;min-height:var(--nc-target-sm);padding:var(--s1) var(--s3);font-size:var(--fs-s)}
+  .bd-ghead .bd-gedit .nc-icon{width:var(--ic-s);height:var(--ic-s);vertical-align:-2px}
+  .bd-ghead .bd-gsum{flex:1 1 100%;margin:0;color:var(--nc-secondary);font-size:var(--fs-s)}
+  .bd-ghead .bd-ledger-warn,.bd-ghead .bd-status{flex:1 1 100%}
+  .bd-gsheet .bd-cov-choices{margin:0}
+  .bd-gsheet fieldset{border:0;margin:0;padding:0;min-width:0}
+  .bd-gsheet legend{padding:0 0 var(--s2);font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
+  .bd-gsheet .bd-fields{display:flex;flex-direction:column;gap:var(--s2)}
+  .bd-gsheet .bd-lair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+  .bd-gsheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
+  .bd-gsheet-actions button.link,.bd-gsheet .bd-hint button.link{min-height:44px;padding:0 var(--s1)}
+  .bd-gsheet .bd-picker-head .quiet{min-width:var(--nc-target);min-height:var(--nc-target)}
+}
+
+@media screen {
+  /* K2: models start folded, one open at a time; the open editor is one
+     column. Each list is a section on a rule; its rows span the width with
+     the cost in one right-aligned column; an empty list is one line. */
+  .bd-lists{flex-direction:column;flex-wrap:nowrap;gap:0;margin:var(--s2) 0 0}
+  .bd-lists > .bd-list{flex:none}
+  #bd-body .bd-model .bd-list{padding:var(--s2) 0}
+  .bd-model .bd-list .bd-items{flex-direction:column;align-items:stretch;gap:0}
+  .bd-model .bd-list .bd-item{display:flex;width:100%;box-sizing:border-box;background:transparent;border:0;
+    border-bottom:1px solid var(--nc-line-soft);padding:0 0 0 var(--s2);min-height:var(--nc-target-sm)}
+  .bd-model .bd-list .bd-item > small:not(.bd-bonus){margin-left:auto;min-width:2.5em;text-align:right}
+  .bd-model .bd-list .bd-item .bd-term{flex:1 1 0;display:flex;align-items:center;gap:var(--s2);text-align:left;min-width:0}
+  .bd-model .bd-list .bd-item .bd-term small{margin-left:auto;min-width:2.5em;text-align:right}
+  .bd-model .bd-list .bd-item:not(.has-rule) > button{margin-left:var(--s2)}
+  .bd-model .bd-list .bd-item.has-rule.open{flex:none}
+  #bd-body .bd-model .bd-list.empty{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+  .bd-list.empty .bd-list-body{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);flex:1 1 auto}
+  .bd-list.empty .bd-items{flex:0 0 auto}
+  .bd-type-h{font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
+  .bd-listtools{margin:0 0 var(--s2);text-align:right}
+  .bd-listtools button.link{min-height:var(--nc-target-sm)}
+}
+
+/* K9: the cost sum under the total (open editor) and under the folded row */
+.bd-cost-sum{display:block;font-size:var(--fs-xs);white-space:normal;max-width:22rem;margin-left:auto}
+.bd-fold-sum{flex-basis:100%;font-size:var(--fs-xs);color:var(--nc-secondary);text-align:left;padding-left:1.6rem}

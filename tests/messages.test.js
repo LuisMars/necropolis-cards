@@ -33,6 +33,19 @@ test("counts of 1 take the singular", () => {
   assert.match(describe(w("too-many-treasures", { count: 2, max: 1, kind: "minor" }), catalog, "es"), /^2 tesoros menores; /);
   assert.match(describe(w("too-many-weapons", { count: 1, max: 0 }), catalog, "en"), /^1 weapon; /);
   assert.match(describe(w("too-many-ambitions", { count: 1 }), catalog, "es"), /^1 ambición activa/);
-  assert.match(describe(w("too-many-sellswords", { count: 1 }), catalog, "en"), /^1 sellsword fielded/);
+  assert.match(describe(w("too-many-sellswords", { count: 1 }), catalog, "en"), /^1 sellsword deployed/);
   assert.match(describe(w("too-many-traits", { count: 1, max: 0 }), catalog, "es"), /^1 rasgo; /);
+});
+
+test("glossary: one word per concept, in both languages", () => {
+  for (const lang of ["en", "es"]) {
+    const bad = lang === "en" ? /warning|fielded|Unassigned/i : /aviso|Esbirro|Destrozad/i;
+    for (const k of ["ruleWarnings", "warningsAll", "warningsGo", "hideWarnings", "warning", "warnings", "noWarnings", "stash", "field", "fielded"]) {
+      assert.doesNotMatch(label(k, lang), bad, `${k} (${lang})`);
+    }
+  }
+  assert.equal(label("stash", "es"), "Almacén");
+  assert.equal(label("warnings", "es"), "problemas");
+  assert.equal(label("complete", "es"), "Completar");
+  for (const k of ["diceInvalid", "noMatches", "rollMinorTreasure", "rollTreasure"]) assert.equal(label(k, "en"), k, `${k} is gone`);
 });
