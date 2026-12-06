@@ -77,7 +77,7 @@ After step 18 the models read: Ealdor 40, 2 / 3 / 4+ / 8+ / 18; Tall 110, 2 / 3 
 - [x] **PASS** – After the start, the Gathering view says that gear and minions are bought at Bazaar prices before the tap (`builder-tab.js:756`); the picker's section reads "Buy at the Bazaar" (UI test `campaign gear: buy, keep in the stash…`).
 - [x] **PASS** – After the start, removing a trait asks first and quotes p. 17; before the start it does not ask (`builder-tab.js:491-499`).
 - [x] **PASS** – Recusant Maleficar: a non-Necromancy spell warns before the start and not after (p. 22; `rules.js:371`).
-- [ ] **FAIL** – After the start, changing a model's type costs nothing: on C change Scrap to Gigantic Horror; expected a charge or a warning, got treasury unchanged and no transaction (`web/js/builder-tab.js:300-322,361,1139`; M9).
+- [x] **PASS** (fixed: charged the price difference, noted on screen, undoable) – After the start, changing a model's type costs nothing: on C change Scrap to Gigantic Horror; expected a charge or a warning, got treasury unchanged and no transaction (`web/js/builder-tab.js:300-322,361,1139`; M9).
 
 ## 3. Treasury and deployment
 - [x] **PASS** – Every buy, sale, hire, upgrade and deployment payment appears under "Since the last battle" with a signed amount, and moves into the next battle's log entry (C step 18: three lines).
@@ -218,8 +218,8 @@ Nothing may disappear without a word, and one Undo must restore the state before
 ## 17. Print
 - [x] **PASS** – The roster Sheet marks campaign stat changes (▲ ▼) and lists each with its source; a malady is named as one; a channelling bonus shows on the spell.
 - [x] **PASS** – Cards and Sheet print effective stats (C after step 16: Archer Ranged 6+, HP 11).
-- [ ] **FAIL** – The printed roster compares the cost of every model, reserve and sellswords included, with the deployment limit; the Campaign view counts fielded models only. With the Rabble hired, print says 280, the view 270 (`web/js/builder/appjson.js:262`; `builder/rules.js:453-455`; M15).
-- [ ] **FAIL** – Nothing prints the campaign itself: treasury, lair and upgrades, treasures carried and the stash, ambitions with progress, the battle log, active or reserve. The book's gathering sheet holds these (pp. 54, 67) (`web/js/builder/appjson.js:250-322`; `web/js/rosterlist.js:11-83`).
+- [x] **PASS** (fixed: print compares fielded models only) – The printed roster compares the cost of every model, reserve and sellswords included, with the deployment limit; the Campaign view counts fielded models only. With the Rabble hired, print says 280, the view 270 (`web/js/builder/appjson.js:262`; `builder/rules.js:453-455`; M15).
+- [x] **PASS** (fixed: compact Campaign blocks on the roster sheet) – Nothing prints the campaign itself: treasury, lair and upgrades, treasures carried and the stash, ambitions with progress, the battle log, active or reserve. The book's gathering sheet holds these (pp. 54, 67) (`web/js/builder/appjson.js:250-322`; `web/js/rosterlist.js:11-83`).
 - [ ] **UNVERIFIED** – The Campaign view itself, sent to the printer, shows no app chrome and no cut-off tables. **(check; not confirmed)**
 
 ## 18. Phone, accessibility, quality
