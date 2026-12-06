@@ -149,10 +149,10 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
     store.save({ ...structuredClone(g), id: newGathering().id, name: `${g.name || L("untitled")} ${L("copySuffix")}` });
     renderBuilder();
   });
-  $delBtn.addEventListener("click", () => {
+  $delBtn.addEventListener("click", async () => {
     const g = store.current();
-    if (!g) return;
-    // No confirm: the toast's Undo puts the gathering (and its draft) back.
+    if (!g || !await confirmDialog(L("confirmDelete"), { okLabel: L("delete"), danger: true }) || store.current()?.id !== g.id) return;
+    // Confirm first; the toast's Undo is a second safety net that puts the gathering (and its draft) back.
     const saved = store.get(g.id), draft = drafts.get(g.id);
     clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder();
     showToast(L("gatheringDeleted"), { action: L("undo"), onAction: () => {
