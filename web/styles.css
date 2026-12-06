@@ -600,6 +600,7 @@ button.link.danger:hover, button.secondary.danger:hover { color: var(--bad); }
   position: relative; overflow: hidden; background: #fff;
   border: 0.25mm solid #000; margin-bottom: 4mm;
   break-inside: avoid; page-break-inside: avoid;
+  zoom: var(--wb-scale, 1);
 }
 .wb-block:last-child { margin-bottom: 0; }
 .wb-block .wb-tex {
@@ -729,7 +730,7 @@ button.link.danger:hover, button.secondary.danger:hover { color: var(--bad); }
 .wb-sec.gear .n { font-size: 3.4mm; }
 .wb-sec.gear .m {
   grid-column: auto; font-size: 2.7mm; font-style: italic; color: #555;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .wb-sec.gear .g {
   font-family: 'Alegreya', serif; white-space: nowrap; text-align: right;

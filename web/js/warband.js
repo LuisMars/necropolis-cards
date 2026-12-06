@@ -14,6 +14,7 @@
  * on screen and in the print dialog, exactly like the Print tab's sheets.
  */
 
+import { fitScale } from "./printfit.js";
 import { state } from "./state.js";
 import { $, escapeHtml } from "./util.js";
 import { findCard, keyHintFromSource, normName } from "./matching.js";
@@ -481,6 +482,14 @@ function renderPages(roster) {
       $pagesWrap.appendChild(page);
       body = page.querySelector(".wb-page-body");
       body.appendChild(block);
+    }
+    // a block taller than the page: shrink its type step by step, never clip
+    if (body.scrollHeight > body.clientHeight) {
+      const s = fitScale(sc => {
+        block.style.setProperty("--wb-scale", sc);
+        return body.scrollHeight <= body.clientHeight;
+      });
+      block.style.setProperty("--wb-scale", s);
     }
   }
 
