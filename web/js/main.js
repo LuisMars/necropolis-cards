@@ -36,6 +36,7 @@ import { label, fill }        from "./builder/messages.js";
 import { $, escapeHtml }      from "./util.js";
 import { observeSelects }     from "./select.js";
 import { icon }               from "./lucide.js";
+import { initSwipe }          from "./swipe.js";
 
 const L = (k) => label(k, state.lang || "en");
 
@@ -307,6 +308,7 @@ initImport({
 });
 initLibrary({ onChange });
 initWarband();
+initSwipe();
 initBuilder({ onChange, navigate, onRender: syncRoster, rosterInfo, setRosterSkip });
 initPrint({ onChange });
 // "Only what I still need" changes how many cards print.
