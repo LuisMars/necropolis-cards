@@ -4,6 +4,8 @@ Use this on every design or build pass of the Builder tab (`web/`). Each item is
 
 The sample values in sections 2 and 3 were computed with `evaluate()` from `web/js/builder/rules.js` on main, 2026-12-06. Items marked **(known gap)** fail today or wait for an owner decision; record them as such, not as new findings.
 
+**Browser walk 2026-12-06 (v5):** the phone layout (320-860 px) and 861-1000 px show no sideways overflow in the builder, picker, campaign, wizard, Play or roster, in English and Spanish (360); the picker name column is not cut at 950 px; the roster prints with tracking boxes and a paginated battle log; the pay-the-sellsword sheet fits at 360. Items below stay unticked until the owner signs them off.
+
 ## Sample gatherings
 
 **A. The Black Cairn** (legal, exactly 300). Covenant Cairn-born.

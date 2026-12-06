@@ -345,6 +345,7 @@
   @media (hover:hover){.bd-sell:hover{color:var(--nc-bone)}}
 
   @media (max-width:860px){
+    #bd-body .bd-check{min-height:44px}
     header.app{position:static}
     #bd-body .bd-wizard{padding:var(--s3) var(--s3) var(--s3)}
     .bd-fold-body{padding:0 var(--s3) var(--s3)}

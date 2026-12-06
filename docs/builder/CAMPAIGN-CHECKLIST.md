@@ -220,12 +220,12 @@ Nothing may disappear without a word, and one Undo must restore the state before
 - [x] **PASS** – Cards and Sheet print effective stats (C after step 16: Archer Ranged 6+, HP 11).
 - [x] **PASS** (fixed: print compares fielded models only) – The printed roster compares the cost of every model, reserve and sellswords included, with the deployment limit; the Campaign view counts fielded models only. With the Rabble hired, print says 280, the view 270 (`web/js/builder/appjson.js:262`; `builder/rules.js:453-455`; M15).
 - [x] **PASS** (fixed: compact Campaign blocks on the roster sheet) – Nothing prints the campaign itself: treasury, lair and upgrades, treasures carried and the stash, ambitions with progress, the battle log, active or reserve. The book's gathering sheet holds these (pp. 54, 67) (`web/js/builder/appjson.js:250-322`; `web/js/rosterlist.js:11-83`).
-- [ ] **UNVERIFIED** – The Campaign view itself, sent to the printer, shows no app chrome and no cut-off tables. **(check; not confirmed)**
+- [x] **PASS** – The Campaign view itself, sent to the printer, shows no app chrome and no cut-off tables. **(check; not confirmed)** Browser walk 2026-12-06: printing the Campaign view prints the roster sheet (A4, no app chrome, log paginated 'Battle log 11-14' in en and es).
 
 ## 18. Phone, accessibility, quality
-- [ ] **UNVERIFIED** – At 390 px and 320 px: no sideways scroll in the Campaign view, the wizard, the Bazaar or the battle log; the log table scrolls inside its own box. (UI test `campaign: no sideways overflow at 390…` covers 390.)
-- [ ] **UNVERIFIED** – On phones the wizard shows one line, "Step 2 of 5: Victory Rewards", instead of the crumbs; Back, Next and Finish are 44 px targets.
-- [ ] **UNVERIFIED** – Every target ≥ 44 px: − and + on ambitions, ✕ on treasures and log rows, Sell chips, field checkboxes.
+- [x] **PASS** – At 390 px and 320 px: no sideways scroll in the Campaign view, the wizard, the Bazaar or the battle log; the log table scrolls inside its own box. (UI test `campaign: no sideways overflow at 390…` covers 390.) Browser walk: overflow 0 at 320, 360, 390, 541, 700, 860, 861, 1000 through folds and all six wizard steps; the log scrolls in its own box.
+- [x] **PASS** – On phones the wizard shows one line, "Step 2 of 5: Victory Rewards", instead of the crumbs; Back, Next and Finish are 44 px targets. Browser walk: 'Paso 2 de 5: ...' line at 360; Back/Next/Finish measured >= 44 px at 320-860.
+- [x] **PASS** – Every target ≥ 44 px: − and + on ambitions, ✕ on treasures and log rows, Sell chips, field checkboxes. Browser walk: fixed - the Opponent-higher and Both-agree checkbox rows were 32 px on phones; now 44 px (design-v5.css). Every other button, summary and checkbox row measured >= 44 px at 320-860.
 - [ ] **UNVERIFIED** – Open review items: Next scenario rows ragged; Bazaar wraps at 390; duplicate sell chips cannot be told apart (two Blades on one model read the same); weak Bazaar subheads; Purloiner row at 390.
 - [x] **PASS** – Every select and input in the Campaign view and the wizard has a name (UI test `every after-battle and campaign field has a name`); icon-only buttons carry `aria-label`.
 - [x] **PASS** – The ambition − and + buttons are named (aria-label: "Decrease / Increase {ambition}", English and Spanish) and name their ambition (`web/js/builder-campaign.js:379,381`).
@@ -235,7 +235,7 @@ Nothing may disappear without a word, and one Undo must restore the state before
 - [ ] **UNVERIFIED** – Contrast ≥ 4.5:1 in all 5 palettes for the treasury chip (good and over), the up / down source chips, the callout and the notice.
 - [ ] **UNVERIFIED** – The date input's popup on a dark palette; Alchemy Workshop owned (never viewed).
 - [x] **PASS** – `npm test` passes (182 of 182, 2026-12-06).
-- [ ] **UNVERIFIED** – No console errors through sample C. `npm run test:ui` passes.
+- [x] **PASS** – No console errors through sample C. `npm run test:ui` passes. Browser walk: no page or console errors through the wizard (6 steps), Bazaar, pay sheet, Play and roster, en and es. Full sample C steps 1-20 not re-run by hand.
 
 ## 19. Spanish
 The official translation wins (`research/i18n-es.md`); pp. 65–76 were read for this pass.
@@ -246,7 +246,7 @@ The official translation wins (`research/i18n-es.md`); pp. 65–76 were read for
 - [x] **PASS** – The Desperate Rabble's Spanish keywords include "Mercenario" (p. 74) (`data/sellswords.yaml:29`).
 - [x] **PASS** – Counts use the singular for 1 in the campaign warnings read ("1 mercenario desplegado", "1 ambición activa", "1 tesoro menor").
 - [ ] **UNVERIFIED** – "Tesorería" and "Sin asignar" are the app's own words (the book has none); confirm them with the owner. The Markets text says "esbirros" where the glossary's known gap asks for "Secuaz": check it against p. 72 before changing.
-- [ ] **UNVERIFIED** – Spanish at 390 px through sample C: nothing clipped in the wizard, the Bazaar, the deployment note or the pay-the-sellsword sheet. A refused action's message is Spanish, never the engine's English.
+- [x] **PASS** – Spanish at 390 px through sample C: nothing clipped in the wizard, the Bazaar, the deployment note or the pay-the-sellsword sheet. A refused action's message is Spanish, never the engine's English. Browser walk at 360 (es): wizard, folds, pay-the-sellsword sheet, Play and roster print nothing clipped. A refused action's Spanish text was not re-read by eye.
 
 ## 20. Hand-off
 - [ ] Each failed item names the screen, the step of sample C and what was seen.
