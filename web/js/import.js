@@ -46,6 +46,9 @@ function showPanel(open) {
  * `onImported` opens the imported gathering in the Builder; `openQueue`
  * goes to the print queue; `onPanel` lets the Builder redraw its toolbar.
  */
+/** Set by initImport. */
+export let loadSample = () => {};
+
 export function initImport({ onChange, onImported, openQueue, onPanel }) {
   $toggleBtn.addEventListener("click", () => { showPanel($panel.hidden); onPanel?.(); });
   $closeBtn.addEventListener("click", () => {
@@ -56,7 +59,7 @@ export function initImport({ onChange, onImported, openQueue, onPanel }) {
     ($toggleBtn.hidden ? document.querySelector('#bd-body [data-act="import"]') : $toggleBtn)?.focus();
   });
   // Load the gathering only: queueing 20-odd cards is a separate decision.
-  $loadBtn.addEventListener("click", () => {
+  const load = () => {
     const { matches, notes } = importJson($jsonIn.value, { queue: false });
     renderMatches(matches, notes);
     showQueued(0);
@@ -67,7 +70,10 @@ export function initImport({ onChange, onImported, openQueue, onPanel }) {
       // The open panel is taller than most screens: bring the gathering into view.
       requestAnimationFrame(() => document.getElementById("bd-body")?.scrollIntoView({ block: "start" }));
     }
-  });
+  };
+  $loadBtn.addEventListener("click", load);
+  /** The empty screen's "Load sample": the sample goes straight in. */
+  loadSample = () => { $jsonIn.value = SAMPLE_JSON; load(); };
   $parseBtn.addEventListener("click", () => {
     const { matches, notes } = importJson($jsonIn.value);
     renderMatches(matches, notes);
