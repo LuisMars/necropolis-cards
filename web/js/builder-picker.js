@@ -24,7 +24,7 @@ import { pickField } from "./i18n.js";
 import { slug, TRAIT_CATEGORIES, WEAPON_CATEGORIES } from "./builder/catalog.js";
 import { campaignStarted } from "./builder/rules.js";
 import { buyPrice, sellValue } from "./builder/campaign.js";
-import { label, itemName } from "./builder/messages.js";
+import { label, itemName, plural } from "./builder/messages.js";
 import { togglePin, compareTable } from "./builder/compare.js";
 import { splitByRule, effectLine } from "./builder/pick-order.js";
 
@@ -83,7 +83,7 @@ export function summaryParts(key, r) {
   const nums = [];
   const add = (k, head, label, text) => { if (text) nums.push({ k, head, label: L(label), text }); };
   if (cat.endsWith("-weapons") || cat === "throwing-pots") {
-    add("hands", "cmpHands", "handsLabel", f("hands") && `${f("hands")}${L("handsShort")}`);
+    add("hands", "cmpHands", "handsLabel", f("hands") && plural("handsShort", Number(f("hands")), lang()));
     add("attacks", "cmpAttacks", "attacksShort", f("attacks"));
     add("damage", "cmpDamage", "damageShort", f("damage").replace(/\s+/g, ""));
     add("range", "cmpRange", "rangeShort", f("range") && `${f("range")}"`);

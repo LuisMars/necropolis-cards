@@ -33,7 +33,7 @@ import { keepAwake } from "./builder-play.js";
 import { applyPageSize, paper, initPrint, renderPrint, printList, renderSheetsInto, sheetCount, stillNeeded } from "./print.js";
 import { payloadCards }       from "./import.js";
 import { store }              from "./gatherings.js";
-import { label, fill }        from "./builder/messages.js";
+import { label, fill, plural }        from "./builder/messages.js";
 import { $, escapeHtml }      from "./util.js";
 import { observeSelects }     from "./select.js";
 import { icon }               from "./lucide.js";
@@ -149,7 +149,7 @@ function refreshLabels() {
 function refreshHeader() {
   const n = state.queue.length;
   $queueCount.textContent = n;
-  $queueLink.setAttribute("aria-label", `${n} ${L(n === 1 ? "queueCount1" : "queueCountN")}`);
+  $queueLink.setAttribute("aria-label", plural("queueCount", n, state.lang || "en"));
   const r = ROUTES[current] || ROUTES.cards;
 
   $nav.querySelectorAll(".nav-item").forEach(item => {
@@ -179,7 +179,7 @@ function refreshHeader() {
   let rest, reason = "";
   if (r.part === "cards") {
     const k = rosterCards().length;
-    rest = `${k} ${L(k === 1 ? "printCard1" : "printCardN")}`;
+    rest = plural("printCardsN", k, state.lang || "en");
     if (!state.warband) reason = L("noGatheringToPrint");
     else if (!k) reason = L("allOwned");
   } else if (r.dest === "gatherings") {
@@ -188,7 +188,7 @@ function refreshHeader() {
     else if (!(state.warband.gathering || []).length) reason = L("noModelsToPrint");
   } else {
     const k = printList().length;
-    rest = `${k} ${L(k === 1 ? "printCard1" : "printCardN")}`;
+    rest = plural("printCardsN", k, state.lang || "en");
     if (!n) reason = L("queueEmpty");
     else if (!k) reason = L("allPrinted");
   }
