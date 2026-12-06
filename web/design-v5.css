@@ -430,7 +430,7 @@
     nav.tabs a.nav-dest{padding:0 var(--s3)}
     header.app button.print-btn{grid-area:print}
   }
-  @media (max-width:480px){
+  @media (max-width:860px){
     header.app h1{font-size:var(--fs-2xl)}
     header.app button.print-btn .pb-rest{display:none}
     header.app button.print-btn{padding:var(--s2) var(--s3)}
@@ -1323,7 +1323,7 @@
   .roster-strip .print-check{flex:1 1 100%;margin:0;color:var(--nc-secondary)}
   .roster-strip .wb-toolbar .primary{margin-left:auto}
 }
-@media (max-width:640px){
+@media (max-width:860px){
   .roster-strip .wb-toolbar .primary{margin-left:0;flex:1 1 100%}
 }
 
