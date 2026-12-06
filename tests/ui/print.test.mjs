@@ -284,6 +284,26 @@ test("Save ink: the roster sheet loses art and blackletter, keeps every word; de
   await p.context().close();
 });
 
+test("roster under Letter: pages are Letter-sized, no blank trailing page; Before-you-print box hidden in print", async () => {
+  const p = await withGathering();
+  await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
+  await p.selectOption("#roster-paper", "letter"); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById("wb-check")).display !== "none"), true, "check box should show on screen");
+  const r = await p.evaluate(() => {
+    const mm = (el) => { const b = el.getBoundingClientRect(); return [b.width / 96 * 25.4, b.height / 96 * 25.4]; };
+    const pages = [...document.querySelectorAll("#wb-pages .wb-page")];
+    return { check: getComputedStyle(document.getElementById("wb-check")).display,
+      sizes: pages.map(mm), blank: pages.filter(x => !x.querySelector(".wb-block, .wb-block *") && !x.innerText.replace(/Page \d+.*$/s, "").trim()).length };
+  });
+  await p.emulateMedia({ media: "print" });
+  assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById("wb-check")).display), "none", "#wb-check prints");
+  assert.ok(r.sizes.length > 0);
+  for (const [w, h] of r.sizes) { assert.ok(Math.abs(w - 215.9) < 1 && Math.abs(h - 279.4) < 1, `page ${w}x${h}`); }
+  assert.equal(r.blank, 0, "blank trailing page");
+  await p.selectOption("#roster-paper", "a4");
+  await p.context().close();
+});
+
 test("roster print never cuts text: every .m fits its width and every block fits its page", async () => {
   const p = await withGathering();
   await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
