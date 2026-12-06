@@ -23,6 +23,9 @@ const EXPORT = readFileSync(new URL("../fixtures/companion-export.json", import.
 let server, browser, page;
 
 before(async () => {
+  // A leftover server on this port (another worktree, an earlier run) would
+  // silently serve different code and make the run hang or flake: fail fast.
+  if (await fetch(URL_).then(() => true, () => false)) throw new Error(`port ${PORT} is already in use; set NC_TEST_PORT`);
   server = spawn("python3", ["web/serve.py", String(PORT)], { cwd: ROOT, stdio: "ignore" });
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(URL_)).ok) break; } catch {}
@@ -284,10 +287,13 @@ test("Save ink: the roster sheet loses art and blackletter, keeps every word; de
   await p.context().close();
 });
 
+/** The paper select is an enhanced (hidden) native select: set it the way the palette test does. */
+const setPaper = (p, v) => p.evaluate((x) => { const s = document.getElementById("roster-paper"); s.value = x; s.dispatchEvent(new Event("change", { bubbles: true })); }, v);
+
 test("roster under Letter: pages are Letter-sized, no blank trailing page; Before-you-print box hidden in print", async () => {
   const p = await withGathering();
   await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
-  await p.selectOption("#roster-paper", "letter"); await p.waitForTimeout(500);
+  await setPaper(p, "letter"); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById("wb-check")).display !== "none"), true, "check box should show on screen");
   const r = await p.evaluate(() => {
     const mm = (el) => { const b = el.getBoundingClientRect(); return [b.width / 96 * 25.4, b.height / 96 * 25.4]; };
@@ -300,7 +306,7 @@ test("roster under Letter: pages are Letter-sized, no blank trailing page; Befor
   assert.ok(r.sizes.length > 0);
   for (const [w, h] of r.sizes) { assert.ok(Math.abs(w - 215.9) < 1 && Math.abs(h - 279.4) < 1, `page ${w}x${h}`); }
   assert.equal(r.blank, 0, "blank trailing page");
-  await p.selectOption("#roster-paper", "a4");
+  await setPaper(p, "a4");
   await p.context().close();
 });
 
