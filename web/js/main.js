@@ -159,6 +159,18 @@ function refreshHeader() {
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 
+  // Phone: the tab strip scrolls sideways; keep the open tab in view (own scroll only).
+  const showTab = () => {
+    const item = $nav.querySelector(".nav-item.active");
+    if (!item || $nav.scrollWidth <= $nav.clientWidth) return;
+    const left = item.offsetLeft - $nav.offsetLeft, right = left + item.offsetWidth;
+    if (left < $nav.scrollLeft) $nav.scrollLeft = left;
+    else if (right > $nav.scrollLeft + $nav.clientWidth) $nav.scrollLeft = right - $nav.clientWidth;
+  };
+  showTab();
+  requestAnimationFrame(showTab);
+  if (!$nav._ro && window.ResizeObserver) { $nav._ro = new ResizeObserver(showTab); $nav._ro.observe($nav); }
+
   // A dot on Gatherings while its gathering has an unsaved draft, on every route.
   const gl = $nav.querySelector('a.nav-dest[data-dest="gatherings"]');
   gl.querySelector(".nav-dot")?.remove();

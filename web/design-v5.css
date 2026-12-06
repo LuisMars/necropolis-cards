@@ -1127,7 +1127,7 @@
  * Campaign, Roster and Play views. Row 1 (only while a draft exists): the draft
  * message with Undo, Save and Discard. Row 2: cells with the number over its
  * label: spent of limit (or treasury), models, problems (or "Valid list"), Play.
- * On a phone it sits above the bottom nav (--nc-botbar-h). library.js publishes
+ * On a phone it is the only band at the foot. library.js publishes
  * the header height as --nc-header-h; builder-tab.js measures the band's height
  * into --nc-bar-h. Below dialogs, menus and the select sheet; above the page. */
 @media screen {
@@ -1170,7 +1170,7 @@
   /* The last lines of the page clear the band. */
   html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-stack-h,0px) + 24px)}
   @media (max-width:860px){
-    .bd-bar{bottom:var(--nc-botbar-h);width:100%;padding-bottom:0;border-left:0;border-right:0}
+    .bd-bar{width:100%;border-left:0;border-right:0}
     .bd-bar-row{gap:0 var(--s2)}
     .bd-bar .bd-meter{width:100%}
     html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
@@ -1280,31 +1280,28 @@
   header.app nav.tabs .nav-item.active{background:transparent;border-color:var(--nc-bone)}
   header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 }
-/* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
-   The draft bar and the page end rise above it by the bar's height. */
+/* Phone header: one slim line. Brand, section tabs (scroll sideways, the open
+   one scrolled into view), the print button and the settings gear. No bottom nav:
+   the builder's summary band is the only thing fixed to the foot. */
 @media screen and (max-width:860px){
-  :root{--nc-botbar-h:calc(56px + env(safe-area-inset-bottom))}
-  header.app{grid-template-areas:"brand print"}
-  nav.tabs,.nav-settings-btn{
-    position:fixed;bottom:0;z-index:20;box-sizing:border-box;height:var(--nc-botbar-h);margin:0;
-    padding-bottom:env(safe-area-inset-bottom);background:var(--nc-raised);border-top:1px solid var(--nc-line);
+  header.app{
+    position:static;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s2);
+    padding:0 var(--s2) 0 var(--s3);min-height:44px;box-sizing:border-box;
   }
-  nav.tabs{left:0;right:33.4%;justify-content:space-around;gap:0}
-  nav.tabs .nav-item{flex:1 1 0;justify-content:center;min-width:0}
-  nav.tabs a.nav-dest{flex:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:var(--fs-m)}
-  .nav-settings-btn{right:0;width:33.4%;border-radius:0;border-width:1px 0 0;padding:0 var(--s2) env(safe-area-inset-bottom)}
-  .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-  /* Ruled strip: hairline top rule, vertical dividers, square cells. */
-  nav.tabs .nav-item{border-radius:0;border-width:0 0 0 1px;border-color:var(--nc-line)}
-  nav.tabs .nav-item:first-child{border-left-width:0}
-  nav.tabs .nav-item.active{border-color:var(--nc-bone)}
-  nav.tabs .nav-item:not(.active):hover{border-color:var(--nc-line)}
-  .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
-  main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
-  footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
-  html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 24px)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 12px);left:12px;right:12px;transform:none;max-width:none}
-  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-botbar-h) + var(--nc-bar-h,0px) + 16px)}
+  header.app h1{font-size:var(--fs-xl);flex:none}
+  header.app .spacer{display:none}
+  nav.tabs{
+    flex:1 1 auto;min-width:0;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    scroll-snap-type:x proximity;overscroll-behavior-x:contain;
+  }
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs .nav-item{flex:none;scroll-snap-align:start;min-height:44px;border-width:0}
+  nav.tabs a.nav-dest{padding:0 var(--s2);min-height:44px}
+  header.app button.print-btn{flex:none;min-height:44px;padding:0 var(--s2)}
+  .nav-settings-btn{flex:none;position:static;width:44px;height:44px;padding:0;border-width:1px}
+  .nav-settings-btn #nav-settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  header.app nav.tabs .nav-item.active{background:transparent;border-color:transparent}
+  header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 }
 
 /* Play view: tally of turn, HP, AP and activated models. Palette variables only. */
@@ -1467,7 +1464,6 @@
   .bd-ghead .bd-t-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .bd-ghead .bd-t-short{display:inline}
   .bd-ghead .bd-brk{display:block;flex:1 1 100%;height:0;margin:0}
-  header.app{padding-block:var(--s2)}
   main{padding-top:var(--s1)}
   .bd-views{margin-bottom:var(--s1)}
   .bd-ghead.compact{margin-bottom:var(--s2)}
