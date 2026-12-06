@@ -374,7 +374,26 @@ export function addBattle(g, entry, catalog) {
     transactions: takeTransactions(g),
   });
   g.treasury += Number(entry.obols) || 0;
+  endBattle(g);
 }
+
+/** What ending a battle does, whichever way it was logged (quick form or Finish):
+ *  the scenario picked for it is used up, the Alchemy Workshop reopens. */
+export function endBattle(g) {
+  ensureCampaign(g);
+  g.campaign.nextScenario = null;
+  g.campaign.omenAgreed = false;
+  g.campaign.omenRerolled = false;
+  g.campaign.alchemyBought = false;
+}
+
+/** A treasure waiting to be given out ({kind, choices?, greater?, source?, ambition?}),
+ *  kept in the gathering's campaign state so it syncs, undoes and survives a reload. */
+export function setPendingTreasure(g, p) {
+  ensureCampaign(g);
+  if (p) g.campaign.pendingTreasure = p; else delete g.campaign.pendingTreasure;
+}
+export const getPendingTreasure = (g) => g.campaign?.pendingTreasure || null;
 
 /** Remove a log entry, taking its obols back out of the treasury. */
 export function removeBattle(g, index) {
@@ -558,10 +577,14 @@ function unequip(catalog, m, list, index) {
   return key;
 }
 
+/** A sellsword's armaments are fixed (pp.74-76): the Markets sell it nothing. */
+export const canBuyGear = (m) => !!m && categoryOf(m.profile) !== "sellswords";
+
 /** Buy gear for a model in the Markets. */
 export function buyGear(g, catalog, uid, list, key) {
   if (!GEAR_LISTS[list]) throw new Error("Not a gear list");
   const m = g.models.find(x => x.uid === uid);
+  if (!canBuyGear(m)) throw Object.assign(new Error("A sellsword's armaments are fixed"), { code: "sellswordGear" });
   const cost = discounted(g, catalog, key);
   equip(m, list, key);
   pay(g, -cost);
@@ -685,6 +708,31 @@ export function stashGear(g, catalog, uid, list, index) {
   return key;
 }
 
+/**
+ * What a model takes with it when it leaves: its treasures (they belong to the
+ * gathering, pp.66-68) and its gear (a sellsword's armaments are its own, not loot;
+ * the free Improvised Weapon is never kept).
+ * @returns {{treasures: string[], gear: {key: string, list: string}[]}}
+ */
+export function carriedBy(m) {
+  const gear = categoryOf(m.profile) === "sellswords" ? [] :
+    Object.keys(GEAR_LISTS).flatMap(list => (m[list] || []).filter(k => !isImprovised(k)).map(key => ({ key, list })));
+  return { treasures: [...(m.treasures || [])], gear };
+}
+
+/** Remove a model; its treasures go to the treasure stash and its gear to the gear stash. */
+export function dismissModel(g, catalog, uid) {
+  const m = g.models.find(x => x.uid === uid);
+  if (!m) return null;
+  ensureCampaign(g, catalog);
+  const { treasures, gear } = carriedBy(m);
+  g.stash.push(...treasures);
+  g.gearStash.push(...gear);
+  record(g, "dismiss", { item: m.profile, uid });
+  g.models = g.models.filter(x => x.uid !== uid);
+  return { treasures, gear };
+}
+
 /** Move gear from the stash to a model, for free (it replaces a lone Improvised Weapon). */
 export function takeGear(g, uid, stashIndex) {
   ensureCampaign(g);
@@ -797,9 +845,6 @@ export function finishAfterBattle(g) {
     transactions: takeTransactions(g),
   });
   // The scenario picked in the Campaign view was this battle's; the next one starts blank.
-  g.campaign.nextScenario = null;
-  g.campaign.omenAgreed = false;
-  g.campaign.omenRerolled = false;
-  g.campaign.alchemyBought = false;
+  endBattle(g);
   delete g.campaign.afterBattle;
 }
