@@ -536,6 +536,30 @@
     dialog.bd-picker:not(.bd-picker-small) .bd-picker-box{height:100%;max-height:none;padding:var(--s3) var(--s3)}
     .bd-picker-list{margin:0 -14px;padding:0 var(--s3)}
   }
+  /* Number cells: label and value pairs on one line (phone). */
+  .bd-pk-nums{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:0 var(--s3);font-size:var(--fs-s);line-height:1.35;font-weight:600;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+  .bd-pk-n:empty{display:none}
+  .bd-pk-nl{font-style:normal;font-weight:400;color:var(--nc-muted)}
+  .bd-pk-head{display:none}
+  /* Wide: the add picker is a table (K6). The head sits outside the listbox. */
+  @media (min-width:720px){
+    dialog.bd-picker:not(.bd-picker-small){width:min(72rem,calc(100vw - 32px));max-height:calc(100vh - 24px)}
+    dialog.bd-picker:not(.bd-picker-small)[open] .bd-picker-box{max-height:calc(100vh - 24px)}
+    .bd-pk-head:not([hidden]){display:grid;grid-template-columns:minmax(9rem,1.1fr) repeat(var(--pk-n),5.5rem) minmax(0,1.9fr) 6.5rem;
+      gap:0 var(--s3);margin:0 -18px -12px;padding:0 calc(var(--s4) + 11px) 0 calc(var(--s4) + 1px);scrollbar-gutter:stable;
+      font:600 13px 'Alegreya SC',Georgia,serif;letter-spacing:.04em;color:var(--nc-muted)}
+    .bd-pk-head .num{text-align:right}
+    .bd-pk-table .bd-picker-row{grid-template-columns:minmax(9rem,1.1fr) repeat(var(--pk-n),5.5rem) minmax(0,1.9fr) 6.5rem;align-items:center;min-height:var(--nc-target);gap:1px var(--s3)}
+    .bd-pk-table .bd-pk-name{order:1}
+    .bd-pk-table .bd-pk-nums{display:contents}
+    .bd-pk-table .bd-pk-n{order:2;text-align:right;font-size:inherit;font-weight:600;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+    .bd-pk-table .bd-pk-n:empty{display:block}
+    .bd-pk-table .bd-pk-nl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .bd-pk-table .bd-pk-sum{order:3;grid-column:auto}
+    .bd-pk-table .bd-pk-cost{order:4;text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:var(--s2)}
+    .bd-pk-table .bd-pk-why{order:5;grid-column:1 / -1}
+    .bd-pk-table .bd-pk-mark{order:5}
+  }
   /* Compare: pinned rows side by side inside the picker. */
   .bd-picker [hidden]{display:none !important}
   .bd-pk-cost{display:inline-flex;align-items:center;gap:var(--s2)}
