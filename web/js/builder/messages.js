@@ -82,6 +82,7 @@ const UI = {
   rosterPart:     ["Roster", "Lista"],
   rosterSheet:    ["Sheet", "Hoja"],
   rosterCards:    ["Cards", "Cartas"],
+  rosterList:     ["List", "Resumen"],
   skipOwned:      ["Skip cards I already have", "Omitir las cartas que ya tengo"],
   cardsSheets:    ["Cards: {cards} · Sheets: {sheets}", "Cartas: {cards} · Hojas: {sheets}"],
   allOwned:       ["Every card of this gathering is already printed.", "Todas las cartas de este Séquito ya están impresas."],

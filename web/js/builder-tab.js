@@ -736,7 +736,7 @@ function rosterBarHtml(g) {
   return `
     <div class="bd-roster-bar">
       <div class="bd-roster-actions">
-        <div class="bd-views nav-local" role="group" aria-label="${esc(L("rosterPart"))}">${b("sheet", "gatherings/roster", "rosterSheet")}${b("cards", "gatherings/roster/cards", "rosterCards")}</div>
+        <div class="bd-views nav-local" role="group" aria-label="${esc(L("rosterPart"))}">${b("sheet", "gatherings/roster", "rosterSheet")}${b("list", "gatherings/roster/list", "rosterList")}${b("cards", "gatherings/roster/cards", "rosterCards")}</div>
         ${cards}
         ${queueButtonHtml(g)}
         ${status ? `<div class="bd-status" role="status">${status}</div>` : ""}
