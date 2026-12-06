@@ -7,7 +7,7 @@
 import * as P from "./builder/play.js";
 import { LS } from "./sync/keys.js";
 import { label, plural } from "./builder/messages.js";
-import { ruleLines, openKey } from "./builder/rulehelp.js";
+import { ruleLines, openKey, playItems } from "./builder/rulehelp.js";
 import { pickField } from "./i18n.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -34,6 +34,8 @@ const leaderMana = (g) => g.models.find((m) => m.mana && Object.values(m.mana).s
 
 /** Rule chips open in memory only, like the model card's. */
 const openRules = new Set();
+let showReserve = false;
+export function toggleReserve() { showReserve = !showReserve; }
 export function toggleRule(k) { if (openRules.has(k)) openRules.delete(k); else openRules.add(k); }
 
 /** Keep the screen on while the Play view is shown: Wake Lock where it exists,
@@ -85,10 +87,12 @@ const btn = (act, uid, text, aria, extra = "") =>
 export function playHtml(g, ev, lang, nameOf, catalog = null) {
   const L = (k) => label(k, lang);
   const s = loadPlay(g);
-  const uids = g.models.map((m) => m.uid);
+  const shown = P.onTable(g.models, showReserve);
+  const uids = shown.map((m) => m.uid);
+  const nReserve = g.models.filter(P.isReserve).length;
   const chips = (m) => {
     if (!catalog) return "";
-    const items = [...(m.traits || []), ...(m.weapons || []), ...(m.spells || []), ...(m.armour || []), ...(m.equipment || [])];
+    const items = playItems(m);
     return items.map((key, i) => {
       const row = catalog.row(key);
       const lines = ruleLines(row, lang, L);
@@ -100,12 +104,13 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
     }).join("");
   };
   const rows = g.models.map((m, i) => {
+    if (!shown.includes(m)) return "";
     const st = ev.models[i].stats || {};
     const name = nameOf(m);
     const hp = st.hp || 0, ap = st.ap || 0, mk = P.mark(s, m.uid);
     const dead = P.isShattered(s, m.uid, hp);
-    return `<li class="bd-play-row${mk.act ? " done" : ""}${dead ? " shattered" : ""}">
-      <h3 class="bd-play-name">${esc(name)}${dead ? ` <span class="bd-play-tag">${esc(L("playShattered"))}</span>` : ""}</h3>
+    return `<li class="bd-play-row${P.isReserve(m) ? " reserve" : ""}${mk.act ? " done" : ""}${dead ? " shattered" : ""}">
+      <h3 class="bd-play-name">${esc(name)}${dead ? ` <span class="bd-play-tag">${esc(L("playShattered"))}</span>` : ""}${P.isReserve(m) ? ` <span class="bd-play-tag">${esc(L("playReserve"))}</span>` : ""}</h3>
       <div class="bd-play-ctl"><span class="bd-play-lbl">${esc(L("playHp"))}</span>
         ${btn("pl-hp-", m.uid, "&minus;", `${L("playHpLose")} ${name}`)}
         <b class="bd-play-val">${P.hpLeft(s, m.uid, hp)}<span class="bd-play-of">/${hp}</span></b>
@@ -119,6 +124,8 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
     </li>`;
   }).join("");
   const lm = leaderMana(g);
+  const leaderI = g.models.findIndex((m) => m.mana && Object.values(m.mana).some(Number));
+  const loose = P.unassignedMana(ev.models[leaderI]?.mana, Object.values(lm).reduce((n, v) => n + (Number(v) || 0), 0));
   const manaCtl = P.MANA_TYPES.map((t) => {
     const base = lm[t] || 0, name = label(t, lang);
     return `<div class="bd-play-ctl"><span class="bd-play-lbl">${esc(name)}</span>
@@ -132,9 +139,10 @@ export function playHtml(g, ev, lang, nameOf, catalog = null) {
       <b class="bd-play-turn">${esc(L("playTurn"))} ${s.turn}</b>
       <span class="bd-play-count" role="status">${esc(plural("playActivatedN", done, lang, { total: uids.length }))}</span>
       ${btn("pl-next", "", esc(L("playNext")), L("playNext"))}
+      ${nReserve ? btn("pl-reserve", "", esc(L(showReserve ? "playHideReserve" : "playShowReserve").replace("{n}", nReserve)), L("playShowReserve").replace("{n}", nReserve), ` aria-pressed="${showReserve}"`) : ""}
       ${btn("pl-reset", "", esc(L("playReset")), L("playReset"), P.isFresh(s) ? " disabled" : "")}
     </div>
-    <div class="bd-play-mana" role="group" aria-label="${esc(L("playMana"))}"><h3 class="bd-play-name">${esc(L("playMana"))}</h3>${manaCtl}</div>
+    <div class="bd-play-mana" role="group" aria-label="${esc(L("playMana"))}"><h3 class="bd-play-name">${esc(L("playMana"))}</h3>${manaCtl}${loose ? `<p class="bd-hint" role="status">${esc(plural("playManaLoose", loose, lang))}</p>` : ""}</div>
     ${rows ? `<ul class="bd-play-list">${rows}</ul>` : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
   </section>`;
 }

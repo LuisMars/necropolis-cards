@@ -106,7 +106,7 @@ Run sample C, steps 1–6 and 10–18.
 - [x] **PASS** – Treasure rolls left at Finish are named in a warning line before the Finish button; Finish is not blocked.
 - [x] **PASS** – Finish writes one log entry with date, scenario, result, the obols the sequence added (C: 31, then 53) and the purchases since the last battle; it clears the next scenario and reopens the Alchemy Workshop.
 - [x] **PASS** – "Discard this sequence" asks first and says that what was applied stays (`messages.js:597`).
-- [ ] **FAIL** – "All models are restored to full HP" (p. 66) is only a sentence: after Finish the Play tab still shows last game's HP (`web/js/builder/campaign.js:765-778`; M11).
+- [x] **PASS** – "All models are restored to full HP" (p. 66) is only a sentence: after Finish the Play tab still shows last game's HP (`web/js/builder/campaign.js:765-778`; M11).
 - [ ] **FAIL** – The quick "Log battle" form does not reopen the Alchemy Workshop or clear the next scenario and omen flags (`web/js/builder/campaign.js:360-374`; M3).
 
 ## 5. Bazaar and markets
@@ -202,9 +202,9 @@ Nothing may disappear without a word, and one Undo must restore the state before
 ## 15. Play tab
 - [x] **PASS** – Max HP and AP in Play follow the campaign: after C step 16 Ealdor starts at HP 18; with eight Frail, at 10.
 - [x] **PASS** – Play changes never create a draft, never touch the treasury or the log, and are not synced.
-- [ ] **FAIL** – Play lists reserve models with no mark and no way to hide them, so "n of total activated" counts models that are not on the table (`web/js/builder-play.js:88,102`).
-- [ ] **FAIL** – Mana dice start from the leader's stored split: a mana point from Commune with the Truth or the Balefire Brazier does not show until the player assigns it in the Gathering view (the builder does warn "3 mana of 4") (`web/js/builder-play.js:33,121`).
-- [ ] **FAIL** – Treasures are not shown on Play rows, so a potion cannot be read or marked used during a game (`web/js/builder-play.js:89-111`).
+- [x] **PASS** – Play lists reserve models with no mark and no way to hide them, so "n of total activated" counts models that are not on the table (`web/js/builder-play.js:88,102`).
+- [x] **PASS** – Mana dice start from the leader's stored split: a mana point from Commune with the Truth or the Balefire Brazier does not show until the player assigns it in the Gathering view (the builder does warn "3 mana of 4") (`web/js/builder-play.js:33,121`).
+- [x] **PASS** – Treasures are not shown on Play rows, so a potion cannot be read or marked used during a game (`web/js/builder-play.js:89-111`).
 - [ ] **UNVERIFIED** – Nothing in Play starts the after-battle sequence or carries "leader was Shattered" into it; decide whether it should (owner decision).
 
 ## 16. Sync and conflicts

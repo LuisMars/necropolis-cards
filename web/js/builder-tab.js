@@ -26,7 +26,7 @@ import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
 import { pickField } from "./i18n.js";
-import { playHtml, playAction, toggleRule as togglePlayRule, keepAwake } from "./builder-play.js";
+import { playHtml, playAction, toggleRule as togglePlayRule, toggleReserve as togglePlayReserve, keepAwake } from "./builder-play.js";
 import { confirmDialog } from "./dialog.js";
 import { store, drafts } from "./gatherings.js";
 import { showToast } from "./toast.js";
@@ -425,6 +425,7 @@ function onClick(e) {
         if (ok && working()?.id === g.id && playAction(g, evaluate(g, catalog()), act)) renderBuilder();
       });
       return;
+    case "pl-reserve": togglePlayReserve(); renderBuilder(); return;
     case "pl-rule": togglePlayRule(el.dataset.rk); renderBuilder(); return;
     case "pl-hp-": case "pl-hp+": case "pl-mana-": case "pl-mana+": case "pl-ap-": case "pl-ap+": case "pl-act": case "pl-next":
       if (g && playAction(g, evaluate(g, catalog()), act, uid)) renderBuilder();

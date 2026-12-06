@@ -61,3 +61,23 @@ test("mana is a shared pool: changes are kept against the leader's points and su
   assert.deepEqual(P.clean(JSON.parse(JSON.stringify(s)), []).mana, s.mana);
   assert.ok(P.isFresh(P.reset()));
 });
+
+test("after a battle every model is back at full HP and the game starts fresh", () => {
+  let s = P.loseHp(base(), "a", 3, 5);
+  s = P.nextTurn(P.toggleActivated(s, "b"));
+  const n = P.afterBattle(s);
+  assert.equal(P.hpLeft(n, "a", 5), 5);
+  assert.ok(P.isFresh(n));
+});
+
+test("reserve models are hidden from Play unless asked for", () => {
+  const ms = [{ uid: "a" }, { uid: "b", status: "reserve" }, { uid: "c", status: "active" }];
+  assert.deepEqual(P.onTable(ms, false).map((m) => m.uid), ["a", "c"]);
+  assert.equal(P.onTable(ms, true).length, 3);
+});
+
+test("mana points not yet split by type are reported", () => {
+  assert.equal(P.unassignedMana(4, 3), 1);
+  assert.equal(P.unassignedMana(3, 3), 0);
+  assert.equal(P.unassignedMana(2, 3), 0);
+});

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catalog, bundle } from "./helpers.js";
-import { ruleLines, openKey } from "../web/js/builder/rulehelp.js";
+import { ruleLines, openKey, playItems } from "../web/js/builder/rulehelp.js";
 import { label } from "../web/js/builder/messages.js";
 
 const L = (k) => label(k, "en");
@@ -40,4 +40,10 @@ test("the rule toggle labels exist in both languages", () => {
   for (const k of ["showRule", "hideRule", "range", "attacks", "damage"]) {
     assert.ok(label(k, "es") && label(k, "es") !== label(k, "en"), k);
   }
+});
+
+test("Play chips include the treasures a model carries, and they unfold", () => {
+  const items = playItems({ traits: ["t"], weapons: ["w"], treasures: ["minor-treasures/blade-oil"] });
+  assert.deepEqual(items, ["t", "w", "minor-treasures/blade-oil"]);
+  assert.ok(ruleLines(catalog.row("minor-treasures/blade-oil"), "en", L).length);
 });
