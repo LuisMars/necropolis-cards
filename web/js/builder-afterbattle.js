@@ -42,7 +42,7 @@ const isDie = (v) => /^\s*(10|[1-9])\s*$/.test(String(v ?? ""));
 /** The dice in these fields as numbers; a blank or a 0 is never applied. */
 function readDice(...ids) {
   const vs = ids.map(val);
-  if (!vs.every(isDie)) throw uiError("diceInvalid");
+  if (!vs.every(isDie)) throw uiError("invalidDie");
   return vs.map(Number);
 }
 /** `data-requires` on an Apply button: the fields it needs filled in. */
@@ -215,7 +215,7 @@ function rewardsStep(g, a) {
   // roll; a second Roll button here would quietly re-roll it.
   const treasures = done && a.treasuresLeft > 0 && !pendingTreasure(g)
     ? `<div class="bd-inline"><b>${a.treasuresLeft}</b> ${esc(L("treasureRolls"))}
-         <button type="button" class="secondary" data-act="ab-roll-treasure">${icon("dices")} ${esc(L("rollTreasure"))}</button></div>` : "";
+         <button type="button" class="secondary" data-act="ab-roll-treasure">${icon("dices")} ${esc(L("rollMinor"))}</button></div>` : "";
 
   const income = incomeUpgrades(g, catalog()).map(k => {
     const got = a.done.income?.[k];

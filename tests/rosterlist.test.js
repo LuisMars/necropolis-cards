@@ -39,7 +39,7 @@ test("type size shrinks for a big roster and stays in range", () => {
 });
 
 test("the List switch has both languages", () => {
-  assert.equal(label("rosterList", "es"), "Resumen");
+  assert.equal(label("rosterList", "es"), "Lista");
 });
 
 test("weapons, spells and armour carry their numbers; long lines wrap, never cut", () => {

@@ -355,7 +355,7 @@ document.querySelectorAll("[data-icon]").forEach(el => {
 // read each time a list opens, and per select from data-* where set.
 observeSelects(document, {
   get filterPlaceholder() { return L("filterOptions"); },
-  get noMatches() { return L("noMatches"); },
+  get noMatches() { return L("pickerNone"); },
 });
 
 loadQueue();

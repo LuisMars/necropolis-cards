@@ -719,7 +719,7 @@ test("an error from the rules engine reads in the player's words", async () => {
     import("/js/builder-campaign.js").then(m => m.failText(a, e)), [act, err]);
   // An error code with a label uses the label: any label, so this holds
   // whichever codes the engine has.
-  assert.match(await words("ab-income", { code: "diceInvalid" }), /whole number from 1 to 10/);
+  assert.match(await words("ab-income", { code: "invalidDie" }), /whole number from 1 to 10/);
   // A code with no label falls back on what the action was.
   assert.match(await words("ab-income", { code: "no-such-code" }), /whole number from 1 to 10/);
   assert.match(await words("other", { code: "no-such-code", message: "boom" }), /didn't work: boom/);

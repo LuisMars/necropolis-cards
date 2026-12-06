@@ -123,3 +123,21 @@ Not checked against the book (pages not read): the 13 Wretched Undead trait name
 
 Problems 1 (List/cards/messages: M, Violencia, A Distancia, Movimiento in text; no "Mov", "Viol", "Dist", "A Dist."), 2 (Secuaz/Secuaces; Markets `effect_es` left as p. 72), 3 (Play: "Hecha añicos"), 5 (Play: "Activada", "activadas"), 6 (`cmpAp` "PA"), 7 (Canalización everywhere in `web/js`), 8 (`treasury` is now "Tesorería").
 Item 4 (Fly) decided: Volar, applied to `data/*.yaml` and tests. Open: 9-13 unchanged.
+
+## 5. Glossary pass K11 (2026-12-06)
+
+Owner decisions applied in UI, cards and roster:
+
+| Concept | English | Spanish | Note |
+|---|---|---|---|
+| Blood / Bone / Plasm choice | Keyword | Palabra clave | the card label "AFF" / "AFIN" is gone; the value prints alone |
+| Rule break | problem(s) | problema(s) | never "warning" / "aviso" |
+| Putting a model on the table | deploy / deployed | desplegar / desplegados | never "field" / "fielded" |
+| Things no model carries (gear and treasure) | stash | almacén | replaces "Unassigned" / "Sin asignar" |
+| Completed ambition | completed | completada(s), Completar | replaces "cumplida" in the app |
+| Roster screen tab | Roster | Hoja de Séquito | the List print format is "Lista"; "Resumen" is only the Summary |
+| Unpin | Unpin | Desfijar | "Quitar" is Remove only; "Vaciar" is Clear |
+| Sellsword cost kinds | hire / deploy | contratación / despliegue | was "roster" |
+| 300 to build vs deployment limit | Obols to spend / Deployment limit | Óbolos para gastar / Límite de despliegue | the roster names the figure it prints |
+
+"Markets" stays: it is the rulebook's name for the first Bazaar stall (p. 72), under "The Bazaar".
