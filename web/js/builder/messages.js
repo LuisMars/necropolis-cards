@@ -550,6 +550,7 @@ const UI = {
   campaignShop:   ["Campaign started: equipment and minions added here are bought at Bazaar prices, and weapons or armour removed are sold for half (p. 72).",
                    "Campaña empezada: el equipo y los secuaces que añadas aquí se compran a precio del Bazar, y las armas o armaduras que quites se venden por la mitad (p. 72)."],
   "tx-buy":       ["Bought", "Comprado"],
+  "tx-manual":   ["Manual change", "Cambio manual"],
   "tx-sell":      ["Sold", "Vendido"],
   "tx-recruit":   ["Recruited", "Reclutado"],
   "tx-retype":   ["Changed type", "Tipo cambiado"],

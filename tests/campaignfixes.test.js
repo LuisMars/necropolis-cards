@@ -84,3 +84,24 @@ test("print: a started campaign exports its treasury, lair, ambitions and battle
   state.warband = toAppJson(g, catalog);
   assert.equal(buildRoster().campaign.treasury, g.treasury);
 });
+
+test("M17: a hand edit of the treasury is logged old to new, blank keeps the value, undo restores it", async () => {
+  const { setTreasury } = await import("../web/js/builder/campaign.js");
+  const { pushUndo, popUndo } = await import("../web/js/builder/undo.js");
+  const g = example();
+  startCampaign(g, catalog);
+  g.treasury = 40;
+  const before = structuredClone(g);
+  const n = g.campaign.transactions.length;
+  setTreasury(g, "");
+  assert.equal(g.treasury, 40);
+  assert.equal(g.campaign.transactions.length, n);
+  pushUndo("m17", before, undefined);
+  setTreasury(g, "55");
+  assert.equal(g.treasury, 55);
+  const t = g.campaign.transactions.at(-1);
+  assert.deepEqual([t.type, t.obols, t.note], ["manual", 15, "40 → 55"]);
+  const back = popUndo("m17", undefined);
+  assert.equal(back.treasury, 40);
+  assert.equal(back.campaign.transactions.length, n);
+});

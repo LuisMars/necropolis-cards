@@ -82,7 +82,7 @@ After step 18 the models read: Ealdor 40, 2 / 3 / 4+ / 8+ / 18; Tall 110, 2 / 3 
 ## 3. Treasury and deployment
 - [x] **PASS** – Every buy, sale, hire, upgrade and deployment payment appears under "Since the last battle" with a signed amount, and moves into the next battle's log entry (C step 18: three lines).
 - [x] **PASS** – The treasury can go below 0: nothing is refused; one warning names the amount and says how to fix it (C step 20: −1).
-- [ ] **FAIL** – A hand edit of the Treasury field leaves no line anywhere, and clearing the field sets 0 (`web/js/builder-campaign.js:89`; M17).
+- [x] **PASS** – A hand edit of the Treasury field adds a "Manual change" line (old → new) to the log; clearing the field keeps the old value; Undo reverses it (`setTreasury`, `campaignfixes.test.js`; M17).
 - [x] **PASS** – Deployment: "270 / 350 fielded" counts active models that are not sellswords; unticking a model moves it to reserve and out of the figure; over the limit warns and does not block.
 - [x] **PASS** – Deployment limit: 350 + 50 per Dusty Crypts, Bell Tower, Build a Sanctuary, Inspire Fear. With all four it reads 500, not 550, and one warning says the most is 500 (engine run).
 - [x] **PASS** – The deployment base can be typed; blank returns to 350; 0 is kept as 0 (`campaign.js:69-75`).

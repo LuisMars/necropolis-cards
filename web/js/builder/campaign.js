@@ -47,6 +47,18 @@ export function record(g, type, { item = null, uid = null, obols = 0 } = {}) {
   ensureCampaign(g);
   g.campaign.transactions.push({ type, item, uid, obols: Number(obols) || 0 });
 }
+/** A hand edit of the treasury: set it and log the change. A blank or unreadable value keeps the old one. */
+export function setTreasury(g, raw) {
+  ensureCampaign(g);
+  const text = String(raw ?? "").trim();
+  const next = parseInt(text, 10);
+  const old = Number(g.treasury) || 0;
+  if (!text || Number.isNaN(next) || next === old) return old;
+  g.treasury = next;
+  record(g, "manual", { obols: next - old });
+  g.campaign.transactions.at(-1).note = `${old} → ${next}`;
+  return next;
+}
 const pay = (g, n) => { g.treasury = (Number(g.treasury) || 0) + n; };
 
 /**

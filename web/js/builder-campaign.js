@@ -21,7 +21,7 @@ import { label, itemName, fill, plural } from "./builder/messages.js";
 import {
   ensureCampaign, startCampaign, buyUpgrade, refundUpgrade, tickAmbition, completeAmbition,
   greaterOwed, rewardTargets, rollTreasure, treasureTable, giveTreasure, moveTreasure,
-  freeSellsword, hireSellsword, addBattle, getPendingTreasure, setPendingTreasure, removeBattle, undoAmbition, addManualEntry, removeLedgerEntry, completedCount,
+  freeSellsword, setTreasury, hireSellsword, addBattle, getPendingTreasure, setPendingTreasure, removeBattle, undoAmbition, addManualEntry, removeLedgerEntry, completedCount,
   takeGear, sellStashedGear, discardStashedGear, sellValue, spellTargets,
   setDeploymentBase, today, deployCosts,
 } from "./builder/campaign.js";
@@ -84,7 +84,7 @@ export function campaignChange(act, el, g) {
   const { uid, from, i, key, stat } = el.dataset;
   ensureCampaign(g, catalog());
   switch (act) {
-    case "treasury":    g.treasury = parseInt(v, 10) || 0; return true;
+    case "treasury":    setTreasury(g, v); return true;
     case "deploy-base": setDeploymentBase(g, v); return true;
     case "opp-higher":  g.campaign.opponentHigher = el.checked; return true;
     case "field":       g.models.find(m => m.uid === uid).status = el.checked ? "active" : "reserve"; return true;
@@ -237,7 +237,7 @@ export function transactionsHtml(g, list) {
     const what = t.item ? (catalog().row(t.item) ? name(t.item)
       : pickField((catalog().rules.maladies || []).find(x => x.key === t.item) || {}, "name", lang()) || t.item) : "";
     const n = Number(t.obols) || 0;
-    return `<li><span>${esc(L(`tx-${t.type}`))}</span><span class="tx-what">${esc(what)}${m ? ` <small>· ${esc(modelTitle(m))}</small>` : ""}</span>` +
+    return `<li><span>${esc(L(`tx-${t.type}`))}</span><span class="tx-what">${esc(what || t.note || "")}${m ? ` <small>· ${esc(modelTitle(m))}</small>` : ""}</span>` +
       `<b class="${n < 0 ? "down" : n > 0 ? "up" : ""}">${n > 0 ? "+" : ""}${n || ""}</b></li>`;
   }).join("")}</ul>`;
 }

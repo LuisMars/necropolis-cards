@@ -1291,7 +1291,7 @@ test("finishing the after-battle sequence asks the same, in Spanish too", async 
   assert.equal(g.campaign.afterBattle, undefined);
   assert.equal(g.history.length, 1);
   assert.equal(g.treasury, 150);
-  assert.deepEqual(g.history[0].transactions.map(t => t.type), ["hire", "deploy"]);
+  assert.deepEqual(g.history[0].transactions.map(t => t.type), ["manual", "hire", "deploy"]);
   assert.deepEqual(errors, []);
 });
 
@@ -1892,7 +1892,7 @@ test("the Bazaar buys and sells with no after-battle sequence, and the next scen
   assert.equal(g.treasury, 150);
   assert.equal(g.campaign.afterBattle, undefined);               // still no sequence
   const uid = g.models.at(-1).uid;
-  assert.deepEqual(g.campaign.transactions.map(t => t.type), ["recruit"]);
+  assert.deepEqual(g.campaign.transactions.map(t => t.type), ["manual", "recruit"]);
   assert.ok(await page.locator("[data-act='ab-sell']").count() > 0);
   // A scenario picked here is kept on the campaign and fills the next battle.
   await page.click('[data-act="ab-roll-scn"][data-part="missions"]');
@@ -1908,7 +1908,7 @@ test("the Bazaar buys and sells with no after-battle sequence, and the next scen
   await page.waitForTimeout(150);
   g = await working(page);
   assert.equal(g.history.at(-1).mission, mission);
-  assert.deepEqual(g.history.at(-1).transactions.map(t => t.type).slice(0, 1), ["recruit"]);   // the purchase went with the battle
+  assert.deepEqual(g.history.at(-1).transactions.map(t => t.type).slice(1, 2), ["recruit"]);   // the purchase went with the battle
   assert.equal(g.campaign.nextScenario, null);                   // consumed
   assert.ok(uid);
   assert.deepEqual(errors, []);
