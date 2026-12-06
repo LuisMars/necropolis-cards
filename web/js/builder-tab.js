@@ -864,7 +864,6 @@ function modelsNavHtml(g, ev) {
     const w = e.warnings.length;
     return `<li><button type="button" class="bd-nav-model${e.isLeader ? " leader" : ""}" data-act="goto" data-uid="${esc(m.uid)}">
         <span class="bd-nav-name">${esc(m.name || type)}</span>
-        ${m.name && !sameAsType(m.name, type) ? `<span class="bd-nav-type">${esc(type)}</span>` : ""}
         <span class="bd-nav-cost">${e.cost}</span>
         ${w ? `<span class="bd-nav-warn" title="${esc(`${w} ${L(w === 1 ? "warning" : "warnings")}`)}">${icon("triangle-alert")}<span class="bd-nav-n">${w}</span>` +
               `<span class="visually-hidden"> ${esc(L(w === 1 ? "warning" : "warnings"))}</span></span>` : ""}
@@ -955,6 +954,13 @@ function gotoModel(uid) {
 /** "7+" for target numbers, "—" when the model has none. */
 const target = (n) => (n == null ? "—" : `${n}+`);
 
+/** The five stats as ruled cells for the folded model row. */
+function foldStatsHtml(e) {
+  return [["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
+    ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp]]
+    .map(([k, v]) => `<span class="bd-fold-stat"><i>${esc(L(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("");
+}
+
 /**
  * One model on the sheet: its name in blackletter as on its card, type and
  * keyword, cost, the stat strip, any problems, what it carries, and one
@@ -1025,7 +1031,8 @@ function modelHtml(g, m, e, idx) {
     uid, sec: "model", folded, cls: "bd-model-fold",
     label: fill(L(folded ? "expandModel" : "collapseModel"), { name }),
     text: folded ? `<span class="bd-fold-name">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
-    summary: folded ? `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
+    summary: folded ? `<span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
+      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
   });
 
   return `

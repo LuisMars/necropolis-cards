@@ -628,12 +628,17 @@
     .bd-side{order:-1;position:static;max-height:none;overflow:visible;padding:10px}
     .bd-nav-title{display:none}
     .bd-nav-list{flex-direction:row;flex-wrap:wrap;gap:6px}
+    .bd-nav-model{min-height:var(--nc-target)}
     .bd-nav-model{display:inline-flex;width:auto;align-items:center;gap:6px;padding:4px 10px;border-color:var(--nc-line-soft)}
     .bd-nav-name{font-size:16px}
     .bd-nav-type{display:none}
     .bd-side .bd-add-model{border-top:0;padding-top:8px;margin-top:0}
   }
   @media (max-width:540px){
+    .bd-side{position:sticky;top:calc(var(--nc-header-h,0px) + 48px);z-index:7;margin:0 0 8px}
+    .bd-side .bd-nav-list{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+    .bd-side .bd-nav-model{flex:none;max-width:70vw}
+    .bd-side .bd-nav-name{white-space:normal}
     .bd-ghead{padding:10px 12px}
     #bd-body .bd-ghead input.bd-gname{font-size:24px;padding:2px 6px}
     .bd-ghead .bd-figs{gap:4px 16px}
@@ -1102,6 +1107,13 @@
   .bd-fold-type{font-family:'Alegreya SC',Georgia,serif;font-size:15px;color:var(--nc-secondary)}
   .bd-fold-cost{font-size:15px;color:var(--nc-secondary);white-space:nowrap}
   .bd-fold-cost b{font-size:20px;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+  .bd-fold-stats{display:inline-flex;border:1px solid var(--nc-line-soft);border-radius:3px;overflow:hidden}
+  .bd-fold-stat{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:1px 4px;border-left:1px solid var(--nc-line-soft)}
+  .bd-fold-stat:first-child{border-left:0}
+  .bd-fold-stat i{font:normal 400 11px/1.2 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
+  .bd-fold-stat b{font:700 15px/1.2 inherit;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+  .bd-model-fold.folded .bd-fold-cost{display:inline-flex;align-items:baseline;gap:4px;padding:2px 8px;border-radius:3px;background:var(--nc-bone);color:var(--nc-bg)}
+  .bd-model-fold.folded .bd-fold-cost b{color:var(--nc-bg)}
   .bd-fold-warn{display:inline-flex;align-items:center;gap:3px;font-size:15px;color:var(--nc-warning);white-space:nowrap}
   .bd-fold-warn .nc-icon{width:16px;height:16px}
   .bd-fold-warn .bd-nav-n{color:var(--nc-bone)}
