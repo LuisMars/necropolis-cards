@@ -1,6 +1,6 @@
 /**
  * Browser tests for the UX port: undo, picker order and effect line, folded
- * stat rows, phone jump row, first-visit covenant buttons, phone bottom bar.
+ * stat rows, phone jump row, first-visit covenant buttons, phone header tabs.
  */
 import { test, before, after } from "node:test";
 import { freePort } from "./free-port.mjs";
@@ -135,36 +135,42 @@ test("first visit: covenant buttons and one Start button", async () => {
   await page.waitForSelector('.nc-select-trigger[data-fid="add-model"][aria-expanded="true"]');
 });
 
-test("phone: the bottom bar clears the summary and draft bars; the update notice stays visible", async () => {
+test("phone: one slim header line, no bottom nav; the band and update notice share the foot", async () => {
   const page = await open(PHONE);
+  const h = await box(page, "header.app"), nav = await box(page, "nav.tabs");
+  assert.ok(h.height <= 52, `header is one slim line, ${h.height} px`);
+  assert.ok(nav.y >= 0 && nav.y + nav.height <= h.y + h.height + 1, "tabs sit inside the header");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("nav.tabs")).position), "static");
   await importLink(page);
   await page.evaluate(() => window.scrollTo(0, 400));
-  const nav = await box(page, "nav.tabs"), bar = await box(page, ".bd-bar");
-  assert.ok(nav.y > PHONE.height / 2 && nav.y + nav.height >= PHONE.height - 1);
-  assert.ok(!overlaps(nav, bar));
-  assert.ok(Math.abs(bar.y + bar.height - nav.y) < 2, "the band sits right on the bottom nav");
-  const draft = page.locator(".bd-draft");
-  if (await draft.count() && await draft.isVisible()) assert.ok(!overlaps(nav, await draft.boundingBox()), "draft bar over bottom bar");
+  const bar = await box(page, ".bd-bar");
+  assert.ok(Math.abs(bar.y + bar.height - PHONE.height) < 2, "the band sits on the screen foot");
   await page.evaluate(() => { document.getElementById("nc-update").hidden = false; });
   const up = await box(page, "#nc-update");
-  assert.ok(!overlaps(up, await box(page, "nav.tabs")), `update notice ${JSON.stringify(up)} hidden by the bottom bar`);
+  assert.ok(!overlaps(up, bar), `update notice ${JSON.stringify(up)} hidden by the band`);
 });
 
-test("phone: the legal footer clears the bottom bar at 390 px", async () => {
+test("phone: the open tab is scrolled into view when the strip overflows", async () => {
+  const page = await open({ width: 320, height: 700 });
+  await page.click('nav.tabs a[data-dest="cards"]');
+  await page.waitForTimeout(150);
+  const r = await page.evaluate(() => {
+    const n = document.querySelector("nav.tabs"), a = n.querySelector(".nav-item.active").getBoundingClientRect(), b = n.getBoundingClientRect();
+    return { l: a.left - b.left, r: a.right - b.right };
+  });
+  assert.ok(r.l >= -1 && r.r <= 1, JSON.stringify(r));
+});
+
+test("phone: the legal footer ends at the page foot with no reserved bar space", async () => {
   const page = await open(PHONE);
-  // The library grows as it is scrolled, so scroll until the height settles.
   for (let i = 0; i < 6; i++) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(250);
   }
-  // The footer's own box includes the padding that reserves room for the bar,
-  // so compare its last line of content, not the padded box.
-  const text = await page.evaluate(() => {
-    const kids = [...document.querySelectorAll("footer.app-foot *")].filter(e => e.getClientRects().length);
-    return Math.max(...kids.map(e => e.getBoundingClientRect().bottom));
-  });
-  const nav = await box(page, "nav.tabs");
-  assert.ok(text <= nav.y + 1, `footer content ends at ${text}, under the bottom bar at ${nav.y}`);
+  const f = await box(page, "footer.app-foot");
+  assert.ok(f.y + f.height <= PHONE.height + 1, "footer fully visible at the end");
+  const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("footer.app-foot")).paddingBottom));
+  assert.ok(pad < 40, `footer bottom padding ${pad}`);
 });
 
 test("Spanish roster list at 390 px: the sheet is scaled to the screen and the summary bar doesn't overlap", async () => {

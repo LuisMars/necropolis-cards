@@ -1377,7 +1377,7 @@ test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus n
   await page.waitForTimeout(100);
   const box = await page.locator(".bd-draft").boundingBox();
   assert.ok(box.y >= 0 && box.y + box.height <= 801, "bar is in view");
-  assert.ok(box.y + box.height >= 790 - 56 - 60, "draft row sits in the band above the 56 px bottom bar");
+  assert.ok(box.y + box.height >= 790 - 60, "draft row sits in the band at the foot");
   const btns = await page.locator(".bd-draft button:visible").evaluateAll(b => b.map(x => x.getBoundingClientRect().height));
   assert.equal(btns.length, 3, "Undo, Save, Discard");
   for (const h of btns) assert.ok(h >= 43.5);
@@ -1416,7 +1416,7 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   await page.waitForTimeout(150);
   const bar = page.locator(".bd-bar");
   const box = await bar.boundingBox();
-  assert.ok(box.y + box.height <= 844 - 56 + 1 && box.y + box.height >= 844 - 56 - 1, "bar sits on the bottom nav (56 px)");
+  assert.ok(Math.abs(box.y + box.height - 844) <= 1, "the band is the only thing at the foot");
   assert.ok(box.height <= 100, "one compact row (cells wrap rather than overlapping)");
   const text = await text_(bar);
   assert.match(text, /345\/300 obols/);
