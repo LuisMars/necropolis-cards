@@ -40,6 +40,7 @@ import {
   ensureCampaign, buyGear, sellGear, discardGear, recruitPrice, recruit, record, stashGear, takeGear, channelBonuses, startingWeapon,
   weaponLocked, buyPrice, deployCosts, payDeployment, startAfterBattle,
 } from "./builder/campaign.js";
+import { ruleLines, openKey } from "./builder/rulehelp.js";
 import { isFolded, setFolded, forgetFolds } from "./builder-fold.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
 import { campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
@@ -409,6 +410,7 @@ function onClick(e) {
       store.save(g0); status = ""; goView("gathering"); renderBuilder(); return;
     }
     case "view":    goView(el.dataset.view); return;
+    case "rule":    { const k = el.dataset.rk; if (openRules.has(k)) openRules.delete(k); else openRules.add(k); renderBuilder(); return; }
     case "fold":    setFolded(uid, el.dataset.sec, el.getAttribute("aria-expanded") === "true"); renderBuilder(); return;
     case "t-open":  toggleTreasure(el.dataset.tid); renderBuilder(); return;
     case "import":  $importBtn.click(); return;
@@ -1132,6 +1134,9 @@ function foldButton({ uid, sec, folded, label, text, summary = "", cls = "" }) {
     `${icon(folded ? "chevron-right" : "chevron-down")}<span class="bd-fold-text">${text}</span>${summary}</button>`;
 }
 
+/** Chips whose rule text is unfolded: in memory only, never saved. */
+const openRules = new Set();
+
 function chipsHtml(m, list, g) {
   const uid = esc(m.uid);
   // Master Abyssal Artillery (p.67): +1 to channel the spell it was given to.
@@ -1143,8 +1148,18 @@ function chipsHtml(m, list, g) {
     const bonus = channel[key] ? `<small class="bd-bonus">${esc(L("channelBonus").replace("{n}", channel[key]))}</small>` : "";
     // A beast's last weapon has no ✕: it needs one, and no free one replaces it.
     const locked = weaponLocked(catalog(), m, list, i);
-    return `<span class="bd-item"${locked ? ` title="${esc(L("weaponLocked"))}"` : ""}>${esc(name)}${cost ? `<small>${cost}</small>` : ""}${bonus}` +
-      (locked ? "" : `<button type="button" data-act="m-del-item" data-uid="${uid}" data-list="${list}" data-i="${i}" aria-label="${esc(L("remove"))} ${esc(name)}">${icon("x")}</button>`) + `</span>`;
+    const lines = ruleLines(catalog().row(key), lang(), L);
+    const rk = openKey(m.uid, list, key);
+    const open = lines.length > 0 && openRules.has(rk);
+    const text = `${esc(name)}${cost ? `<small>${cost}</small>` : ""}${bonus}`;
+    const del = locked ? "" : `<button type="button" data-act="m-del-item" data-uid="${uid}" data-list="${list}" data-i="${i}" aria-label="${esc(L("remove"))} ${esc(name)}">${icon("x")}</button>`;
+    const tip = locked ? ` title="${esc(L("weaponLocked"))}"` : "";
+    if (!lines.length) return `<span class="bd-item"${tip}>${text}${del}</span>`;
+    const rid = `bd-rule-${uid}-${list}-${i}`;
+    return `<span class="bd-item has-rule${open ? " open" : ""}"${tip}>` +
+      `<button type="button" class="bd-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-rule-${list}-${i}" aria-expanded="${open}" aria-controls="${rid}" ` +
+      `aria-label="${esc(fill(L(open ? "hideRule" : "showRule"), { name }))}">${text}</button>${del}` +
+      `<span class="bd-rule" id="${rid}"${open ? "" : " hidden"}>${lines.map(t => `<span>${esc(t)}</span>`).join("")}</span></span>`;
   }).join("");
 }
 
