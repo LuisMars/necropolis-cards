@@ -11,7 +11,7 @@
  * A label written "one|other" is a count: read it with `plural()`.
  */
 
-import { pickField, LABELS } from "../i18n.js";
+import { pickField, LABELS, ROSTER } from "../i18n.js";
 
 /** One label in the given language, English when there is no Spanish. */
 export function label(key, lang) {
@@ -722,13 +722,13 @@ const UI = {
 /** One line telling the player which models changed keyword after a covenant change. */
 export function describeAffinityChanges(changes, catalog, lang = "en") {
   const es = lang === "es";
-  const cap = (a) => a ? a.charAt(0).toUpperCase() + a.slice(1) : (es ? "ninguno" : "none");
+  const cap = (a) => a ? (ROSTER[a]?.[lang] ?? a.charAt(0).toUpperCase() + a.slice(1)) : (es ? "ninguna" : "none");
   const parts = changes.map(c => {
     const stats = Object.entries(c.stats || {}).map(([k, [x, y]]) => `${k} ${x} → ${y}`).join(", ");
     return `${itemName(catalog, c.profile, lang)}: ${cap(c.from)} → ${cap(c.to)}` +
       (stats ? ` (${stats})` : "") + (c.manaMoved ? (es ? ", maná movido" : ", mana moved") : "");
   });
-  return `${es ? "El pacto cambió el keyword de" : "The covenant changed the keyword of"} ${parts.join("; ")}. ${es ? "Puedes deshacerlo." : "You can undo it."}`;
+  return `${es ? "El pacto cambió la palabra clave de" : "The covenant changed the keyword of"} ${parts.join("; ")}. ${es ? "Puedes deshacerlo." : "You can undo it."}`;
 }
 
 export function itemName(catalog, key, lang) {
