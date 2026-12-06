@@ -60,8 +60,6 @@
     display:flex; flex-direction:column; width:max-content;
     color:var(--nc-bone); background:var(--nc-surface);
     border:1px solid var(--nc-line); border-radius:0;
-    /* Two layers, a tight contact shadow and a soft drop (palette token). */
-    box-shadow:var(--nc-shadow);
     font:16px/1.35 'Alegreya',Georgia,serif;
     font-variant-numeric:lining-nums tabular-nums;
     overflow:hidden;

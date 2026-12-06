@@ -86,6 +86,23 @@ test("D2: no blurred shadows or blur filters", () => {
   assert.deepEqual(cssLines(/\bfilter\s*:\s*blur|backdrop-filter/), []);
 });
 
+test("D2: no hard offset shadows (non-zero offset, 0 blur) in screen CSS", () => {
+  const isLen = (t) => t !== undefined && /^[-+]?\d*\.?\d+(px|rem|em)?$/.test(t);
+  const hardLayers = (value) => value.replace(/\([^()]*\)/g, "()").split(",")
+    .map((l) => l.trim().split(/\s+/).filter((t) => t && t !== "inset"))
+    .filter((t) => t.length && isLen(t[0]) && isLen(t[1]))
+    .filter((t) => (parseFloat(t[0]) !== 0 || parseFloat(t[1]) !== 0) && (!isLen(t[2]) || parseFloat(t[2]) === 0))
+    .map((t) => t.join(" "));
+  const bad = [];
+  for (const [f, css] of screenCss) {
+    // Declarations and custom-property tokens (--nc-shadow, --nc-shadow-lg, ...).
+    for (const m of css.matchAll(/(?:box-shadow|--[\w-]*shadow[\w-]*)\s*:\s*([^;}]*)/g)) {
+      for (const layer of hardLayers(m[1])) bad.push(`${f}: ${layer}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 test("U1: font sizes use the --fs tokens, not raw px", () => {
   assert.deepEqual(cssLines(/font-size\s*:\s*\d+(\.\d+)?px/, /^\s*--/), []);
 });

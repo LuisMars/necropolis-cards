@@ -490,7 +490,6 @@
     width:min(680px,calc(100vw - 32px));max-height:min(86vh,820px);padding:0;
     color:var(--nc-bone);background:var(--nc-surface);
     border:1px solid var(--nc-line);border-radius:0;
-    box-shadow:var(--nc-shadow-lg);
   }
   dialog.bd-picker.bd-picker-small{width:min(460px,calc(100vw - 32px))}
   dialog.bd-picker::backdrop{background:var(--nc-scrim)}
@@ -646,7 +645,7 @@
   .bd-model-menu{position:relative;flex:none;margin-left:auto}
   .bd-menu-btn{min-width:var(--nc-target);min-height:var(--nc-target);padding:0;display:inline-flex;align-items:center;justify-content:center}
   .bd-menu-panel{position:absolute;z-index:15;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;min-width:180px;
-    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;box-shadow:var(--nc-shadow)}
+    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0}
   .bd-menu-panel[hidden]{display:none}
   .bd-menu-panel button{display:flex;align-items:center;gap:var(--s2);min-height:var(--nc-target);padding:0 var(--s3);text-align:left;
     background:transparent;border:0;border-radius:0;color:var(--nc-bone);font:inherit;cursor:pointer;box-shadow:none}
@@ -659,8 +658,7 @@
   .bd-share summary::-webkit-details-marker{display:none}
   .bd-share[open] summary .nc-icon{transform:rotate(180deg)}
   .bd-share-menu{position:absolute;z-index:15;left:0;top:calc(100% + 4px);display:flex;flex-direction:column;
-    min-width:200px;padding:var(--s2) var(--s3);background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;
-    box-shadow:var(--nc-shadow)}
+    min-width:200px;padding:var(--s2) var(--s3);background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0}
   .bd-share-menu button.link{text-align:left;padding:var(--s1) 0}
   .bd-ghead .bd-status{margin:0}
   .bd-sum{margin:-8px 0 var(--s4)}
@@ -758,7 +756,7 @@
       display:block;position:absolute;right:19px;top:calc(100% - 4px);z-index:20;
       max-width:280px;padding:var(--s2) var(--s3);pointer-events:none;
       color:var(--nc-bone);background:var(--nc-surface);
-      border:1px solid var(--nc-line);border-radius:0;box-shadow:var(--nc-shadow);
+      border:1px solid var(--nc-line);border-radius:0;
       font-size:var(--fs-s);line-height:1.35;
     }
   }
@@ -811,7 +809,7 @@
   .nc-sync-conflict dd{overflow-wrap:anywhere}
   /* App updates (service worker). The notice is persistent and never blocks the page. */
   .nc-update[hidden]{display:none}
-  .nc-update{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:var(--s3);max-width:calc(100vw - 32px);padding:var(--s3) var(--s3);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:0;box-shadow:var(--nc-shadow);font-size:var(--fs-s)}
+  .nc-update{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:var(--s3);max-width:calc(100vw - 32px);padding:var(--s3) var(--s3);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:0;font-size:var(--fs-s)}
 }
 
 /* === Library: More menu (a <details>, like Settings) === */
@@ -832,7 +830,7 @@
   .lib-more-panel{
     position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;max-width:calc(100vw - 32px);
     display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);padding:var(--s2);
-    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;box-shadow:var(--nc-shadow);
+    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;
   }
   .lib-more-panel button{min-height:44px;justify-content:flex-start;text-align:left}
   .lib-more-panel .inv-label{

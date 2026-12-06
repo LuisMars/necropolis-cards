@@ -7,14 +7,13 @@
   :root, html[data-nc-palette="obsidian"] {--bg:#101011;--panel:#232326;--panel2:#343438;--panel3:#45454b;--border:#a5a2a8;--text:#f4f1e9;--muted:#c4c0b9;--accent:#f0ebe1;--good:#94d2af;--warn:#efc181;--bad:#ec9d95;
 --nc-bg:#101011;--nc-chrome:#0c0c0d;--nc-surface:#232326;--nc-raised:#343438;--nc-hover:#45454b;--nc-line:#a5a2a8;--nc-line-soft:#515157;--nc-bone:#f4f1e9;--nc-secondary:#e2dcd3;--nc-muted:#c4c0b9;--nc-primary:#f0ebe1;--nc-on-primary:#18181b;--nc-control-bg:#303034;--nc-control-line:#a5a2a8;--nc-success:#94d2af;--nc-success-bg:#22372d;--nc-warning:#efc181;--nc-warning-bg:#392d21;--nc-error:#ec9d95;--nc-error-bg:#392523;
 --nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23f4f1e9' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");color-scheme:dark;
-  /* Shared by every palette unless one redefines them (Vellum warms --nc-shadow). */
---nc-shadow:4px 4px 0 var(--nc-line-soft);--nc-shadow-lg:6px 6px 0 var(--nc-line-soft);--nc-scrim:rgb(0 0 0 / .55);
+  --nc-scrim:rgb(0 0 0 / .55);
 --nc-disabled:color-mix(in srgb,var(--nc-muted) 80%,var(--nc-surface));}
   /* Vellum: dark ink on bone paper, the light palette. Accents stay ink;
      semantic colours are deepened to reach 4.5:1 on their -bg and on paper. */
   html[data-nc-palette="vellum"] {--bg:#e8e3d9;--panel:#f4f0e8;--panel2:#ebe6dd;--panel3:#ddd7cb;--border:#776e62;--text:#1e1b17;--muted:#5b544b;--accent:#29251f;--good:#1d6340;--warn:#7a4a06;--bad:#9a2a20;
 --nc-bg:#e8e3d9;--nc-chrome:#dcd6ca;--nc-surface:#f4f0e8;--nc-raised:#ebe6dd;--nc-hover:#ddd7cb;--nc-line:#776e62;--nc-line-soft:#c8c0b2;--nc-bone:#1e1b17;--nc-secondary:#3a352f;--nc-muted:#5b544b;--nc-primary:#29251f;--nc-on-primary:#f6f2ea;--nc-control-bg:#fbf9f4;--nc-control-line:#776e62;--nc-success:#1d6340;--nc-success-bg:#dceadf;--nc-warning:#7a4a06;--nc-warning-bg:#f4e4c8;--nc-error:#9a2a20;--nc-error-bg:#f6dcd6;
---nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231e1b17' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");--nc-shadow:4px 4px 0 var(--nc-line);--nc-shadow-lg:6px 6px 0 var(--nc-line);--nc-desk:#d3ccbf;color-scheme:light;}
+--nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231e1b17' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");--nc-desk:#d3ccbf;color-scheme:light;}
 
   html,body {background:var(--nc-bg);color:var(--nc-bone)}
   header.app{background:var(--nc-chrome);border-bottom-color:var(--nc-line-soft)}
@@ -28,8 +27,6 @@
   /* Third weight: words only; the underline appears on hover and focus. */
   button.quiet:not(.print-btn){color:var(--nc-secondary);background:transparent;border:0;padding:var(--s2) var(--s3);min-height:var(--nc-target);min-width:var(--nc-target);font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;cursor:pointer}
   button.quiet:not(.print-btn):hover,button.quiet:not(.print-btn):focus-visible{color:var(--nc-bone);text-decoration:underline;text-underline-offset:3px}
-  button.primary,header.app button.print-btn:not(.quiet){box-shadow:3px 3px 0 var(--nc-line-soft)}
-  button.primary:active,header.app button.print-btn:not(.quiet):active{box-shadow:none;transform:translate(3px,3px)}
   #bd-body select,.bd-toolbar select,.lib-toolbar select,header.app .lang-picker select,.print-toolbar select,
   #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],
   #bd-body input[type="search"],.bd-toolbar input,.lib-toolbar input[type="text"],
