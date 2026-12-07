@@ -7,6 +7,7 @@
  * is checked is the app's own chrome: text, placeholders, titles and labels.
  */
 
+import { chosen } from "./choose.mjs";
 import { test, before, after } from "node:test";
 import { freePort } from "./free-port.mjs";
 import assert from "node:assert/strict";
@@ -48,7 +49,7 @@ before(async () => {
   await page.goto(URL_ + "#cards");
   await page.waitForFunction(() => document.querySelectorAll(".lib-tile").length > 0);
   await page.click("#nav-settings");
-  await page.selectOption("#lang-select", "es");
+  await chosen(page, "#lang-select", "es");
   await page.keyboard.press("Escape");
 });
 after(async () => { await browser?.close(); server?.kill(); });

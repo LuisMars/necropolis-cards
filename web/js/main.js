@@ -35,7 +35,7 @@ import { payloadCards }       from "./import.js";
 import { store }              from "./gatherings.js";
 import { label, fill, plural }        from "./builder/messages.js";
 import { $, escapeHtml }      from "./util.js";
-import { observeSelects }     from "./select.js";
+import { observeChoices }     from "./choice.js";
 import { icon }               from "./lucide.js";
 import { initSwipe }          from "./swipe.js";
 
@@ -389,13 +389,9 @@ document.querySelectorAll("[data-icon]").forEach(el => {
   el.setAttribute("aria-hidden", "true");
 });
 
-// Themed dropdowns for every select, now and as views redraw (select.js;
-// touch keeps the native picker). Its strings follow the Language setting:
-// read each time a list opens, and per select from data-* where set.
-observeSelects(document, {
-  get filterPlaceholder() { return L("filterOptions"); },
-  get noMatches() { return L("pickerNone"); },
-});
+// Choice controls over every select (choice.js): segmented buttons for
+// a few short choices, a full-list dialog for the rest.
+observeChoices(document);
 
 loadQueue();
 loadPrinted();
