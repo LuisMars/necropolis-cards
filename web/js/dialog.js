@@ -50,6 +50,7 @@ function ask(message, { okLabel, altLabel, danger = false, alertOnly = false, in
   cancelBtn.textContent = label("cancel", lang);
   cancelBtn.hidden = alertOnly;
   inputEl.hidden = !input;
+  box.classList.toggle("bd-play-dialog", !!input);
   inputEl.value = "";
   if (input) { inputEl.min = 0; if (input.max != null) inputEl.max = input.max; } else { inputEl.removeAttribute("max"); }
   alt = !!altLabel;
