@@ -1942,13 +1942,13 @@
  * the card corner and a centred Alegreya SC heading; steps are numbered words on a
  * rule; no fills, no curves, no dashes. Scoped to the campaign selectors. */
 @media screen {
-  :where(:is(.bd-campaign,.bd-cols) > .bd-fold,:is(.bd-campaign,.bd-cols) > .bd-panel,:is(.bd-campaign,.bd-cols) > .bd-notice,
+  :where(:is(.bd-campaign,.bd-col) > .bd-fold,:is(.bd-campaign,.bd-col) > .bd-panel,:is(.bd-campaign,.bd-col) > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard,.bd-campaign .bd-fielded){
     --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
   }
   :where(.bd-campaign .bd-upgrade,.bd-campaign .bd-fielded){--ep-line:var(--nc-line);--ep-c:var(--ep-c-ctl)}
-  :where(:is(.bd-campaign,.bd-cols) > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
-  html :is(:is(.bd-campaign,.bd-cols) > .bd-fold,:is(.bd-campaign,.bd-cols) > .bd-panel,:is(.bd-campaign,.bd-cols) > .bd-notice,
+  :where(:is(.bd-campaign,.bd-col) > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
+  html :is(:is(.bd-campaign,.bd-col) > .bd-fold,:is(.bd-campaign,.bd-col) > .bd-panel,:is(.bd-campaign,.bd-col) > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard){
     border:0 !important;border-radius:0 !important;box-shadow:none !important;
     background:
@@ -1967,28 +1967,28 @@
   html .bd-wizard .bd-panel{background:none !important;border:0 !important;border-top:1px solid var(--nc-line-soft) !important;padding-inline:0}
   html .bd-wizard .bd-fold{background:none;border:0;border-top:1px solid var(--nc-line-soft)}
   html .bd-campaign .bd-callout{padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
-  html :is(.bd-campaign,.bd-cols) > .bd-notice{padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
+  html :is(.bd-campaign,.bd-col) > .bd-notice{padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
   html .bd-campaign .bd-fielded{padding:var(--s2) var(--s3);max-width:none}
   html .bd-campaign .bd-fielded{background:none !important}
 
   /* Sections: a centred inscription between the chevron and the meta. */
-  html :is(.bd-campaign,.bd-cols) > .bd-fold{padding:var(--s1) 0}
-  html :is(.bd-campaign,.bd-cols) > .bd-fold > summary{padding:var(--s2) var(--s4);align-items:center;min-height:var(--nc-target)}
-  html :is(.bd-campaign,.bd-cols) > .bd-fold > summary h3{flex:1;text-align:center;font:700 var(--fs-xl) 'Alegreya SC',Georgia,serif;letter-spacing:.035em}
-  html :is(.bd-campaign,.bd-cols) > .bd-fold .bd-fold-meta{color:var(--nc-secondary)}
-  html :is(.bd-campaign,.bd-cols) > .bd-fold .bd-fold-body{padding:0 var(--s4) var(--s4)}
-  html :is(.bd-campaign,.bd-cols) > .bd-panel{padding:var(--s4)}
-  html :is(.bd-campaign,.bd-cols) > .bd-panel > h3{text-align:center}
+  html :is(.bd-campaign,.bd-col) > .bd-fold{padding:var(--s1) 0}
+  html :is(.bd-campaign,.bd-col) > .bd-fold > summary{padding:var(--s2) var(--s4);align-items:center;min-height:var(--nc-target)}
+  html :is(.bd-campaign,.bd-col) > .bd-fold > summary h3{flex:1;text-align:center;font:700 var(--fs-xl) 'Alegreya SC',Georgia,serif;letter-spacing:.035em}
+  html :is(.bd-campaign,.bd-col) > .bd-fold .bd-fold-meta{color:var(--nc-secondary)}
+  html :is(.bd-campaign,.bd-col) > .bd-fold .bd-fold-body{padding:0 var(--s4) var(--s4)}
+  html :is(.bd-campaign,.bd-col) > .bd-panel{padding:var(--s4)}
+  html :is(.bd-campaign,.bd-col) > .bd-panel > h3{text-align:center}
   html .bd-campaign :is(.bd-fold-body,.bd-panel) h4{
     display:flex;align-items:center;gap:var(--s2);justify-content:center;text-align:center;color:var(--nc-secondary);
   }
   html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::before,
   html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::after{content:"";flex:0 1 2.5rem;height:1px;background:var(--nc-line-soft)}
-  @media (hover:hover){html :is(.bd-campaign,.bd-cols) > .bd-fold > summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+  @media (hover:hover){html :is(.bd-campaign,.bd-col) > .bd-fold > summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
 
   /* The lead (After the battle): words and a line, one filled action stays Start/Next. */
-  html :is(.bd-campaign,.bd-cols) > .bd-lead{padding:var(--s1) 0 var(--s3);border-bottom:1px solid var(--nc-line-soft);margin-bottom:var(--s3)}
-  html :is(.bd-campaign,.bd-cols) > .bd-lead p{color:var(--nc-secondary)}
+  html :is(.bd-campaign,.bd-col) > .bd-lead{padding:var(--s1) 0 var(--s3);border-bottom:1px solid var(--nc-line-soft);margin-bottom:var(--s3)}
+  html :is(.bd-campaign,.bd-col) > .bd-lead p{color:var(--nc-secondary)}
 
   /* Rows: stone rules, solid. */
   html .bd-campaign .bd-amb{border-bottom:1px solid var(--nc-line-soft)}
