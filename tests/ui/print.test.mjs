@@ -287,6 +287,22 @@ test("Save ink: the roster sheet loses art and blackletter, keeps every word; de
   await p.context().close();
 });
 
+test("Save ink: the Roster's Cards part draws light-ink cards (no banner splash), on load and when toggled", async () => {
+  const p = await withGathering();
+  const cards = () => p.$$eval("#roster-sheets .sheet .card:not(.empty)", (n) => n.length);
+  const splashes = () => p.evaluate(() => [...document.querySelectorAll("#roster-sheets .sheet .card svg")].filter((s) => s.innerHTML.includes("img-029-048")).length);
+  await p.goto(`${URL_}#gatherings/roster/cards`); await p.waitForTimeout(800);
+  assert.ok(await cards() > 0);
+  assert.ok(await splashes() > 0, "default cards keep the banner splash");
+  await p.evaluate(() => { const c = document.getElementById("ink-toggle"); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); });
+  await p.waitForTimeout(600);
+  assert.equal(await splashes(), 0, "toggling Save ink redraws the roster cards without the splash");
+  await p.reload(); await p.waitForTimeout(1000);
+  assert.ok(await cards() > 0);
+  assert.equal(await splashes(), 0, "a fresh load with Save ink on draws light-ink roster cards");
+  await p.context().close();
+});
+
 /** The paper select is an enhanced (hidden) native select: set it the way the palette test does. */
 const setPaper = (p, v) => p.evaluate((x) => { const s = document.getElementById("roster-paper"); s.value = x; s.dispatchEvent(new Event("change", { bubbles: true })); }, v);
 

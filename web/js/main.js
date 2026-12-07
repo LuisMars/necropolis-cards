@@ -300,7 +300,7 @@ function renderRosterParts() {
   $sheets.hidden = !cards;
   if (!cards) return;
   const cardList = rosterCards();
-  const key = JSON.stringify([rosterKey, rosterSkip, $("bleed-toggle").checked, $("backs-toggle").checked, state.printed]);
+  const key = JSON.stringify([rosterKey, rosterSkip, $("bleed-toggle").checked, $("backs-toggle").checked, $("ink-toggle").checked, state.printed]);
   if (key === rosterSheetsKey) return;
   rosterSheetsKey = key;
   $sheets.innerHTML = "";
