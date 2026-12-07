@@ -840,8 +840,8 @@ body.saveink .wb-type, body.saveink .wb-page-head, body.saveink .wb-legend { col
     background: white; color: black;
     font: 15px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; font-variant-numeric: normal;
   }
-  .hdr, .probs, .toast, .skip, .fine, #app, dialog, .menu, .sheet-num, .ph-note, .ph-count { display: none !important; }
-  #print-host { max-width: none; margin: 0; padding: 0; }
+  .hdr, .probs, .toast, .skip, .fine, #app, dialog, .menu, .sheet-num, .ph-note, .ph-count, .vh { display: none !important; }
+  #print-host, body[data-view] #print-host { max-width: none; margin: 0; padding: 0; }
   .sheets-wrap, .wb-pages, .wb-compact { padding: 0; background: white; }
   #print-host .sheet { margin: 0 !important; box-shadow: none; page-break-after: always; break-after: page; }
   #print-host .sheet.letter { width: 215.9mm; height: 279.4mm; }
