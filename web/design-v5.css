@@ -1874,3 +1874,102 @@
   .sheet,.wb-page,.cl-page{box-shadow:none;outline:1px solid var(--nc-line);outline-offset:0}
   .sheets-wrap .sheet:last-child,.wb-pages .wb-page:last-child{margin-bottom:0}
 }
+
+/* ==== Epitaph: the Campaign view =====================================================
+ * Same sheet and head as the Builder. Wide: the sections stand in two columns
+ * (ledger and treasury left, stash and log right), the lead, notices and the
+ * after-battle wizard span both. Phones: one column. Each section is a plaque with
+ * the card corner and a centred Alegreya SC heading; steps are numbered words on a
+ * rule; no fills, no curves, no dashes. Scoped to the campaign selectors. */
+@media screen {
+  :where(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
+    .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard,.bd-campaign .bd-fielded){
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+  }
+  :where(.bd-campaign .bd-upgrade,.bd-campaign .bd-fielded){--ep-line:var(--nc-line);--ep-c:var(--ep-c-ctl)}
+  :where(.bd-campaign > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
+  html :is(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
+    .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  /* The wizard's own panels (ambitions, upgrades inside a step) stay flat on its face. */
+  html .bd-wizard .bd-panel{background:none !important;border:0 !important;border-top:1px solid var(--nc-line-soft) !important;padding-inline:0}
+  html .bd-wizard .bd-fold{background:none;border:0;border-top:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-callout{padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+  html .bd-campaign > .bd-notice{padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
+  html .bd-campaign .bd-fielded{padding:var(--s2) var(--s3);max-width:none}
+  html .bd-campaign .bd-fielded{background:none !important}
+
+  /* Sections: a centred inscription between the chevron and the meta. */
+  html .bd-campaign > .bd-fold{padding:var(--s1) 0}
+  html .bd-campaign > .bd-fold > summary{padding:var(--s2) var(--s4);align-items:center;min-height:var(--nc-target)}
+  html .bd-campaign > .bd-fold > summary h3{flex:1;text-align:center;font:700 var(--fs-xl) 'Alegreya SC',Georgia,serif;letter-spacing:.035em}
+  html .bd-campaign > .bd-fold .bd-fold-meta{color:var(--nc-secondary)}
+  html .bd-campaign > .bd-fold .bd-fold-body{padding:0 var(--s4) var(--s4)}
+  html .bd-campaign > .bd-panel{padding:var(--s4)}
+  html .bd-campaign > .bd-panel > h3{text-align:center}
+  html .bd-campaign :is(.bd-fold-body,.bd-panel) h4{
+    display:flex;align-items:center;gap:var(--s2);justify-content:center;text-align:center;color:var(--nc-secondary);
+  }
+  html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::before,
+  html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::after{content:"";flex:0 1 2.5rem;height:1px;background:var(--nc-line-soft)}
+  @media (hover:hover){html .bd-campaign > .bd-fold > summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+
+  /* The lead (After the battle): words and a line, one filled action stays Start/Next. */
+  html .bd-campaign > .bd-lead{padding:var(--s1) 0 var(--s3);border-bottom:1px solid var(--nc-line-soft);margin-bottom:var(--s3)}
+  html .bd-campaign > .bd-lead p{color:var(--nc-secondary)}
+
+  /* Rows: stone rules, solid. */
+  html .bd-campaign .bd-amb{border-bottom:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-table th{color:var(--nc-secondary);border-bottom:1px solid var(--nc-line)}
+  html .bd-campaign .bd-table td{border-bottom:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-tx-row td{border-bottom-style:solid}
+  html .bd-campaign .bd-field-row{border-bottom:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-field-row:last-child{border-bottom:0}
+  html .bd-campaign .bd-upgrade{padding:var(--s3) var(--s4)}
+  html .bd-campaign .bd-upgrade.owned{--ep-line:var(--nc-success)}
+  html .bd-campaign .bd-upgrades{gap:var(--s3)}
+  html .bd-campaign .bd-sell,html .bd-campaign .bd-tr-act .bd-sell{
+    box-sizing:border-box;min-height:var(--nc-target);border:0;background:none;padding:0 var(--s3);
+    font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);text-decoration:none;
+  }
+  @media (hover:hover){html .bd-campaign .bd-sell:hover{color:var(--nc-bone);text-decoration:underline;text-underline-offset:4px;background:none}}
+  html .bd-campaign button.link{min-height:var(--nc-target);font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif}
+
+  /* After the battle: the steps are numbered words on a rule; the current one is bold with an ink rule above. */
+  html .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
+  html #bd-body .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
+  html .bd-wizard > h3{text-align:center;font:400 var(--fs-title)/1.15 var(--gothic)}
+  html .bd-wizard > .bd-hint{text-align:center}
+  html .bd-crumbs{border-top:1px solid var(--nc-line-soft);gap:0;justify-content:center;margin:var(--s3) 0}
+  html .bd-crumbs button{
+    border:0;border-top:var(--ep-b) solid transparent;margin-top:-1px;background:none;color:var(--nc-secondary);
+    min-height:var(--nc-target);padding:0 var(--s2);font-family:'Alegreya SC',Georgia,serif;
+  }
+  html .bd-crumbs li.done button{color:var(--nc-bone)}
+  html .bd-crumbs li.now button{background:none;color:var(--nc-bone);font-weight:700;border-top-color:var(--nc-bone)}
+  @media (hover:hover){html .bd-crumbs button:hover{color:var(--nc-bone);text-decoration:underline;text-underline-offset:4px}}
+  html .bd-stepper-now{text-align:center}
+  html .bd-step{border-top:1px solid var(--nc-line-soft)}
+  html .bd-step h4{font-family:'Alegreya SC',Georgia,serif;text-align:center}
+  html .bd-wizard-nav{border-top:1px solid var(--nc-line-soft);gap:var(--s3)}
+  html .bd-wizard-nav .link.danger{color:var(--nc-error)}
+
+  /* Wide: two columns of sections; the lead, notices, pending treasure and the wizard span. */
+  @media (min-width:861px){
+    html .bd-campaign{column-count:2;column-gap:var(--s5)}
+    html .bd-campaign > .bd-fold,html .bd-campaign > .bd-panel{break-inside:avoid;margin-bottom:var(--s4)}
+    html .bd-campaign > :is(.bd-lead,.bd-notice,.bd-wizard,.bd-callout,.bd-panel:has(.bd-choice)){column-span:all}
+  }
+}
