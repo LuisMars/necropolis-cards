@@ -13,6 +13,7 @@
 
 /* ==== 1. Tokens ========================================================== */
 :root {
+  color-scheme: light;
   --ground: #e9eaec;
   --paper: #ffffff;
   --ink: #17181a;
@@ -26,6 +27,9 @@
   --veil: rgba(23, 24, 26, .55);
   --frame: var(--line);   /* the one control border colour */
   --frame-w: 1px;         /* the one control border width */
+  --ink-hover: #33363a;   /* a primary button under the pointer */
+  --art-ink: block;       /* rulebook art drawn in dark ink */
+  --art-bone: none;       /* the same art in light ink, for the dark theme */
 
   --f-text: "Alegreya", Georgia, serif;
   --f-sc: "Alegreya SC", "Alegreya", Georgia, serif;
@@ -45,6 +49,26 @@
   --black-nudge: .45em; /* blackletter sits high: push it down to centre */
 }
 @media (min-width: 861px) { :root { --hdr: 60px; } }
+
+/* Dark theme (owner, 2026-12-07): obsidian near-black, bone-white ink, the same
+ * one red tuned for contrast; the rulebook's line art turns to light ink.
+ * Screen only: printing and the print host always use the light tokens. */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0b0c0e; --paper: #141619; --ink: #e7e8ea; --ink-2: #b3b7bc; --ink-3: #8f949a;
+    --line: #cfd2d6; --hair: #33373c; --wash: #1f2226; --blood: #f0736b; --blood-wash: #2b1416;
+    --veil: rgba(0, 0, 0, .7); --ink-hover: #ffffff; --art-ink: none; --art-bone: block;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  html[data-theme="auto"], html:not([data-theme]) {
+    color-scheme: dark;
+    --ground: #0b0c0e; --paper: #141619; --ink: #e7e8ea; --ink-2: #b3b7bc; --ink-3: #8f949a;
+    --line: #cfd2d6; --hair: #33373c; --wash: #1f2226; --blood: #f0736b; --blood-wash: #2b1416;
+    --veil: rgba(0, 0, 0, .7); --ink-hover: #ffffff; --art-ink: none; --art-bone: block;
+  }
+}
 
 /* ==== 2. Fonts (same files and family names the printed cards use) ====== */
 @font-face { font-family: "JSL Blackletter"; src: url("../fonts/JBLACK.woff2") format("woff2"); font-display: swap; }
@@ -160,7 +184,7 @@ s { color: var(--ink-3); }
 .btn.quiet:hover { background: var(--wash); }
 .btn.line:hover { --in: var(--wash); }
 .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.btn.primary:hover { background: #33363a; border-color: #33363a; }
+.btn.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
 .btn.danger { background: var(--blood); border-color: var(--blood); color: var(--paper); }
 .btn[disabled], .btn[aria-disabled="true"] { color: var(--ink-3); cursor: not-allowed; }
 .btn.primary[disabled] { background: var(--ink-3); border-color: var(--ink-3); color: var(--paper); }
@@ -298,7 +322,7 @@ dialog.dlg::backdrop { background: var(--veil); }
   background: var(--ink); color: var(--paper); padding: var(--s1) var(--s1) var(--s1) var(--s4); min-height: var(--tap);
 }
 .toast .btn { color: var(--paper); }
-.toast .btn:hover { background: #33363a; }
+.toast .btn:hover { background: var(--ink-hover); color: var(--ink); }
 
 /* -- Rule chip: name + cost on one line, rule text under it, remove button. */
 .chips > li { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0 var(--s2); padding: var(--s2) 0; border-top: 1px solid var(--hair); }
@@ -403,7 +427,8 @@ html[lang="es"] .fold .stats > span { padding: 0 1px; }
 .first { max-width: 38rem; margin: 0 auto; display: grid; gap: var(--s4); padding-top: var(--s2); }
 .first h1 { font: 400 var(--fs-3xl)/1 var(--f-black); padding-top: .1em; text-align: center; }
 .first .lead { color: var(--ink-2); text-align: center; max-width: 30rem; margin: calc(-1 * var(--s2)) auto 0; }
-.first .art { width: min(100%, 26rem); height: auto; display: block; margin: 0 auto; }
+.first .art { width: min(100%, 26rem); height: auto; display: var(--art-ink); margin: 0 auto; }
+.first .art.bone { display: var(--art-bone); }
 .first .seg.cov { grid-auto-rows: 1fr; }
 .first .seg.cov button { justify-content: flex-start; }
 .first .links { justify-content: center; }

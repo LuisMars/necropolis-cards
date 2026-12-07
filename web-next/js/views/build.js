@@ -57,7 +57,7 @@ const covNote = (c) => String(pickField(rowOf(c.key), "restrictions", lang()) ||
 function newForm() {
   const nf = S.nf ||= { name: "", cov: null };
   return `<section class="first">
-    <img class="art" src="art/horde.webp" alt="" width="640" height="299">
+    <img class="art" src="art/horde.webp" alt="" width="640" height="299"><img class="art bone" src="art/horde-dark.webp" alt="" width="640" height="299" loading="lazy">
     <h1>${esc(t("newTitle"))}</h1>
     <p class="lead">${esc(t("firstLine"))}</p>
     ${field("nf-name", t("nameLabel"), nf.name, { ph: t("namePh"), cls: "big" })}

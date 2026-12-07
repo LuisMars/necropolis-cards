@@ -22,6 +22,11 @@ import * as io from "./settings-io.js";
 export { shareLink, companionLink, exportJson, backupJson, importSharedHash, importText } from "./settings-io.js";
 
 addWords({
+  stTheme:      ["Theme", "Tema"],
+  stThemeAuto:  ["Auto", "Automático"],
+  stThemeLight: ["Light", "Claro"],
+  stThemeDark:  ["Dark", "Oscuro"],
+  stThemeHelp:  ["Auto follows this device's setting. Printing is always on white paper.", "Automático sigue el ajuste de este dispositivo. Siempre se imprime sobre papel blanco."],
   stLanguage:      ["Language", "Idioma"],
   stImportIntro:   ["Paste a Companion App export or link, a share link or a backup made here, or choose a file. It is saved as a new gathering and nothing else changes.",
                     "Pega una exportación o enlace de la Companion App, un enlace para compartir o una copia hecha aquí, o elige un archivo. Se guarda como un Séquito nuevo y nada más cambia."],
@@ -122,9 +127,16 @@ function appSection() {
     ${res ? `<p class="st-status" role="status" aria-live="polite">${esc(L(res))}</p>` : ""}</section>`;
 }
 
+/** Screen theme: light, dark or auto (follows the device); set before paint by index.html. */
+const THEME_KEY = "necropolis-ui-theme-v1";
+const theme = () => document.documentElement.dataset.theme || "auto";
+
 function body() {
   return `<section class="sec st-sec"><h2>${esc(t("stLanguage"))}</h2>` +
     seg("st-lang", [{ value: "en", label: "English" }, { value: "es", label: "Español" }], lang(), { label: t("stLanguage") }) + `</section>` +
+    `<section class="sec st-sec"><h2>${esc(t("stTheme"))}</h2>` +
+    seg("st-theme", [{ value: "auto", label: t("stThemeAuto") }, { value: "light", label: t("stThemeLight") }, { value: "dark", label: t("stThemeDark") }], theme(), { label: t("stTheme") }) +
+    `<p class="st-help">${esc(t("stThemeHelp"))}</p></section>` +
     syncSection() + appSection() +
     `<section class="sec st-sec" id="st-inv"><h2>${esc(t("stInvTitle"))}</h2><p class="st-help">${esc(t("stInvIntro"))}</p>
       <div class="row">${btn("st-inv-export", L("invExportFile"), { kind: "line", ic: "download" })}${btn("st-inv-copy", L("invCopy"), { kind: "line", ic: "copy" })}${btn("st-inv-import", L("invImportFile"), { kind: "line", ic: "upload" })}</div></section>`;
@@ -184,6 +196,12 @@ export const actions = {
   "companion-link": () => io.companionLink(),
   export: () => io.exportJson(),
   backup: () => io.backupJson(),
+  "st-theme": (d) => {
+    const v = ["light", "dark"].includes(d.value) ? d.value : "auto";
+    try { localStorage.setItem(THEME_KEY, v); } catch {}
+    document.documentElement.dataset.theme = v;
+    redraw();
+  },
   "st-lang": (d) => {
     state.lang = d.value === "es" ? "es" : "en";
     saveLang();

@@ -53,8 +53,11 @@ test("square corners, no offset shadows, no gradients or halftone, no ellipsis",
   assert.doesNotMatch(screenCss, /:active[^{]*\{[^}]*transform/);
 });
 
-test("light only: no dark scheme, no theme switch", () => {
-  assert.doesNotMatch(css, /prefers-color-scheme/);
+test("themes: light tokens plus ONE dark token set, screen only; no old palettes", () => {
+  const dark = [...css.matchAll(/html\[data-theme="dark"\][^{]*\{([^}]*)\}/g)];
+  assert.equal(dark.length, 1, "one [data-theme=dark] block");
+  assert.match(css, /@media screen \{\s*html\[data-theme="dark"\]/);
+  assert.match(css, /@media screen and \(prefers-color-scheme: dark\)/);
   for (const f of jsFiles()) assert.doesNotMatch(read(f), /data-nc-palette|theme-select/, f);
 });
 
@@ -98,4 +101,15 @@ test("no em dash in interface words", () => {
 test("every new localStorage key is classified for sync", async () => {
   const { KEYS } = await import("../web/js/sync/keys.js");
   for (const f of jsFiles()) for (const m of read(f).matchAll(/"(necropolis-[a-z-]+-v\d+)"/g)) assert.ok(KEYS[m[1]], `${f}: ${m[1]}`);
+});
+
+test("dark text tokens reach 4.5:1 on dark paper and wash", () => {
+  const block = css.match(/html\[data-theme="dark"\][^{]*\{([^}]*)\}/)[1];
+  const d = (n) => block.match(new RegExp(`--${n}:\\s*(#[0-9a-f]{6})`, "i"))[1];
+  for (const fg of ["ink", "ink-2", "ink-3", "blood"]) for (const bg of ["paper", "wash"]) {
+    const r = ratio(d(fg), d(bg));
+    assert.ok(r >= 4.5, `dark ${fg} on ${bg}: ${r.toFixed(2)}`);
+  }
+  assert.ok(ratio(d("blood"), d("blood-wash")) >= 4.5);
+  assert.ok(ratio(d("line"), d("paper")) >= 3, "control borders 3:1");
 });
