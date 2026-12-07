@@ -172,7 +172,7 @@ def bundle_fonts() -> int:
 # Never precached: docs, demos, the worker templates and the worker itself.
 # (*.py and dotfiles are skipped by precache_files.)
 SW_EXCLUDE_NAMES = {"sw.js", "sw.template.js", "sw-kill.template.js", "README.md",
-                    "CNAME", "design-reference.html", "select-demo.html"}
+                    "CNAME", "design-reference.html", "select-demo.html", "style-tile.html"}
 
 
 def precache_files(web_dir: Path) -> list[str]:
