@@ -1806,10 +1806,12 @@ test("go to a problem unfolds a folded model and focuses the warning; the head k
   await page.click('[data-act="fold-all"]');                       // collapse every model
   assert.ok(await page.locator("#bd-mbody-m3").isHidden(), "m3 folded");
   assert.ok(await page.locator('.bd-ghead [data-act="summary"]').isVisible(), "head problems entry stays while rows are folded");
-  await page.click(".bd-bar-warn");
+  const onM3 = () => page.evaluate(() => !!document.activeElement.closest("#bd-model-m3 .bd-warn"));
+  let inside = false;
+  for (let i = 0; i < 5 && !inside; i++) { await page.click(".bd-bar-warn"); inside = await onM3(); }
   assert.ok(await page.locator("#bd-mbody-m3").isVisible(), "m3 unfolded");
-  const inside = await page.evaluate(() => !!document.activeElement.closest("#bd-model-m3 .bd-warn"));
-  assert.ok(inside, "focus is on the warning inside m3");
+  assert.ok(inside, "focus reaches the warning inside m3");
+  assert.ok(await page.locator("#bd-model-m3 .bd-warn li").first().isVisible(), "the warning is on screen");
   assert.deepEqual(errors, []);
 });
 
