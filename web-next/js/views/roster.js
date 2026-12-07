@@ -86,6 +86,7 @@ export function after(c) {
   const part = c.route.part || "sheet";
   const data = payload(c);
   H.syncChrome();
+  fitPages();
   const host = (id) => document.getElementById(id);
   if (!data) { H.showPart(""); return; }
   // The roster is a function of this JSON (and the language), kept as the old app kept it.
@@ -104,6 +105,18 @@ export function after(c) {
     else { host("roster-sheets").innerHTML = ""; }
   }
 }
+
+/** Phone: shrink the page previews (screen only) so a whole page fits the width. */
+function fitPages() {
+  const h = document.getElementById("print-host");
+  if (!h) return;
+  const cs = getComputedStyle(h);
+  const avail = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const page = (H.paper() === "letter" ? 215.9 : 210) * 96 / 25.4;
+  h.style.setProperty("--ro-zoom", String(Math.min(1, Math.max(0.2, avail / page)).toFixed(4)));
+}
+let fitBound = false;
+if (typeof window !== "undefined" && !fitBound) { fitBound = true; window.addEventListener("resize", () => fitPages()); }
 
 export const actions = {
   "ro-part": (d) => go(PARTS.find(p => p[0] === d.value)?.[1] || "gatherings/roster"),

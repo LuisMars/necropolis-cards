@@ -134,3 +134,51 @@ for (const lang of ["en", "es"]) {
     await ctx.close();
   });
 }
+
+test("G12 activated model is dimmed with an Activated word, reversed by Next turn", async () => {
+  const { ctx, page } = await open();
+  await card(page).locator(".chk input").check();
+  assert.ok(await card(page).evaluate(el => el.classList.contains("done")));
+  assert.match(await card(page).locator(".pl-tag.ok").textContent(), /Activated/);
+  assert.ok(Number(await card(page).locator(".stats").evaluate(el => getComputedStyle(el).opacity)) < 1);
+  await page.click('[data-act="pl-next"]');
+  assert.equal(await card(page).locator(".pl-tag.ok").count(), 0);
+  assert.equal(await card(page).locator(".stats").evaluate(el => getComputedStyle(el).opacity), "1");
+  await ctx.close();
+});
+
+test("G13 weapon profile shows inline without opening a chip", async () => {
+  const { ctx, page } = await open();
+  const w = page.locator(".pl-wpn li").first();
+  assert.ok(await w.count() > 0 || (await page.locator(".pl-wpn").count()) > 0);
+  assert.match(await page.locator(".pl-wpn").first().textContent(), /Damage\s+\d/);
+  assert.equal(await page.locator(".pl-rule").count(), 0);
+  await ctx.close();
+});
+
+test("G14 shattered at 0 HP, controls still heal", async () => {
+  const { ctx, page } = await open();
+  for (let i = 0; i < 17; i++) await dec(page, 0).click();
+  assert.match(await card(page).locator(".pl-tag").first().textContent(), /Shattered/);
+  const plus = card(page).locator(".step").nth(0).getByRole("button", { name: /\+1/ });
+  assert.ok(await plus.isEnabled());
+  await plus.click();
+  assert.match(await val(card(page).locator(".step").nth(0)), /^1/);
+  assert.equal(await card(page).locator(".pl-tag").count(), 0);
+  await ctx.close();
+});
+
+for (const lang of ["en", "es"]) {
+  test(`G15 every Play control >= 44 px at 390 (${lang}), activated + shattered`, async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { lang });
+    await card(page).locator(".chk input").check();
+    for (let i = 0; i < 17; i++) await dec(page, 0).click();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
+    for (const el of await page.locator(".pl button:not([disabled]), .pl .chk").all()) {
+      const r = await el.boundingBox();
+      assert.ok(r.height >= 43.5 && r.width >= 43.5, `44 px: ${await el.textContent()} ${r.width}x${r.height}`);
+    }
+    await page.screenshot({ path: `/tmp/claude-1000/s/533103347705/scratchpad/shots/rebuild/play-fix-390-${lang}.png` });
+    await ctx.close();
+  });
+}

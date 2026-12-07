@@ -14,9 +14,9 @@ test("I1/I2/I4: Library lists cards, search filters, Add works by keyboard, head
   await p.waitForSelector(".cd-tile");
   assert.equal(await p.locator("h1").count(), 1);
   const total = await p.locator(".cd-tile").count();
-  assert.ok(total > 100);
+  assert.ok(+(await p.textContent(".cd-count")).match(/^\d+/)[0] > 100);
   await p.fill(".cd-tools input", "lich");
-  await p.waitForFunction((t) => document.querySelectorAll(".cd-tile").length < t, total);
+  await p.waitForFunction((t) => !/^195 /.test(document.querySelector(".cd-count")?.textContent), null);
   assert.match(await p.textContent(".cd-count"), /^\d+ cards?/);
   const add = p.locator('[data-act="cd-add"]').first();
   await add.focus();
@@ -128,5 +128,40 @@ test("Spanish: library card text and labels are Spanish; targets are 44 px", asy
   assert.match(await p.textContent(".cd-art svg"), /Pacto|Efecto|PACTO|EFECTO/i);
   const small = (await smallTargets(p)).filter(s => !/Settings|Ajustes|^INPUT/.test(s));
   assert.deepEqual(small, []);
+  await p.context().close();
+});
+
+test("fix round: phone Library is paged (height <= 6000), no category label per tile, one primary only with a queue", async () => {
+  const p = await open(browser, srv.base, { hash: "cards", width: 390 });
+  await p.waitForSelector(".cd-tile");
+  assert.ok(await p.locator(".cd-tile").count() <= 20);
+  assert.equal(await p.locator(".cd-tile .cd-cat").count(), 0);
+  assert.ok(await p.locator(".cd-grp").count() >= 1);
+  assert.match(await p.textContent(".cd-pager"), /Page 1 of \d+/);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollHeight) <= 6000);
+  assert.equal(await p.locator("main button.primary").count(), 0, "no queue: no filled button");
+  await p.click('.cd-pager [data-by="1"]');
+  await p.waitForFunction(() => /Page 2 of/.test(document.querySelector(".cd-pager")?.textContent));
+  await p.click('[data-act="cd-add"]');
+  await p.waitForSelector('[data-act="cd-lq"]');
+  assert.equal(await p.locator("main button.primary").count(), 1);
+  await p.waitForSelector(".cd-art svg");
+  const r = await p.evaluate(() => { const b = document.querySelector(".cd-art").getBoundingClientRect(); return b.width / b.height; });
+  assert.ok(Math.abs(r - 63 / 88) < 0.01);
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test("fix round: phone Roster preview fits the viewport; one Print on the page", async () => {
+  const p = await open(browser, srv.base, { hash: "gatherings", width: 390 });
+  await sample(p);
+  await p.evaluate(() => NC.go("gatherings/roster"));
+  await p.waitForSelector(".wb-page");
+  await p.waitForTimeout(300);
+  const w = await p.evaluate(() => { const b = document.querySelector(".wb-page").getBoundingClientRect(); return { r: b.right, l: b.left, vw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth }; });
+  assert.ok(w.r <= w.vw + 1 && w.l >= -1, JSON.stringify(w));
+  assert.ok(w.sw <= w.vw);
+  assert.equal(await p.locator('[data-act="print"]:visible').count(), 1);
+  assert.equal(await p.locator("main button.primary").count(), 1);
   await p.context().close();
 });

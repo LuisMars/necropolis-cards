@@ -38,6 +38,10 @@ addWords({
   cdAlready:    ["Every card of this gathering is already in the queue.", "Todas las cartas de este Séquito ya están en la cola."],
   cdQueueLeft:  ["Removed {n} cards from the queue", "Quitadas {n} cartas de la cola"],
   cdLibView:    ["Cards view", "Vista de cartas"],
+  cdPage:       ["Page {p} of {n}", "Página {p} de {n}"],
+  cdPrev:       ["Previous page", "Página anterior"],
+  cdNext:       ["Next page", "Página siguiente"],
+  cdOpenQueue:  ["Open print queue ({n})", "Abrir la cola de impresión ({n})"],
   cdNeedLine:   ["need {n}", "falta {n}|faltan {n}"],
 });
 
@@ -62,7 +66,8 @@ export function render(c) { return c.route.view === "queue" ? queueView(c) : lib
 
 /* ---- Library ----------------------------------------------------------------- */
 
-const LIB = { q: "", cat: "all", refocus: null };
+const LIB = { q: "", cat: "all", page: 0, refocus: null };
+const PER_PAGE = 20;
 const artCache = new Map();
 
 function libRows() {
@@ -84,7 +89,7 @@ function tileCtl(it) {
   const nm = nameOf(row);
   const a = { k: key, i };
   const need = Math.max(0, n - own);
-  return `<div class="cd-row"><span class="cd-l">${esc(t("cdInQueue"))}</span>` +
+  return `<div class="cd-row"><span class="cd-l${n ? "" : " vh"}">${esc(t("cdInQueue"))}</span>` +
     (n ? stepper("cd-q", n, { label: `${nm}: ${t("cdInQueue")}`, args: a }) : btn("cd-add", t("cdAdd"), { kind: "line", ic: "plus", args: a, attrs: `aria-label="${esc(`${t("cdAdd")}: ${nm}`)}"` })) +
     `</div><div class="cd-row"><span class="cd-l">${esc(t("cdOwned"))}</span>${stepper("cd-own", own, { label: `${nm}: ${t("cdOwned")}`, args: a })}</div>` +
     (n ? `<p class="cd-need${need ? "" : " done"}">${esc(need ? plural("cdNeedLine", need, lang()) : plural("libAllPrinted", n, lang()))}</p>` : "");
@@ -92,24 +97,42 @@ function tileCtl(it) {
 
 function gridHtml(rows) {
   if (!rows.length) return `<li class="cd-none muted">${esc(t("cdNoMatch"))}</li>`;
-  return rows.map(it => `<li class="cd-tile" data-k="${esc(it.key)}" data-i="${it.i}">` +
-    `<p class="cd-cat">${esc(catTitle(it.key))}</p>` +
+  let last = "";
+  return rows.map(it => {
+    const head = it.key !== last ? `<li class="cd-grp" role="presentation"><h2>${esc(catTitle(it.key))}</h2></li>` : "";
+    last = it.key;
+    return head + tile(it);
+  }).join("");
+}
+function tile(it) {
+  return (`<li class="cd-tile" data-k="${esc(it.key)}" data-i="${it.i}">` +
     `<div class="cd-art" data-k="${esc(it.key)}" data-i="${it.i}" role="img" aria-label="${esc(nameOf(it.row))}"></div>` +
-    `<div class="cd-ctl">${tileCtl(it)}</div></li>`).join("");
+    `<div class="cd-ctl">${tileCtl(it)}</div></li>`);
 }
 
 function libraryView(c) {
-  const rows = libRows();
-  const inQ = rows.filter(it => queuedCount(it.key, it.row.name)).length;
+  const all = libRows();
+  const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  LIB.page = Math.min(Math.max(0, LIB.page), pages - 1);
+  const rows = all.slice(LIB.page * PER_PAGE, (LIB.page + 1) * PER_PAGE);
+  const inQ = all.filter(it => queuedCount(it.key, it.row.name)).length;
   const cname = LIB.cat === "all" ? t("libAllCats") : catTitle(LIB.cat);
   return `<h1 class="cd-h1">${esc(t("cards"))}</h1>${view(c)}
     <div class="cd-tools">
       ${field("cd-search", t("libFilter"), LIB.q, { type: "search", hideLabel: true, ph: t("libFilter"), cls: "search" })}
       <div class="cd-catwrap"><p class="cd-lbl">${esc(t("cdCategory"))}</p>${btn("cd-cat", cname, { kind: "line", ic: "chevrons-up-down", attrs: 'aria-haspopup="dialog"' })}</div>
     </div>
-    <div class="cd-bar"><p class="cd-count num" aria-live="polite">${esc(plural("libCount", rows.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}</p>
-      ${btn("cd-all", plural("libAddAll", rows.length, lang()), { kind: "primary", ic: "plus", disabled: !rows.length })}</div>
-    <ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>`;
+    <div class="cd-bar"><p class="cd-count num" aria-live="polite">${esc(plural("libCount", all.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}</p>
+      <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: "primary", ic: "printer" }) : ""}
+      ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "line", ic: "plus", disabled: !all.length })}</div></div>
+    <ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages)}`;
+}
+
+function pager(pages) {
+  if (pages < 2) return "";
+  return `<nav class="cd-pager" aria-label="${esc(t("cdLibView"))}">${btn("cd-pg", t("cdPrev"), { kind: "line", args: { by: -1 }, disabled: LIB.page === 0 })}
+    <p class="num" aria-live="polite">${esc(t("cdPage", { p: LIB.page + 1, n: pages }))}</p>
+    ${btn("cd-pg", t("cdNext"), { kind: "line", args: { by: 1 }, disabled: LIB.page >= pages - 1 })}</nav>`;
 }
 
 let artIO = null;
@@ -200,7 +223,7 @@ export function after(c) {
 
 function bindSearch() {
   const inp = document.querySelector(".cd-tools input");
-  inp?.addEventListener("input", () => { LIB.q = inp.value; redraw(); });
+  inp?.addEventListener("input", () => { LIB.q = inp.value; LIB.page = 0; redraw(); });
 }
 
 /* ---- queue editing ------------------------------------------------------------- */
@@ -275,6 +298,8 @@ const tileArgs = (d) => ({ k: d.k, row: cats()[d.k].rows[+d.i], i: +d.i });
 export const actions = {
   "cd-view": (d) => go(d.value === "queue" ? "cards/queue" : "cards"),
   "cd-lib": () => go("cards"),
+  "cd-lq": () => go("cards/queue"),
+  "cd-pg": (d) => { LIB.page += +d.by; redraw(); document.getElementById("cd-grid")?.scrollIntoView({ block: "start" }); },
   "cd-cat": (_, el) => {
     const groups = state.bundle.groups || [];
     const rows = [{ value: "all", name: t("libAllCats"), group: "", meta: plural("libCount", Object.values(cats()).reduce((n, c) => n + (c.rows || []).length, 0), lang()), current: LIB.cat === "all" }];
@@ -282,7 +307,7 @@ export const actions = {
       const n = (cats()[it.key]?.rows || []).length;
       if (n) rows.push({ value: it.key, name: categoryTitle("cat", it.key, it.title, lang()), group: categoryTitle("group", g.title, g.title, lang()), meta: plural("libCount", n, lang()), current: LIB.cat === it.key });
     }
-    openPicker({ title: t("cdCategory"), rows, confirmLabel: (r) => t("cdShow", { name: r.name }), onConfirm: (v) => { LIB.cat = v; redraw(); } }, el);
+    openPicker({ title: t("cdCategory"), rows, confirmLabel: (r) => t("cdShow", { name: r.name }), onConfirm: (v) => { LIB.cat = v; LIB.page = 0; redraw(); } }, el);
   },
   "cd-add": (d) => { const { k, row, i } = tileArgs(d); state.queue.push({ key: k, row, override: null }); saveQueue(); touch(k, i); },
   "cd-q": (d) => {
@@ -368,7 +393,7 @@ export const actions = {
 };
 
 export const inputs = {
-  "cd-search": (v) => { LIB.q = v; redraw(); },
+  "cd-search": (v) => { LIB.q = v; LIB.page = 0; redraw(); },
   "cd-gap": (v) => { H.Q.gap = v; redraw(); },
   "cd-backs": (v) => { H.Q.backs = v; redraw(); },
   "cd-need": (v) => { H.Q.need = v; redraw(); },

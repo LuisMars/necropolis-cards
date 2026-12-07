@@ -11,7 +11,7 @@
  */
 import { pickField } from "../../../web/js/i18n.js";
 import { keyword, label, itemName } from "../../../web/js/builder/messages.js";
-import { openKey } from "../../../web/js/builder/rulehelp.js";
+import { openKey, ruleLines } from "../../../web/js/builder/rulehelp.js";
 import * as P from "../../../web/js/builder/play.js";
 import { loadPlay, playAction, slotsOf, keepAwake, canUndoPlay, undoPlay, RABBLE } from "../../../web/js/builder-play.js";
 import { esc, icon, btn, ctl, ib, check, stepper, note, stats, confirmBox, toast } from "../ui.js";
@@ -106,6 +106,16 @@ function rulesBlock(m) {
     open.map(c => `<div class="pl-rule"><b>${esc(c.name)}</b>${c.lines.map(x => `<p>${esc(x)}</p>`).join("")}</div>`).join("") + `</div>`;
 }
 
+/** Weapon profile lines ("Range 6 ″ · Attacks 1 · Damage 2") shown inline, one per weapon. */
+function weaponLines(m) {
+  return (m.weapons || []).map(k => {
+    const row = cat().row(k);
+    if (!row || row.damage == null) return "";
+    const nums = ruleLines(row, lang(), L)[0];
+    return nums ? `<li><b>${esc(iname(k))}</b><span>${esc(nums.replace(/\s*—\s*/g, ": "))}</span></li>` : "";
+  }).filter(Boolean);
+}
+
 /* ---- one figure ---------------------------------------------------------- */
 function card(c, { m, i }, s, slot, many) {
   const e = c.ev.models[i];
@@ -119,7 +129,7 @@ function card(c, { m, i }, s, slot, many) {
   const who = many ? `${nm} (${t("plFigureOf", { n: slot + 1, m: many })})` : nm;
   const hpLeft = P.hpLeft(s, id, hpMax), apLeft = P.apLeft(s, id, apMax);
   return `<li class="pl-card${mk.act ? " done" : ""}${dead ? " dead" : ""}${isReserve(m) ? " reserve" : ""}" id="pl-${esc(id)}">
-    <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}${dead ? ` <span class="pl-tag">${esc(L("playShattered"))}</span>` : ""}</h3>
+    <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}</h3>${dead ? `<span class="pl-tag">${esc(L("playShattered"))}</span>` : ""}${mk.act ? `<span class="pl-tag ok">${icon("check")}${esc(L("playActivated"))}</span>` : ""}
       <p class="pl-sub">${esc([many ? t("plFigureOf", { n: slot + 1, m: many }) : "", ...kws].filter(Boolean).join(" · "))}</p></div>
       ${check("pl-act", L("playActivated"), !!mk.act, { args: { uid: id } })}</div>
     ${stats(st, { cls: "big" })}
@@ -129,6 +139,7 @@ function card(c, { m, i }, s, slot, many) {
       <div class="pl-one"><span class="pl-l">${esc(t("plAp"))}<small>${esc(t("plHpOf", { n: apMax }))}</small></span>
         ${stepper("pl-ap", apLeft, { label: `${t("plAp")}: ${who}`, min: 0, max: apMax, args: { uid: id } })}</div>
     </div>
+    ${slot === 0 && weaponLines(m).length ? `<ul class="pl-wpn" aria-label="${esc(L("weapons"))}">${weaponLines(m).join("")}</ul>` : ""}
     ${slot === 0 ? rulesBlock(m) : `<p class="pl-sub">${esc(t("plSameRules"))}</p>`}
   </li>`;
 }
