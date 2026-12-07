@@ -560,7 +560,7 @@
     .bd-pk-table .bd-pk-mark{order:5}
   }
   /* Compare: pinned rows side by side inside the picker. */
-  .bd-picker [hidden]{display:none !important}
+  .bd-picker [hidden]:not(.nc-select-trigger){display:none !important}
   .bd-pk-cost{display:inline-flex;align-items:center;gap:var(--s2)}
   .bd-pk-pin{min-width:var(--nc-target-sm,36px);min-height:var(--nc-target-sm,36px);margin:-6px -6px -6px 0;padding:0;display:inline-grid;place-items:center;
     background:transparent;border:1px solid transparent;border-radius:0;color:var(--nc-muted);cursor:pointer}
@@ -1369,6 +1369,8 @@
   .bd-gsheet fieldset{border:0;margin:0;padding:0;min-width:0}
   .bd-gsheet legend{padding:0 0 var(--s2);font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
   .bd-gsheet .bd-fields{display:flex;flex-direction:column;gap:var(--s2)}
+  .bd-gsheet .bd-gfield{flex:none}
+  .bd-gsheet .bd-gfield input{min-height:var(--nc-target);padding:var(--s2) var(--s3);font:inherit;font-size:var(--fs-m)}
   .bd-gsheet .bd-lair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
   .bd-gsheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
   .bd-gsheet-actions button.link,.bd-gsheet .bd-hint button.link{min-height:44px;padding:0 var(--s1)}
@@ -1494,7 +1496,7 @@
   }
   :where(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
-    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
     header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
     --ep-line:var(--nc-line);--ep-face:var(--nc-control-bg);--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
@@ -1515,7 +1517,7 @@
     .nc-toast,.nc-update,
     #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
-    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,
     .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button,
     #bd-body .bd-model,.bd-bar,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
@@ -1573,7 +1575,7 @@
   /* Fields: a stone line at rest, ink and heavier with focus; the 2px ring stays. */
   html :is(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
-    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
     header.app .lang-picker select:not(.nc-select-src),.print-toolbar select):focus,
   html .nc-select.is-open .nc-select-trigger,html .nc-select-trigger:focus{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong)}
@@ -2159,6 +2161,10 @@
   html .nc-update{color:var(--nc-bone);padding:var(--s2) var(--s4)}
   html .nc-update button{min-height:var(--nc-target)}
   html .nc-toast{padding:var(--s2) var(--s2) var(--s2) var(--s4)}
+  /* left:50% halves the room a shrink-to-fit box gets: size to the words, capped to the screen. */
+  html :is(.nc-toast,.nc-update){width:max-content;max-width:calc(100vw - 2 * var(--s4))}
+  /* Both at once: the toast rides above the update notice. */
+  html:has(.nc-update:not([hidden])) .nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px + 76px)}
 }
 
 /* ==== Epitaph: popovers (model menu, share menu, more menu, select list) ============
