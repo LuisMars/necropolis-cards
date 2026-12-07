@@ -75,13 +75,13 @@ export function render(c) {
   const sheets = Math.ceil(cards.length / 9) * (H.Q.backs ? 2 : 1);
   const label = part === "cards" ? t("roPrintN", { what: plural("printCardsN", cards.length, lang()) }) : t("rosterPrint");
   const extra = part === "sheet" ? check("ro-boxes", t("trackBoxes"), H.boxesOn()) : part === "cards" ? check("ro-skip", t("skipOwned"), H.skip()) : "";
-  return gatheringHead(c) + `<div class="ro">
+  return gatheringHead(c) + `<div class="ro measure">
     ${printOptions({
       extra,
       lead: `<div class="ro-fmt"><p class="ro-lbl">${esc(t("roFormat"))}</p>` + seg("ro-part", PARTS.map(([k, , l]) => ({ value: k, label: t(l) })), part, { label: t("roPartLabel"), cls: "ro-parts" }) + `</div>`,
-      tail: `<div class="ro-go">${btn("print", label, { kind: "primary", ic: "printer", disabled: !!reason })}</div>`,
     })}
     ${part !== "cards" && models ? `<div class="ro-fit">${seg("ro-fit", [{ value: "fit", label: t("roFitW") }, { value: "100", label: t("ro100") }], FIT ? "fit" : "100", { label: t("roFit") })}</div>` : ""}
+    <div class="ro-go">${btn("print", label, { kind: "primary", ic: "printer", disabled: !!reason })}</div>
     ${part === "cards" && cards.length ? `<p class="ro-sum num">${esc(plural("sheetsN", sheets, lang()))} · ${esc(plural("cardsN", cards.length, lang()))}</p>` : ""}
     ${reason ? `<p class="muted ro-why">${esc(reason)}</p>` : ""}
   </div>`;

@@ -141,9 +141,9 @@ test("Spanish: library card text and labels are Spanish; targets are 44 px", asy
 test("fix round: phone Library is paged (height <= 6000), no category label per tile, one primary only with a queue", async () => {
   const p = await open(browser, srv.base, { hash: "cards", width: 390 });
   await p.waitForSelector(".cd-tile");
-  assert.ok(await p.locator(".cd-tile").count() <= 20);
+  assert.ok(await p.locator(".cd-tile").count() <= 24);
   assert.equal(await p.locator(".cd-tile .cd-cat").count(), 0);
-  assert.ok(await p.locator(".cd-grp").count() >= 1);
+  assert.ok(await p.locator(".cd-chips button").count() > 5, "category chips are a normal row");
   assert.match(await p.textContent(".cd-pager"), /Page 1 of \d+/);
   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight) <= 6000);
   assert.equal(await p.locator("main button.primary").count(), 0, "no queue: no filled button");
@@ -222,6 +222,40 @@ test("round4: queue makes Print queue the one primary; pager above and below; Ad
   assert.equal(await p.locator("main button.primary").count(), 1);
   await p.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
   await p.waitForSelector(".cd-art[data-done] svg");
-  assert.match(await p.locator(".cd-art[data-done] svg").first().evaluate(e => getComputedStyle(e).filter), /brightness\(0\.82\)/);
+  assert.match(await p.locator(".cd-art[data-done]").first().evaluate(e => getComputedStyle(e).filter), /brightness\(0\.82\)/);
+  await p.context().close();
+});
+
+test("round7: Library rows are full (24 per page), chips not sticky, Add all is quiet, dark art has no white strip", async () => {
+  for (const [width, cols] of [[1280, 4], [390, 2]]) {
+    const p = await open(browser, srv.base, { hash: "cards", width });
+    await p.waitForSelector(".cd-tile");
+    const n = await p.locator(".cd-tile").count();
+    assert.equal(n % cols, 0, `${n} tiles fill rows of ${cols} at ${width}`);
+    assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".cd-chips")).position), "static");
+    assert.match(await p.getAttribute('[data-act="cd-all"]', "class"), /quiet/);
+    const tops = await p.evaluate(() => [...document.querySelectorAll(".cd-tile")].map(e => Math.round(e.getBoundingClientRect().left)));
+    assert.equal(new Set(tops).size, cols);
+    await p.click('.cd-chips [data-value="leaders"]').catch(() => {});
+    await p.context().close();
+  }
+  const p = await open(browser, srv.base, { hash: "cards", width: 1280 });
+  await p.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await p.waitForSelector(".cd-art[data-done]");
+  const f = await p.evaluate(() => { const a = document.querySelector(".cd-art[data-done]"); return getComputedStyle(a).filter; });
+  assert.match(f, /brightness/, "the whole frame is dimmed, so the card's uncovered paper strip matches its face");
+  await p.context().close();
+});
+
+test("round7: Roster Print sits alone on its own line at the right edge of the column, under the toggles", async () => {
+  const p = await open(browser, srv.base, { hash: "gatherings", width: 1280 });
+  await sample(p);
+  await p.evaluate(() => NC.go("gatherings/roster"));
+  await p.waitForSelector(".wb-page");
+  const col = await p.locator(".ro.measure").boundingBox();
+  const pr = await p.locator('.ro [data-act="print"]').boundingBox();
+  const seg = await p.locator(".ro-parts").boundingBox();
+  assert.ok(pr.y > seg.y + seg.height, "Print is below the Format toggle");
+  assert.ok(Math.abs(pr.x + pr.width - (col.x + col.width)) < 2, "Print ends at the column edge");
   await p.context().close();
 });

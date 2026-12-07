@@ -293,7 +293,8 @@ for (const lang of ["en", "es"]) test(`one filled primary on Build, the open mod
   await page.click('[data-act="add-model"]');
   await page.waitForSelector("#picker .opt");
   assert.equal(await page.locator("#picker .btn.primary:visible").count(), 0, "picker: nothing chosen, no filled button");
-  assert.equal(await page.locator('#picker [data-act="pk-ok"][disabled]').evaluate(b => b.classList.contains("primary")), false, "disabled Choose a row is a line button");
+  assert.equal(await page.locator('#picker [data-act="pk-ok"]').count(), 0, "no footer button before a choice");
+  assert.equal(await page.locator("#picker .pk-prev:visible").count(), 0, "no hint strip before a choice");
   assert.deepEqual((await smallTargets(page)).filter(s => !/INPUT/.test(s)), [], "picker targets");
   assert.deepEqual(page.errors, []);
   await page.context().close();
@@ -490,5 +491,27 @@ test("phone picker is a sheet: a dimmed band of the page shows above it (painted
   for (let i = 0; i < img.px.length; i += img.bpp) sum += (img.px[i] + img.px[i + 1] + img.px[i + 2]) / 3;
   const mean = sum / (img.px.length / img.bpp);
   assert.ok(mean < 170, `band mean luminance ${mean.toFixed(0)} (an undimmed white header would be ~240)`);
+  await page.context().close();
+});
+
+test("desktop: the content column is centred in the sheet; header captions use body ink; the dialog dim covers the header", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  const g = await page.evaluate(() => {
+    const m = document.querySelector(".models.measure").getBoundingClientRect(), s = document.querySelector(".sheet");
+    const sr = s.getBoundingClientRect(), cs = getComputedStyle(s);
+    return { left: m.left - (sr.left + parseFloat(cs.paddingLeft)), right: (sr.right - parseFloat(cs.paddingRight)) - m.right,
+      cap: getComputedStyle(document.querySelector(".hdr .tot small")).color, ink: getComputedStyle(document.body).color,
+      valid: getComputedStyle(document.querySelector(".hdr .probs-btn .lbl")).color };
+  });
+  assert.ok(Math.abs(g.left - g.right) <= 2, `gaps ${g.left} vs ${g.right}`);
+  assert.equal(g.cap, g.ink, "caption is body ink");
+  await page.click('[data-act="add-model"]');
+  await page.waitForSelector("#picker .opt");
+  const px = await page.evaluate(() => { const h = document.querySelector(".hdr").getBoundingClientRect(); return { x: 40, y: h.height / 2 }; });
+  const png = await page.screenshot({ clip: { x: px.x, y: px.y, width: 1, height: 1 } });
+  const { readPng } = await import("./png.mjs");
+  const im = readPng(png);
+  assert.ok(im.px[0] < 200, `header dimmed under the dialog (${im.px[0]})`);
   await page.context().close();
 });

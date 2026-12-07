@@ -1,4 +1,5 @@
 /** Offline use and load weight (checklist N3, N4, N6, N7): service worker, woff2 fonts, versioning. */
+import "./slow-pc.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";

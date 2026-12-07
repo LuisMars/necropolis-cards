@@ -14,7 +14,7 @@ import { keyword, label, itemName } from "../../../web/js/builder/messages.js";
 import { openKey, ruleLines } from "../../../web/js/builder/rulehelp.js";
 import * as P from "../../../web/js/builder/play.js";
 import { loadPlay, playAction, slotsOf, keepAwake, canUndoPlay, undoPlay, RABBLE } from "../../../web/js/builder-play.js";
-import { esc, icon, btn, ctl, ib, check, stepper, note, STATS, statLabel, statValue, confirmBox, toast } from "../ui.js";
+import { esc, icon, btn, ctl, ib, check, stepper, note, stats, STATS, statLabel, statValue, confirmBox, toast } from "../ui.js";
 import { t, tn, addWords, lang } from "../words.js";
 import { S, cat, render as rerender, working, ctx, undo as undoGathering } from "../app.js";
 import { gatheringHead, lines } from "./build.js";
@@ -113,8 +113,10 @@ const weaponKeys = (m) => [...(m.weapons || []), ...(m.equipment || []), ...(m.t
 function weaponLines(m) {
   return weaponKeys(m).map(k => {
     const row = cat().row(k);
-    const nums = (ruleLines(row, lang(), L)[0] || "").replace(new RegExp(`(${L("range")}) (\\d+)(?!″)`), "$1 $2″");
-    return nums ? `<li><b>${esc(iname(k))}</b><span>${esc(nums.replace(/\s*—\s*/g, ": "))}</span></li>` : "";
+    const [first = "", ...rest] = ruleLines(row, lang(), L);
+    const nums = first.replace(new RegExp(`(${L("range")}) (\\d+)(?!″)`), "$1 $2″");
+    const line = [nums, ...rest.map(plain)].filter(Boolean).join(" · ");
+    return nums ? `<li><b>${esc(iname(k))}</b><span>${esc(line.replace(/\s*—\s*/g, ": "))}</span></li>` : "";
   }).filter(Boolean);
 }
 
@@ -131,10 +133,10 @@ function card(c, { m, i }, s, slot, many) {
   const who = many ? `${nm} (${t("plFigureOf", { n: slot + 1, m: many })})` : nm;
   const hpLeft = P.hpLeft(s, id, hpMax), apLeft = P.apLeft(s, id, apMax);
   return `<li class="pl-card${mk.act ? " done" : ""}${dead ? " dead" : ""}${isReserve(m) ? " reserve" : ""}" id="pl-${esc(id)}">
-    <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}</h3>${dead ? `<span class="pl-tag">${esc(L("playShattered"))}</span>` : ""}
+    <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}</h3>${dead ? `<span class="pl-tag">${icon("triangle-alert")}${esc(L("playShattered"))}</span>` : ""}
       <p class="pl-sub">${esc([many ? t("plFigureOf", { n: slot + 1, m: many }) : "", ...kws].filter(Boolean).join(" · "))}</p></div>
       ${check("pl-act", L("playActivated"), !!mk.act, { args: { uid: id } })}</div>
-    <div class="stats pl-stats" role="group">${["move", "violence", "ranged"].map(k => `<span><i>${esc(statLabel(k))}</i><b>${esc(statValue(k, st[k]))}</b></span>`).join("")}</div>
+    ${stats(st, { cls: "pl-stats", only: ["move", "violence", "ranged"] })}   <!-- HP and AP live in the steppers -->
     <div class="pl-ctl">
       <div class="pl-one"><span class="pl-l">${esc(t("plHp"))}<small>${esc(t("plHpOf", { n: hpMax }))}</small></span>
         ${stepper("pl-hp", hpLeft, { label: `${t("plHp")}: ${who}`, min: 0, max: hpMax, args: { uid: id } })}</div>
@@ -163,7 +165,7 @@ export function render(c) {
   const mana = P.MANA_TYPES.filter(k => (lm[k] || 0) || (s.mana?.[k] || 0));
   const leaderI = g.models.findIndex(m => m.mana && Object.values(m.mana).some(Number));
   const loose = leaderI >= 0 ? P.unassignedMana(c.ev.models[leaderI]?.mana, Object.values(lm).reduce((n, v) => n + (Number(v) || 0), 0)) : 0;
-  return head_ + `<section class="pl" aria-label="${esc(t("play"))}">
+  return head_ + `<section class="pl measure" aria-label="${esc(t("play"))}">
     <div class="pl-bar">
       <p class="pl-count num" role="status">${esc(t("plTurn", { n: s.turn }))}: ${esc(t("plFigures", { n: done, total: uids.length }))}</p>
       <div class="pl-bar-act">${btn("pl-next", L("playNext"), { kind: "primary", ic: "chevron-right" })}${btn("pl-reset", t("plResetTitle"), { kind: "quiet", disabled: P.isFresh(s) })}</div>

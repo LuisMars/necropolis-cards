@@ -113,8 +113,9 @@ export function statValue(k, v) {
  * (args for the action "stat-term") every cell is a button that opens the
  * stat's term box; never use it inside another button.
  */
-export function stats(s, { old = null, cls = "", tap = null } = {}) {
-  return `<div class="stats ${cls}" role="group" aria-label="${esc(t("statsChange"))}">` + STATS.map(k => {
+export function stats(s, { old = null, cls = "", tap = null, only = null } = {}) {
+  const keys = only ? STATS.filter(k => only.includes(k)) : STATS;
+  return `<div class="stats${keys.length !== STATS.length ? " n" + keys.length : ""} ${cls}" role="group" aria-label="${esc(t("statsChange"))}">` + keys.map(k => {
     const v = statValue(k, s?.[k]);
     const o = old ? statValue(k, old[k]) : v;
     const changed = old && o !== v;

@@ -71,7 +71,7 @@ export function render(c) { return c.route.view === "queue" ? queueView(c) : lib
 /* ---- Library ----------------------------------------------------------------- */
 
 const LIB = { q: "", cat: "all", page: 0, refocus: null, sel: new Set() };
-const PER_PAGE = 20;
+const PER_PAGE = 24;   // a multiple of 2 (phone), 3 and 4 (wide) columns: every full page ends on a full row
 const artCache = new Map();
 
 function libRows() {
@@ -99,12 +99,7 @@ function tileMeta(it) {
 
 function gridHtml(rows) {
   if (!rows.length) return `<li class="cd-none muted">${esc(t("cdNoMatch"))}</li>`;
-  let last = "";
-  return rows.map(it => {
-    const head = it.key !== last ? `<li class="cd-grp" role="presentation"><h2>${esc(catTitle(it.key))}</h2></li>` : "";
-    last = it.key;
-    return head + tile(it);
-  }).join("");
+  return rows.map(tile).join("");
 }
 function tile(it) {
   const on = LIB.sel.has(selKey(it.key, it.i));
@@ -112,7 +107,7 @@ function tile(it) {
   return `<li class="cd-tile" data-k="${esc(it.key)}" data-i="${it.i}">` +
     `<button type="button" class="cd-pick fr${on ? " on" : ""}" ${act("cd-sel", { k: it.key, i: it.i })} aria-pressed="${on}" aria-label="${esc(nm)}">` +
     `<span class="cd-art" data-k="${esc(it.key)}" data-i="${it.i}" aria-hidden="true"><span class="cd-ph"><b>${esc(nm)}</b><small>${esc(catTitle(it.key))}</small></span></span>` +
-    `<span class="cd-cap"><span class="cd-nm">${esc(nm)}</span>${tileMeta(it)}</span></button></li>`;
+    `<span class="cd-cap"><span class="cd-nm">${esc(nm)}</span>${LIB.cat === "all" ? `<span class="cd-kind">${esc(catTitle(it.key))}</span>` : ""}${tileMeta(it)}</span></button></li>`;
 }
 
 function selectBar() {
@@ -122,21 +117,26 @@ function selectBar() {
     <div class="cd-bar-go">${btn("cd-addsel", t("cdAdd"), { kind: state.queue.length ? "line" : "primary", ic: "plus" })}${btn("cd-clearsel", t("clear"), { kind: "line" })}</div></div>`;
 }
 
+function catChoices() {
+  const out = [{ value: "all", label: t("libAllCats") }];
+  for (const g of state.bundle.groups || []) for (const it of g.items) if ((cats()[it.key]?.rows || []).length) out.push({ value: it.key, label: catTitle(it.key) });
+  return out;
+}
+
 function libraryView(c) {
   const all = libRows();
   const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
   LIB.page = Math.min(Math.max(0, LIB.page), pages - 1);
   const rows = all.slice(LIB.page * PER_PAGE, (LIB.page + 1) * PER_PAGE);
   const inQ = all.filter(it => queuedCount(it.key, it.row.name)).length;
-  const cname = LIB.cat === "all" ? t("libAllCats") : catTitle(LIB.cat);
   return `<h1 class="cd-h1">${esc(t("cards"))}</h1>${view(c)}
     <div class="cd-tools">
       ${field("cd-search", t("libFilter"), LIB.q, { type: "search", hideLabel: true, ph: t("libFilter"), cls: "search" })}
-      <div class="cd-catwrap"><p class="cd-lbl">${esc(t("cdCategory"))}</p>${btn("cd-cat", cname, { kind: "line", ic: "chevrons-up-down", attrs: 'aria-haspopup="dialog"' })}</div>
     </div>
+    ${seg("cd-cat", catChoices(), LIB.cat, { label: t("cdCategory"), cls: "cd-chips" })}
     <div class="cd-bar"><p class="cd-count num" aria-live="polite">${esc(plural("libCount", all.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}</p>
       <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: "primary", ic: "printer" }) : ""}
-      ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "line", ic: "plus", disabled: !all.length })}</div></div>
+      ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "quiet", disabled: !all.length })}</div></div>
     ${pager(pages, "top")}<ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages, "bottom")}${selectBar()}`;
 }
 
@@ -321,15 +321,7 @@ export const actions = {
   "cd-lib": () => go("cards"),
   "cd-lq": () => go("cards/queue"),
   "cd-pg": (d) => { LIB.page += +d.by; redraw(); document.getElementById("cd-grid")?.scrollIntoView({ block: "start" }); },
-  "cd-cat": (_, el) => {
-    const groups = state.bundle.groups || [];
-    const rows = [{ value: "all", name: t("libAllCats"), group: "", meta: plural("libCount", Object.values(cats()).reduce((n, c) => n + (c.rows || []).length, 0), lang()), current: LIB.cat === "all" }];
-    for (const g of groups) for (const it of g.items) {
-      const n = (cats()[it.key]?.rows || []).length;
-      if (n) rows.push({ value: it.key, name: categoryTitle("cat", it.key, it.title, lang()), group: categoryTitle("group", g.title, g.title, lang()), meta: plural("libCount", n, lang()), current: LIB.cat === it.key });
-    }
-    openPicker({ title: t("cdCategory"), rows, confirmLabel: (r) => t("cdShow", { name: r.name }), onConfirm: (v) => { LIB.cat = v; LIB.page = 0; redraw(); } }, el);
-  },
+  "cd-cat": (d) => { LIB.cat = d.value; LIB.page = 0; redraw(); },
   "cd-sel": (d) => { const k = selKey(d.k, d.i); if (!LIB.sel.delete(k)) LIB.sel.add(k); touch(d.k, +d.i); },
   "cd-clearsel": () => { LIB.sel.clear(); redraw(); },
   "cd-addsel": () => {

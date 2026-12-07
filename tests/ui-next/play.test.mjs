@@ -1,4 +1,5 @@
 /** Play screen (checklist G): HP/AP/Activated, Next turn, mana, rules, wake lock, undo, reset, 390 layout. */
+import "./slow-pc.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -243,5 +244,34 @@ test("round4: weapons are inline only; count visible; HP and AP on one row at 39
   await page.evaluate(() => NC.go("gatherings/build"));
   await page.waitForSelector(".stats b");
   assert.equal(await page.locator(".stats b").first().evaluate(e => getComputedStyle(e).fontSize), fs);
+  await ctx.close();
+});
+
+test("round7: weapon lines carry rule text, Build's stat strip, ink Shattered border, no empty block at 1280", async () => {
+  const { ctx, page } = await open();
+  assert.match(await card(page).locator(".pl-wpn").textContent(), /Blade.*Range 1″ · Attacks \d+ · Damage .* · .*armour/s);
+  assert.equal(await card(page).locator(".stats > span").count(), 3);   // same component as Build; HP and AP live in the steppers (G8)
+  assert.equal(await card(page).locator(".stats").evaluate(e => e.className.includes("pl-stats")), true);
+  const b = await card(page).boundingBox();
+  const kids = await card(page).evaluate((el) => [...el.children].map(c => { const r = c.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }));
+  const lastBottom = Math.max(...kids.map(k => k[3]));
+  assert.ok(b.y + b.height - lastBottom < 30, "nothing leaves a hole under the content");
+  for (let i = 0; i < 17; i++) await dec(page, 0).click().catch(() => {});
+  const cs = await card(page).evaluate(e => { const s = getComputedStyle(e); return { w: s.borderTopWidth, c: s.borderTopColor }; });
+  assert.equal(cs.w, "2px");
+  assert.notEqual(cs.c, await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--blood")));
+  assert.equal(await page.locator(".pl.measure").count(), 1, "shares the centred measure column");
+  await ctx.close();
+});
+
+test("round7: phone header keeps Turn, activated count and mana", async () => {
+  const { ctx, page } = await open({ width: 390, height: 844 });
+  await page.evaluate(() => scrollTo(0, 600));
+  const h = await page.locator(".hdr-sum").textContent();
+  assert.match(h, /Turn 1/);
+  assert.match(h, /0 of 3/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  const r = await page.locator(".hdr-sum").boundingBox();
+  assert.ok(r.width > 0 && r.x + r.width <= 390);
   await ctx.close();
 });

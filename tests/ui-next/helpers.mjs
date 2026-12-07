@@ -1,5 +1,6 @@
 // Shared set-up for the web-next UI tests: a private web-next/serve.py on a
 // free port, one Chromium, a fresh context per test.
+import "./slow-pc.mjs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";

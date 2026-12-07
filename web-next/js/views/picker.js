@@ -122,7 +122,8 @@ function drawPreview(d) {
   const r = P.spec.rows.find(x => x.value === P.sel);
   const now = P.spec.context?.();
   const nowHtml = now?.stats ? `<div class="pk-now"><span class="sc">${esc(t("nowLabel", { name: now.name }))}</span>${stats(now.stats)}</div>` : "";
-  if (!r) { box.innerHTML = `<div class="pk-prev-in">${nowHtml}<p class="muted">${esc(t("pickRow"))}</p></div><div class="pk-bar">${btn("pk-ok", t("pickRowShort"), { kind: "line", disabled: true })}</div>`; return; }
+  if (!r) { box.innerHTML = `${nowHtml ? `<div class="pk-prev-in">${nowHtml}</div>` : ""}`; box.hidden = !nowHtml; return; }
+  box.hidden = false;
   const fx = fxOf(r.value) || {};
   const why = r.blocked || fx.reason;
   let body = (fx.statsNow ? "" : nowHtml) + `<h3>${esc(r.name)}</h3>`;

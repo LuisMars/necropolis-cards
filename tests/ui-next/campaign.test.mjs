@@ -1,4 +1,5 @@
 /** Campaign screen of web-next: start, wizard, Bazaar, ambitions. Run: node --test tests/ui-next/campaign.test.mjs */
+import "./slow-pc.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -21,7 +22,7 @@ after(async () => { await browser?.close(); server?.kill(); });
 async function open(width = 1280) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await ctx.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(30000);   // the shared PC is slow under load
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
   await page.goto(URL_);

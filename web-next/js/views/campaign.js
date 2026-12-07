@@ -258,12 +258,12 @@ export function render(c) {
   const head = gatheringHead(c);
   if (!campaignStarted(g)) {
     const left = (ev.budget ?? 0) - ev.total;
-    return head + `<section class="cp-start"><p class="lead">${esc(t("cpNotStarted", { n: left }))}</p>` +
+    return head + `<section class="cp-start measure"><p class="lead">${esc(t("cpNotStarted", { n: left }))}</p>` +
       `<h2 class="cp-sub">${esc(t("cpUnlockH"))}</h2><ul class="cp-unlock">${["cpUnlock1", "cpUnlock2", "cpUnlock3", "cpUnlock4", "cpUnlock5"].map(k => `<li>${icon("check")}<span>${esc(t(k))}</span></li>`).join("")}</ul>` +
       `<div class="row">${btn("cp-start", t("startCampaign"), { kind: "primary" })}${btn("cp-start-built", t("cpBuilt"), { kind: "line" })}</div></section>`;
   }
   const a = g.campaign.afterBattle;
-  const wizard = `<div class="cp-lead row">${btn("cp-wizard", t("afterBattle"), { kind: "primary", ic: "swords", attrs: 'aria-haspopup="dialog"' })}` +
+  const wizard = `<div class="cp-lead row measure">${btn("cp-wizard", t("afterBattle"), { kind: "primary", ic: "swords", attrs: 'aria-haspopup="dialog"' })}` +
     (a ? `<span class="muted">${esc(t("cpInProgress", { n: Math.min(6, (Number(a.step) || 0) + 1) }))}</span>` : `<span class="muted">${esc(t("afterBattleLead"))}</span>`) + `</div>`;
   const treasuresCount = (g.stash.length + g.models.reduce((n, m) => n + (m.treasures || []).length, 0)) || "";
   const changes = ev.models.reduce((n, e) => n + Object.values(e.sources || {}).flat().filter(x => ["ambition", "malady", "manual"].includes(x.type)).length, 0);
@@ -280,7 +280,7 @@ export function render(c) {
     section("scenario", t("cpScnHead"), scenarioCount(g), scenarioBody(g)),
     section("history", t("cpHistHead"), "", historySection(g)),
   ].join("");
-  return head + wizard + `<div class="cp-cols">${left}${right}</div>`;
+  return head + wizard + `<div class="cp-cols measure">${left}${right}</div>`;
 }
 
 export function after(c) { if (wizardOpen()) refreshWizard(c); }

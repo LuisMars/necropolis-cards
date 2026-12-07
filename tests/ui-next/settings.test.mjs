@@ -1,4 +1,5 @@
 /** Settings, Import and Share (checklist J14-J18): language, import errors, backup round trip, share link. */
+import "./slow-pc.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
