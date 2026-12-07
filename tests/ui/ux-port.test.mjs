@@ -281,3 +281,24 @@ test("visibility: Spanish at 360 px keeps the bar cell to two lines and the firs
   assert.ok(m.heights.every(h => h <= 88), `Spanish folded rows ${m.heights}`);
   assert.ok(await noSideways(page));
 });
+
+test("phone Play: no sideways scroll at 360 and 390, 44 px targets", async () => {
+  for (const width of [360, 390]) {
+    const page = await open({ width, height: 800 });
+    await importLink(page);
+    await page.click('[data-act="view"][data-view="play"]');
+    await page.waitForSelector(".bd-play-row");
+    const wide = await page.evaluate(() => {
+      const d = document.documentElement;
+      const out = [...document.querySelectorAll("#bd-body .bd-play-row *, #bd-body .bd-play-mana *")]
+        .filter(el => el.getBoundingClientRect().right > d.clientWidth + 0.5).map(el => el.className || el.tagName);
+      return { sw: d.scrollWidth, cw: d.clientWidth, out: out.slice(0, 5) };
+    });
+    assert.ok(wide.sw <= wide.cw, `${width}px: scrollWidth ${wide.sw} > ${wide.cw} (${wide.out})`);
+    assert.deepEqual(wide.out, [], `${width}px: clipped ${wide.out}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll("#bd-body .bd-play-btn")]
+      .filter(b => b.offsetParent && (b.getBoundingClientRect().width < 43.5 || b.getBoundingClientRect().height < 43.5))
+      .map(b => `${b.dataset.act || b.className} ${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`));
+    assert.deepEqual(small, [], `${width}px small targets`);
+  }
+});

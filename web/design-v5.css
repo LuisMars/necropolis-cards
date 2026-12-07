@@ -1919,6 +1919,17 @@
   html .bd-play-of{color:var(--nc-secondary);font-size:var(--fs-s)}
   html .bd-play-lbl{font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary)}
   html .bd-play-ctl{gap:var(--s2)}
+  /* Phone: nothing wider than the screen. Grid children shrink, the head
+     wraps, and the paired controls drop to one column when they don't fit. */
+  @media (max-width:860px){
+    html .bd-play-row>*,html .bd-play-mana>*{min-width:0}
+    html .bd-play-head{flex-wrap:wrap}
+    html .bd-play-head .bd-play-btn{flex:0 0 auto;padding:0 var(--s3)}
+    html .bd-play-ctls{grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr))}
+    html .bd-play-mana{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))}
+    html .bd-play-ctl{flex-wrap:nowrap}
+    html .bd-play-mana .bd-play-ctl{flex-wrap:wrap}
+  }
   /* Gear: centred Alegreya SC heading, tone hairlines, ink words. */
   html .bd-play-grp h4{font:700 var(--fs-s)/1.3 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);text-align:center;
     display:flex;align-items:center;gap:var(--s2)}
