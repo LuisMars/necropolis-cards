@@ -499,6 +499,9 @@ test("picker: the chosen row carries one mark (ring), no wash; removing a weapon
   assert.ok(x.width >= 44 && x.height >= 44, `remove button ${x.width}x${x.height}`);
   await page.click('[data-act="m-pick"][data-list="weapons"]');
   await page.locator(".opt:not(.brk)").nth(1).click();
+  await page.mouse.move(0, 0);
+  // Wait for the chosen state to be painted before reading it (the picker redraws after the click).
+  await page.waitForFunction(() => { const o = document.querySelector('.opt[aria-selected="true"]'); return !!o && getComputedStyle(o).outlineStyle === "solid"; });
   const st = await page.locator('.opt[aria-selected="true"]').evaluate(o => { const c = getComputedStyle(o); return { out: c.outlineStyle, bg: c.backgroundColor, paper: getComputedStyle(document.querySelector(".pk-list")).backgroundColor }; });
   assert.equal(st.out, "solid");
   assert.ok(st.bg === "rgba(0, 0, 0, 0)" || st.bg === st.paper, `no wash on the chosen row (${st.bg})`);

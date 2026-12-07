@@ -84,7 +84,12 @@ test("J15/J16 backup export then import is a copy; Companion JSON imports", asyn
 test("J14 share link opens the same gathering in a fresh context", async () => {
   const { ctx, page } = await open();
   await press(page, "share");
-  const url = await page.evaluate(() => navigator.clipboard.readText());
+  // The link is built asynchronously (compression): wait until it is on the clipboard.
+  let url = "";
+  for (let i = 0; i < 100 && !/#import=/.test(url); i++) {
+    url = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+    if (!/#import=/.test(url)) await page.waitForTimeout(100);
+  }
   assert.match(url, /#import=/);
   const ctx2 = await browser.newContext();
   const p2 = await ctx2.newPage();
@@ -93,7 +98,8 @@ test("J14 share link opens the same gathering in a fresh context", async () => {
   await p2.evaluate(async (u) => {
     const m = await import("/js/views/settings.js");
     const done = m.importSharedHash(new URL(u).hash);
-    setTimeout(() => document.querySelector('[data-act="confirm-yes"]')?.click(), 400);
+    // Answer the confirm as soon as it appears (no fixed delay).
+    const t = setInterval(() => { const b = document.querySelector('[data-act="confirm-yes"]'); if (b) { b.click(); clearInterval(t); } }, 50);
     await done;
   }, url);
   assert.equal(await p2.evaluate(() => NC.store.current()?.models.length), 3);
