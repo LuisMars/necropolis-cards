@@ -132,7 +132,7 @@ test("first visit: covenant buttons and one Start button", async () => {
   await page.click('[data-act="start-first"]');
   await page.waitForSelector(".bd-bar");
   // Start opens the leader list straight away.
-  await page.waitForSelector('.nc-select-trigger[data-fid="add-model"][aria-expanded="true"]');
+  await page.waitForSelector('dialog.nc-choice[open]');
 });
 
 test("phone: one slim header line, no bottom nav; the band and update notice share the foot", async () => {

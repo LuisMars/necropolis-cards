@@ -224,3 +224,36 @@ test("Epitaph: plaques are drawn by background layers, never by border-radius or
   assert.match(css, /--ep-b:1\.5px;--ep-b-strong:2\.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px/);
   assert.match(css, /linear-gradient\(to bottom right,transparent calc\(50% - \.4px\),var\(--ep-line\)/);
 });
+
+// ---- No dropdowns (choice controls) ----
+// Every <select> in the app is only the hidden source of truth for a choice
+// control (web/js/choice.js): a radio row for short fixed choices (data-seg),
+// a full-list dialog for the rest. A native select stays visible only where
+// listed in NATIVE below, with the reason. This pins how many <select>
+// templates each file may hold; a new one needs a place here.
+import { readdirSync } from "node:fs";
+const SELECT_ALLOW = {
+  "index.html": 5,                 // gathering switcher, language, 2 paper sizes, library category
+  "js/builder-bazaar.js": 2,       // the select() helper (scenario, Bazaar, after the battle) and its doc line
+  "js/builder-campaign.js": 14,    // campaign view: hire, treasures, ambitions, give/move, model improvements, battle log
+  "js/builder-tab.js": 3,          // add-model, model type, lair table
+};
+const NATIVE = {};                 // visible native selects: none
+
+test("SEL1: <select> templates stay within the allow-list; none is left native", () => {
+  const files = ["index.html", ...readdirSync(new URL("../web/js/", import.meta.url)).filter(f => f.endsWith(".js") && f !== "choice.js").map(f => `js/${f}`)];
+  const found = Object.fromEntries(files.map(f => [f, (read(`../web/${f}`).match(/<select\b/g) || []).length]).filter(([, n]) => n));
+  assert.deepEqual(found, SELECT_ALLOW);
+  assert.deepEqual(NATIVE, {});
+  for (const f of files) assert.ok(!/<select[^>]*data-native/.test(read(`../web/${f}`)), `${f}: data-native select`);
+});
+
+test("SEL2: short fixed choices are radio rows (data-seg)", () => {
+  const src = ["index.html", "js/builder-campaign.js"].map(f => read(`../web/${f}`)).join("\n");
+  for (const id of ["lang-select", "roster-paper", "paper-select", "led-stat", "bl-result"]) {
+    assert.match(src, new RegExp(`<select id="${id}"[^>]*data-seg`), id);
+  }
+  const ab = read("../web/js/builder-afterbattle.js");
+  assert.match(ab, /"ab-result"[^\n]*seg: true/);
+  assert.match(ab, /"ab-mal-stat"[^\n]*seg: true/);
+});

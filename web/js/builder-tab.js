@@ -21,7 +21,7 @@
  * the buttons only ask for a new address.
  */
 
-import { enhanceSelects } from "./select.js";
+import { enhanceChoices } from "./choice.js";
 import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
@@ -866,7 +866,7 @@ function draw() {
     openLeaderNext = false;
     // Build the custom select now (idempotent); its first sync is queued as a
     // microtask, so a microtask queued after it runs once the trigger is shown.
-    enhanceSelects($body);
+    enhanceChoices($body);
     Promise.resolve().then(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click());
   }
   refreshPicker();
@@ -1094,7 +1094,7 @@ function drawSheet(force = false) {
       </div>
       <div class="bd-picker-choices"><button type="button" class="primary" data-act="sheet-close">${esc(L("done"))}</button></div>
     </div>`;
-  enhanceSelects(sheet);
+  enhanceChoices(sheet);
   if (fid) sheet.querySelector(`[data-fid="${CSS.escape(fid)}"]`)?.focus();
 }
 

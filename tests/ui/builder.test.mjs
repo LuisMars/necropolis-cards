@@ -8,6 +8,7 @@
  * Each test starts from an empty browser profile.
  */
 
+import { chosen } from "./choose.mjs";
 import { test, before, after } from "node:test";
 import { freePort } from "./free-port.mjs";
 import assert from "node:assert/strict";
@@ -140,10 +141,10 @@ test("campaign: an undone ambition takes its treasure back", async () => {
   await importLink(page);
   await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
-  await page.selectOption('[data-act="amb-add"]', "ambitions/scour-the-lands");
+  await chosen(page, '[data-act="amb-add"]', "ambitions/scour-the-lands");
   for (let i = 0; i < 2; i++) await page.click('[data-act="amb-tick"][data-key="ambitions/scour-the-lands"][data-step="1"]');
   await page.click('[data-act="amb-complete"]');
-  await page.selectOption('[data-act="t-pick"]', "minor-treasures/mana-bottle");
+  await chosen(page, '[data-act="t-pick"]', "minor-treasures/mana-bottle");
   await page.click('[data-act="t-take"]');
   await page.waitForTimeout(100);
   const chips = () => page.locator('details[data-fold="treasures"] .bd-item').allTextContents();
@@ -161,7 +162,7 @@ test("after-battle sequence: rewards and the log entry", async () => {
   await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   await page.click('[data-act="ab-open"]');
-  await page.selectOption('[data-field="result"]', "loss");
+  await chosen(page, '[data-field="result"]', "loss");
   await page.click('[data-act="ab-step"][data-by="1"]');     // maladies: leader not Shattered
   await page.click('[data-act="ab-step"][data-by="1"]');     // victory rewards
   await page.fill("#ab-d1", "3");
@@ -299,7 +300,7 @@ test("the Print button names what it prints, and is absent when it can't", async
   assert.equal(await page.locator("header.app :is(.primary, .print-btn)").count(), 1);
   // Spanish.
   await page.click("#nav-settings");
-  await page.selectOption("#lang-select", "es");
+  await chosen(page, "#lang-select", "es");
   await page.keyboard.press("Escape");
   assert.equal(await text(page, btn), `Imprimir ${n} cartas`);
   await go(page, "gatherings");
@@ -312,22 +313,21 @@ test("the Settings sheet works from the keyboard", async () => {
   await page.focus("#nav-settings");
   await page.keyboard.press("Enter");
   assert.equal(await isOpen(), true);
-  // Language is a themed dropdown: focus lands on its trigger.
+  // Language is a row of radio buttons: focus lands on the chosen one, an arrow key picks the next.
   const focusedSelect = () => page.evaluate(() => document.activeElement.closest(".nc-select")?.querySelector("select")?.id);
-  await page.focus("#settings-sheet .nc-select button, #settings-sheet .nc-select [role=combobox]");
+  await page.focus('#settings-sheet .nc-seg button[aria-checked="true"]');
   assert.equal(await focusedSelect(), "lang-select");
-  // Choosing from the list (portalled into the sheet) keeps Settings open.
-  await page.keyboard.press("ArrowDown");
-  await page.click('.nc-select-pop .nc-select-option:has-text("Español")');
-  assert.equal(await isOpen(), true);
-  await page.selectOption("#lang-select", "en");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.$eval("#lang-select", s => s.value), "es");
+  assert.equal(await isOpen(), true);   // choosing keeps Settings open
+  await chosen(page, "#lang-select", "en");
   await page.keyboard.press("Escape");
   assert.equal(await isOpen(), false);
   assert.ok(await page.evaluate(() => document.activeElement.matches("#nav-settings")));
   await page.keyboard.press("Space");
   assert.equal(await isOpen(), true);
   // Language sets the card language, the header follows it, and the sheet stays open with focus kept.
-  await page.selectOption("#lang-select", "es");
+  await chosen(page, "#lang-select", "es");
   assert.equal(await isOpen(), true);
   assert.equal(await text(page, 'nav.tabs a[data-dest="gatherings"]'), "Séquitos");
   assert.equal(await page.evaluate(() => localStorage.getItem("necropolis-card-printer-lang-v1")), "es");
@@ -478,7 +478,7 @@ test("a greater treasure rolled by hand doesn't use up one owed from ambitions",
   const claimed = async () => (await working(page)).ambitions?.greaterClaimed || 0;
   const before = await claimed();
   await page.click('[data-act="t-roll"][data-kind="greater"][data-manual]');
-  await page.selectOption("#t-to-0", "m1");                      // give it to the leader
+  await chosen(page, "#t-to-0", "m1");                      // give it to the leader
   const key = await page.getAttribute('[data-act="t-take"][data-take="0"]', "data-key");
   assert.match(key, /^greater-treasures\//);
   await page.click('[data-act="t-take"][data-take="0"]');
@@ -495,12 +495,12 @@ test("Master Abyssal Artillery gives a chosen spell +1 channelling", async () =>
   await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   const key = "ambitions/master-abyssal-artillery";
-  await page.selectOption('[data-act="amb-add"]', key);
+  await chosen(page, '[data-act="amb-add"]', key);
   for (let i = 0; i < 3; i++) await page.click(`[data-act="amb-tick"][data-key="${key}"][data-step="1"]`);
   assert.ok(await page.isDisabled(`[data-act="amb-complete"][data-key="${key}"]`));     // a spell first
   const spells = await page.$$eval(`[data-act="amb-target"][data-key="${key}"] option`, os => os.map(o => o.value).filter(Boolean));
   assert.ok(spells.includes("spells/wither"));
-  await page.selectOption(`[data-act="amb-target"][data-key="${key}"]`, "spells/wither");
+  await chosen(page, `[data-act="amb-target"][data-key="${key}"]`, "spells/wither");
   await page.click(`[data-act="amb-complete"][data-key="${key}"]`);
   await page.click('[data-act="view"][data-view="gathering"]');
   const chip = page.locator('#bd-model-m1 .bd-item', { hasText: "Wither" });
@@ -635,7 +635,7 @@ test("focus survives a redraw on campaign and after-battle controls", async () =
   await page.waitForTimeout(150);
   assert.equal((await focusOf(page)).act, "ab-roll-scn");
   await page.focus('#ab-next-environments + .nc-select-trigger');
-  await page.selectOption("#ab-next-environments", { index: 1 });
+  await chosen(page, "#ab-next-environments", { index: 1 });
   await page.waitForTimeout(150);
   assert.equal(await page.evaluate(() => document.activeElement.closest(".nc-select")?.querySelector("select")?.id), "ab-next-environments");
   // The step buttons keep it too.
@@ -753,7 +753,7 @@ test("a malady that asks for a stat can't be applied without one", async () => {
   await page.waitForTimeout(150);
   const apply = '[data-act="ab-apply-malady"]';
   assert.ok(await page.isDisabled(apply));
-  await page.selectOption("#ab-mal-stat", "move");
+  await chosen(page, "#ab-mal-stat", "move");
   assert.ok(await page.isEnabled(apply));                        // no redraw needed
   await page.click(apply);
   await page.waitForTimeout(150);
@@ -799,10 +799,10 @@ test("a reward's pick stops counting when the model is gone", async () => {
   await page.click('[data-act="view"][data-view="campaign"]');
   const key = "ambitions/a-favoured-familiar";
   const complete = `[data-act="amb-complete"][data-key="${key}"]`;
-  await page.selectOption('[data-act="amb-add"]', key);
+  await chosen(page, '[data-act="amb-add"]', key);
   await page.click(`[data-act="amb-tick"][data-key="${key}"][data-step="1"]`);
   assert.ok(await page.isDisabled(complete));
-  await page.selectOption(`[data-act="amb-target"][data-key="${key}"]`, "m2");
+  await chosen(page, `[data-act="amb-target"][data-key="${key}"]`, "m2");
   await page.waitForTimeout(100);
   assert.ok(await page.isEnabled(complete));
   await page.click('[data-act="view"][data-view="gathering"]');
@@ -833,7 +833,7 @@ test("a treasure waiting to be given out stays with its gathering", async () => 
   assert.notEqual((await working(page)).id, first);
   assert.equal(await page.locator('[data-act="t-take"]').count(), 0);
   // Back on the first, it's still there.
-  await page.selectOption("#bd-pick", first);
+  await chosen(page, "#bd-pick", first);
   await page.waitForTimeout(100);
   assert.ok(await page.locator('[data-act="t-take"]').count() > 0);
   assert.deepEqual(errors, []);
@@ -940,24 +940,23 @@ test("the empty Gatherings page has no blank picker, and its buttons work", asyn
   }
 });
 
-test("a dropdown's filter text follows the language", async () => {
+test("a list's search text follows the language", async () => {
   const { page } = await open();
   await go(page, "cards");
-  // A select the page keeps across a language switch: redrawn ones start over.
   const trigger = "#lib-category + .nc-select-trigger";
   await page.click(trigger);
-  assert.equal(await page.getAttribute(".nc-select-filter-input", "placeholder"), "Type to filter…");
-  await page.fill(".nc-select-filter-input", "zzzz");
-  assert.equal(await text(page, ".nc-select-empty"), "No matches");
+  assert.equal(await page.getAttribute("dialog.nc-choice .bd-picker-search", "placeholder"), "Type to filter…");
+  await page.fill("dialog.nc-choice .bd-picker-search", "zzzz");
+  assert.equal(await text(page, "dialog.nc-choice .bd-picker-empty"), "No matches");
   await page.keyboard.press("Escape");
   await page.click("#nav-settings");
-  await page.selectOption("#lang-select", "es");
+  await page.click('#lang-select ~ button[data-v="es"]');
   await page.waitForTimeout(150);
   await page.keyboard.press("Escape");
   await page.click(trigger);
-  assert.equal(await page.getAttribute(".nc-select-filter-input", "placeholder"), "Escribe para filtrar…");
-  await page.fill(".nc-select-filter-input", "zzzz");
-  assert.equal(await text(page, ".nc-select-empty"), "Sin resultados");
+  assert.equal(await page.getAttribute("dialog.nc-choice .bd-picker-search", "placeholder"), "Escribe para filtrar…");
+  await page.fill("dialog.nc-choice .bd-picker-search", "zzzz");
+  assert.equal(await text(page, "dialog.nc-choice .bd-picker-empty"), "Sin resultados");
 });
 
 test("every after-battle and campaign field has a name", async () => {
@@ -1449,12 +1448,12 @@ test("types the covenant rules out are disabled with a reason, and the current t
   assert.equal(await opt(add, "minions/corpse-husk").isDisabled(), true);
   assert.equal(await opt(add, "minions/corpse-husk").getAttribute("data-reason"), "Cairn-born only allows Bone models");
   assert.equal(await opt(add, "minions/skeletal-husk").isDisabled(), false);
-  // The themed popup shows the reason and marks the option unavailable.
+  // The list dialog marks the option unavailable and says why.
   await page.click(`${add} + .nc-select-trigger`);
-  const row = page.locator('.nc-select-option[aria-disabled="true"]', { hasText: "Corpse Husk" });
+  const row = page.locator('.nc-choice-row[aria-disabled="true"]', { hasText: "Corpse Husk" });
   assert.equal(await row.count(), 1);                      // still listed, still dimmed
-  assert.match(await page.locator(".nc-select-note").textContent(), /only allows Bone models/);   // said once
-  assert.equal(await page.locator(".nc-select-pop .nc-select-reason").count(), 0);
+  assert.match(await page.locator(".nc-choice .bd-picker-limit").textContent(), /only allows Bone models/);   // said once
+  assert.equal(await page.locator(".nc-choice .bd-pk-why").count(), 0);
   await page.keyboard.press("Escape");
   // A model's own type select: same rule, but its current type is never disabled.
   const uid = (await working(page)).models.find(m => m.profile === "minions/skeletal-husk").uid;
@@ -1568,7 +1567,7 @@ test("campaign: a completed ambition moves to Completed with a mark, and can be 
   await page.click('[data-act="view"][data-view="campaign"]');
   const key = "ambitions/build-a-sanctuary";
   const goal = Number(await page.locator(`[data-act="amb-add"] option[value="${key}"]`).textContent().then(t => /\((\d+)\)/.exec(t)[1]));
-  await page.selectOption('[data-act="amb-add"]', key);
+  await chosen(page, '[data-act="amb-add"]', key);
   for (let i = 0; i < goal; i++) await page.click(`[data-act="amb-tick"][data-key="${key}"][data-step="1"]`);
   await page.click('[data-act="amb-complete"]');
   await page.waitForTimeout(150);
@@ -1577,7 +1576,7 @@ test("campaign: a completed ambition moves to Completed with a mark, and can be 
   assert.match(await panel.locator(".bd-amb-completed").textContent(), /Completed/);
   assert.match(await panel.locator(".bd-hint").first().textContent(), /0 of 4 active, 1 completed/);
   assert.match(await page.locator(`[data-act="amb-add"] option[value="${key}"]`).textContent(), /✓ ×1/);
-  await page.selectOption('[data-act="amb-add"]', key);
+  await chosen(page, '[data-act="amb-add"]', key);
   assert.match(await panel.locator(".bd-amb:not(.bd-amb-completed)").textContent(), /Completed.*0 \/|0 \/.*Completed/s);
   assert.deepEqual(errors, []);
 });
@@ -1589,7 +1588,7 @@ async function treasuresOpen(page) {
   await startBuilt(page);
   await page.click('[data-act="view"][data-view="campaign"]');
   for (const k of ["minor-treasures/mana-bottle", "greater-treasures/sigils-of-abnegation", "minor-treasures/mana-bottle"]) {
-    await page.selectOption('[data-act="t-add"]', k);
+    await chosen(page, '[data-act="t-add"]', k);
     await page.waitForTimeout(100);
   }
 }
@@ -1627,7 +1626,7 @@ test("treasure rows: rules open on the name, survive an edit, make no draft", as
   assert.equal(await page.locator(".bd-tr-rules:visible").count(), 2);
   assert.equal(await tog.nth(2).getAttribute("aria-expanded"), "false");
   // An edit elsewhere (adding another) keeps them open.
-  await page.selectOption('[data-act="t-add"]', "minor-treasures/binding-pact");
+  await chosen(page, '[data-act="t-add"]', "minor-treasures/binding-pact");
   await page.waitForTimeout(100);
   assert.equal(await page.locator(".bd-tr-rules:visible").count(), 2);
   assert.deepEqual(errors, []);
@@ -1975,7 +1974,7 @@ test("counts of one read in the singular, in both languages", async () => {
   }
   assert.match(await text(page, ".bd-bar-models"), /^1\s+Model$/);
   await page.click("#nav-settings");
-  await page.selectOption("#lang-select", "es");
+  await chosen(page, "#lang-select", "es");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(150);
   assert.match(await text(page, ".bd-bar-models"), /^1\s+Miniatura$/);

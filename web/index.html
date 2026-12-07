@@ -54,7 +54,7 @@
       <h2 class="settings-h" id="prefs-title" data-i18n="prefsTitle">Preferences</h2>
       <label class="lang-picker" title="Language of the app and of the printed cards and roster">
         <span id="lang-label">Language</span>
-        <select id="lang-select">
+        <select id="lang-select" data-seg>
           <option value="en" selected>English</option>
           <option value="es">Español</option>
         </select>
@@ -146,7 +146,7 @@
 
   <section class="tab" data-tab="warband">
     <div class="wb-toolbar">
-      <label class="wb-paper"><span data-i18n="paperLabel">Paper</span> <select id="roster-paper"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+      <label class="wb-paper"><span data-i18n="paperLabel">Paper</span> <select id="roster-paper" data-seg><option value="a4">A4</option><option value="letter">Letter</option></select></label>
       <label class="wb-paper"><input type="checkbox" id="roster-ink"> <span data-i18n="inkShort">Save ink</span></label>
       <button type="button" class="primary" id="roster-print" data-i18n="rosterPrint">Print</button>
     </div>
@@ -209,7 +209,7 @@
           <button class="secondary" id="mark-printed-btn" data-i18n="markPrinted" data-i18n-title="markPrintedTitle" title="Add this run's cards to your printed inventory"><span data-icon="check"></span> Mark this run as printed</button>
           <button class="secondary danger" id="clear-queue-btn-2" data-i18n="clearQueue">Clear queue</button>
           <span class="inv-label" data-i18n="printOptions">Options:</span>
-          <label class="paper-row"><span data-i18n="paperLabel">Paper</span> <select id="paper-select"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+          <label class="paper-row"><span data-i18n="paperLabel">Paper</span> <select id="paper-select" data-seg><option value="a4">A4</option><option value="letter">Letter</option></select></label>
           <label data-i18n="inkToggle"><input type="checkbox" id="ink-toggle"> Save ink (no banner, watermark or splotches)</label>
           <label data-i18n="gapToggle"><input type="checkbox" id="bleed-toggle"> Add gap between cards</label>
           <label data-i18n="backsToggle"><input type="checkbox" id="backs-toggle"> Print card backs</label>
