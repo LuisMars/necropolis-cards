@@ -2210,8 +2210,8 @@
  * longest), so no stat label is clipped in either language. */
 @media screen and (max-width:860px){
   html .bd-fold-strip{grid-template-columns:.8fr .55fr 1.15fr 1.35fr .8fr minmax(4.25rem,auto)}
-}
   html .bd-fold-strip .bd-fold-stat i{font:normal 700 10px/1 'Alegreya SC',Georgia,serif;letter-spacing:0;padding:0 1px}
+}
 
 /* Brand title: blackletter sits high in its line box (tall ascenders, low baseline
    gap), so nudge it down until its ink is centred on the bar and level with the tab labels. */
