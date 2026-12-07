@@ -57,12 +57,12 @@ const covNote = (c) => String(pickField(rowOf(c.key), "restrictions", lang()) ||
 function newForm() {
   const nf = S.nf ||= { name: "", cov: null };
   return `<section class="first">
-    <img class="art" src="art/horde.webp" alt="" width="640" height="453">
+    <img class="art" src="art/horde.webp" alt="" width="640" height="299">
     <h1>${esc(t("newTitle"))}</h1>
     <p class="lead">${esc(t("firstLine"))}</p>
     ${field("nf-name", t("nameLabel"), nf.name, { ph: t("namePh"), cls: "big" })}
     <div class="fld"><span class="lbl">${esc(t("chooseCovenant"))} <i>(${esc(t("optional"))})</i></span>
-    ${seg("nf-cov", covenants().map(c => ({ value: c.key, label: iname(c.key), note: covNote(c) })), nf.cov, { label: t("chooseCovenant"), cls: "auto left" })}</div>
+    ${seg("nf-cov", covenants().map(c => ({ value: c.key, label: iname(c.key), note: covNote(c) })), nf.cov, { label: t("chooseCovenant"), cls: "left cov", cols: 2 })}</div>
     <div>${btn("nf-start", t("addLeaderBtn"), { kind: "primary", cls: "wide", ic: "plus" })}</div>
     <div class="links">${btn("sample", t("orSample"), { kind: "quiet" })}${btn("import", t("importLink"), { kind: "quiet", ic: "upload" })}
     ${store.list().length && store.current() ? btn("nf-cancel", t("keepOpen"), { kind: "quiet" }) : ""}</div>

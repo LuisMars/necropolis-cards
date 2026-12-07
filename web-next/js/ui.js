@@ -120,7 +120,7 @@ export function stats(s, { old = null, cls = "", tap = null } = {}) {
     const changed = old && o !== v;
     const inner = `<i>${esc(statLabel(k))}</i><b>${changed ? `<s>${esc(o)}</s>` : ""}${esc(v)}</b>`;
     return tap
-      ? `<button type="button" class="cell fr${changed ? " chg" : ""}" ${act("stat-term", { ...tap, stat: k })} aria-haspopup="dialog">${inner}</button>`
+      ? `<button type="button" class="cell${changed ? " chg" : ""}" ${act("stat-term", { ...tap, stat: k })} aria-haspopup="dialog">${inner}</button>`
       : `<span${changed ? ' class="chg"' : ""}>${inner}</span>`;
   }).join("") + `</div>`;
 }

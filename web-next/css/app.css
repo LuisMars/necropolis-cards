@@ -24,6 +24,8 @@
   --blood: #9e1b1b;
   --blood-wash: #fbeeee;
   --veil: rgba(23, 24, 26, .55);
+  --frame: var(--line);   /* the one control border colour */
+  --frame-w: 1px;         /* the one control border width */
 
   --f-text: "Alegreya", Georgia, serif;
   --f-sc: "Alegreya SC", "Alegreya", Georgia, serif;
@@ -38,7 +40,9 @@
   --cut-l: 0px;
   --sheet: 72rem;
   --hdr: 52px;
-  --sc-nudge: .08em;   /* Alegreya SC sits high: push labels down to centre */
+  --sc-nudge: .08em;
+  --num-nudge: .07em;  /* Alegreya figures sit low in a line-height 1 box */
+  --black-nudge: .45em; /* blackletter sits high: push it down to centre */
 }
 @media (min-width: 861px) { :root { --hdr: 60px; } }
 
@@ -66,6 +70,8 @@ a { color: inherit; }
 button, input, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 [hidden] { display: none !important; }
+/* `font:` shorthands reset the figure style; Alegreya's default figures are old-style. Lining everywhere on screen (not in the printed host). */
+#app *, #hdr *, dialog * { font-variant-numeric: lining-nums; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -133,20 +139,14 @@ s { color: var(--ink-3); }
 
 /* ==== 5. Components ====================================================== */
 
-/* -- Frames: 1 px line with cut corners. The element is the line; ::before is
- *    the paper inside it, inset 1 px and cut the same, so the diagonals keep
- *    the line width. Inputs can't take ::before, so fields wrap them. */
-.fr {
-  --c: var(--cut); --b: 1px; --in: var(--paper);
-  position: relative; isolation: isolate; background: var(--line);
-  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+/* -- Frames: ONE border for every framed control (buttons, fields, segmented
+ *    cells, pick buttons, chips, dialogs): --frame-w of --frame, square.
+ *    "On" (chosen, focused field, open chip) doubles it inward with an
+ *    outline, so the box never grows and neighbours never double up. */
+.fr { --in: var(--paper); border: var(--frame-w) solid var(--frame); background: var(--in); }
+.fr.on, .seg button[aria-checked="true"], .fld .box:focus-within, .cp-steps button.now, .pl-chip[aria-expanded="true"] {
+  outline: var(--frame-w) solid var(--frame); outline-offset: calc(-2 * var(--frame-w));
 }
-.fr::before {
-  --ci: calc(var(--c) - var(--b) * .41);
-  content: ""; position: absolute; inset: var(--b); z-index: -1; background: var(--in);
-  clip-path: polygon(var(--ci) 0, calc(100% - var(--ci)) 0, 100% var(--ci), 100% calc(100% - var(--ci)), calc(100% - var(--ci)) 100%, var(--ci) 100%, 0 calc(100% - var(--ci)), 0 var(--ci));
-}
-.fr.l { --c: var(--cut-l); }
 
 /* -- Buttons. Same height in a row; labels optically centred. */
 .btn {
@@ -159,13 +159,11 @@ s { color: var(--ink-3); }
 .btn.quiet { padding: 0 var(--s3); }
 .btn.quiet:hover { background: var(--wash); }
 .btn.line:hover { --in: var(--wash); }
-.btn.primary { background: var(--ink); color: var(--paper); }
-.btn.primary::before { display: none; }
-.btn.primary:hover { background: #33363a; }
-.btn.danger { background: var(--blood); color: var(--paper); }
-.btn.danger::before { display: none; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: #33363a; border-color: #33363a; }
+.btn.danger { background: var(--blood); border-color: var(--blood); color: var(--paper); }
 .btn[disabled], .btn[aria-disabled="true"] { color: var(--ink-3); cursor: not-allowed; }
-.btn.primary[disabled] { background: var(--ink-3); color: var(--paper); }
+.btn.primary[disabled] { background: var(--ink-3); border-color: var(--ink-3); color: var(--paper); }
 .btn:focus-visible, .ib:focus-visible, .seg button:focus-visible, .fold:focus-visible, .opt:focus-visible {
   outline: 2px solid var(--ink); outline-offset: -5px;
 }
@@ -206,7 +204,6 @@ s { color: var(--ink-3); }
 .seg button > b { font-weight: 400; padding-top: var(--sc-nudge); display: inline-flex; align-items: center; gap: var(--s1); }
 .seg button > small { font: 400 var(--fs-s)/1.3 var(--f-text); color: var(--ink-2); }
 .seg button:hover { --in: var(--wash); }
-.seg button[aria-checked="true"] { --b: 2px; }
 .seg button[aria-checked="true"] > b { font-weight: bold; }
 .seg button[aria-checked="true"] > b::before {
   content: ""; width: .7em; height: .4em; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateY(-.2em) rotate(-45deg); margin-right: .15em;
@@ -218,7 +215,7 @@ s { color: var(--ink-3); }
 
 /* -- Stepper: − value +, one line. */
 .step { display: inline-flex; align-items: center; }
-.step output { min-width: 2.6rem; text-align: center; font: 700 var(--fs-l)/1 var(--f-text); }
+.step output { min-width: 2.6rem; text-align: center; font: 700 var(--fs-l)/1 var(--f-text); font-variant-numeric: lining-nums tabular-nums; padding-bottom: var(--num-nudge); }
 
 /* -- Check: a square box, 44 px row. */
 .chk { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); cursor: pointer; }
@@ -233,9 +230,8 @@ s { color: var(--ink-3); }
 .fld .box { display: flex; align-items: center; min-height: var(--tap); }
 .fld input, .fld textarea { width: 100%; min-height: calc(var(--tap) - 2px); border: 0; background: transparent; padding: var(--s2) var(--s3); }
 .fld textarea { min-height: 7rem; resize: vertical; }
-.fld .box:focus-within { --b: 2px; }
 .fld input::placeholder, .fld textarea::placeholder { color: var(--ink-3); font-style: italic; }
-.fld.big input { font: 400 var(--fs-xl)/1.2 var(--f-black); padding-top: .35em; }
+.fld.big input { font: 400 var(--fs-xl)/1.2 var(--f-black); padding: var(--black-nudge) var(--s3) .3em; }
 .fld.big input::placeholder { font: italic 400 var(--fs-b)/1.2 var(--f-text); }
 .fld .unit { padding: 0 var(--s3) 0 0; color: var(--ink-2); }
 .search .box { --in: var(--wash); }
@@ -279,7 +275,7 @@ s { color: var(--ink-3); }
 
 /* -- Dialogs: native <dialog>, cut frame, title, centred actions. */
 dialog.dlg {
-  --c: var(--cut-l); border: 0; padding: 0; color: var(--ink); background: var(--line);
+  border: var(--frame-w) solid var(--frame); padding: 0; color: var(--ink); background: var(--paper);
   width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem);
 }
 dialog.dlg.wide { width: min(64rem, calc(100vw - 1.5rem)); }
@@ -403,10 +399,15 @@ html[lang="es"] .fold .stats > span { padding: 0 1px; }
 .menu-list .btn { justify-content: flex-start; }
 
 /* First visit / new gathering. */
-.first { max-width: 38rem; display: grid; gap: var(--s4); }
-.first h1 { font: 400 var(--fs-3xl)/1 var(--f-black); padding-top: .1em; }
-.first .lead { color: var(--ink-2); }
-.first .art { width: min(100%, 17rem); height: auto; display: block; }
+/* A centred, compose-first column: art, title, one line, name, covenant, the one action. */
+.first { max-width: 38rem; margin: 0 auto; display: grid; gap: var(--s4); padding-top: var(--s2); }
+.first h1 { font: 400 var(--fs-3xl)/1 var(--f-black); padding-top: .1em; text-align: center; }
+.first .lead { color: var(--ink-2); text-align: center; max-width: 30rem; margin: calc(-1 * var(--s2)) auto 0; }
+.first .art { width: min(100%, 26rem); height: auto; display: block; margin: 0 auto; }
+.first .seg.cov { grid-auto-rows: 1fr; }
+.first .seg.cov button { justify-content: flex-start; }
+.first .links { justify-content: center; }
+@media (max-width: 480px) { .first .seg.cov { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } }
 .links { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
 .lnk { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: underline; text-underline-offset: 3px; color: var(--ink); font-size: var(--fs-m); }
 
@@ -535,7 +536,7 @@ html[lang="es"] .fold .stats > span { padding: 0 1px; }
 .cp-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s1); margin: var(--s2) 0 var(--s3); }
 .cp-steps button { width: 100%; min-height: var(--tap); font: 400 var(--fs-m)/1 var(--f-sc); color: var(--ink-2); }
 .cp-steps button.past { color: var(--ink); }
-.cp-steps button.now { --b: 2px; color: var(--ink); font-weight: bold; }
+.cp-steps button.now { color: var(--ink); font-weight: bold; }
 .cp-step { display: grid; gap: var(--s3); }
 .stack-rows > li { display: grid; gap: var(--s1); }
 .wizard .dlg-foot { justify-content: space-between; }
@@ -568,7 +569,7 @@ html[lang="es"] .fold .stats > span { padding: 0 1px; }
 .pl-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .pl-chip { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); padding: 0 var(--s3); font: 400 var(--fs-m)/1.1 var(--f-text); text-align: left; }
 .pl-chip > span { padding-top: 1px; }
-.pl-chip[aria-expanded="true"] { --b: 2px; font-weight: 700; }
+.pl-chip[aria-expanded="true"] { font-weight: 700; }
 .pl-chip.plain { min-height: 0; padding: var(--s1) var(--s2); color: var(--ink-2); }
 .pl-chip:hover { --in: var(--wash); }
 .pl-chip:focus-visible, .pl-fold:focus-visible { outline: 2px solid var(--ink); outline-offset: -5px; }
