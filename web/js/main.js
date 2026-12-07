@@ -35,9 +35,24 @@ import { payloadCards }       from "./import.js";
 import { store }              from "./gatherings.js";
 import { label, fill, plural }        from "./builder/messages.js";
 import { $, escapeHtml }      from "./util.js";
-import { observeSelects }     from "./select.js";
+import { observeChoices }     from "./choice.js";
 import { icon }               from "./lucide.js";
 import { initSwipe }          from "./swipe.js";
+
+// Cut-corner frames draw their lines as background bars. A bar that is not a
+// whole number of device pixels renders thinner on one side (fractional widths,
+// 125% zoom), so the line weights are snapped to whole device pixels here.
+function snapFrameLines() {
+  const dpr = window.devicePixelRatio || 1;
+  const px = (css) => `${Math.max(1, Math.round(css * dpr)) / dpr}px`;
+  const st = document.documentElement.style;
+  st.setProperty("--ep-w", px(1.5));
+  st.setProperty("--ep-w1", px(1));
+  st.setProperty("--ep-b-strong", px(2.5));
+}
+snapFrameLines();
+window.addEventListener("resize", snapFrameLines);
+
 
 const L = (k) => label(k, state.lang || "en");
 
@@ -142,7 +157,6 @@ function refreshLabels() {
   $("settings-close").setAttribute("aria-label", L("close"));
   $("lang-label").textContent = L("language");
   $("lang-select").closest("label").title = L("languageHint");
-  $("theme-label").textContent = L("theme");
   $("bd-import-close").textContent = L("close");
 }
 
@@ -158,6 +172,18 @@ function refreshHeader() {
     const a = item.querySelector("a.nav-dest");
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+
+  // Phone: the tab strip scrolls sideways; keep the open tab in view (own scroll only).
+  const showTab = () => {
+    const item = $nav.querySelector(".nav-item.active");
+    if (!item || $nav.scrollWidth <= $nav.clientWidth) return;
+    const left = item.offsetLeft - $nav.offsetLeft, right = left + item.offsetWidth;
+    if (left < $nav.scrollLeft) $nav.scrollLeft = left;
+    else if (right > $nav.scrollLeft + $nav.clientWidth) $nav.scrollLeft = right - $nav.clientWidth;
+  };
+  showTab();
+  requestAnimationFrame(showTab);
+  if (!$nav._ro && window.ResizeObserver) { $nav._ro = new ResizeObserver(showTab); $nav._ro.observe($nav); }
 
   // A dot on Gatherings while its gathering has an unsaved draft, on every route.
   const gl = $nav.querySelector('a.nav-dest[data-dest="gatherings"]');
@@ -289,7 +315,7 @@ function renderRosterParts() {
   $sheets.hidden = !cards;
   if (!cards) return;
   const cardList = rosterCards();
-  const key = JSON.stringify([rosterKey, rosterSkip, $("bleed-toggle").checked, $("backs-toggle").checked, state.printed]);
+  const key = JSON.stringify([rosterKey, rosterSkip, $("bleed-toggle").checked, $("backs-toggle").checked, $("ink-toggle").checked, state.printed]);
   if (key === rosterSheetsKey) return;
   rosterSheetsKey = key;
   $sheets.innerHTML = "";
@@ -363,13 +389,9 @@ document.querySelectorAll("[data-icon]").forEach(el => {
   el.setAttribute("aria-hidden", "true");
 });
 
-// Themed dropdowns for every select, now and as views redraw (select.js;
-// touch keeps the native picker). Its strings follow the Language setting:
-// read each time a list opens, and per select from data-* where set.
-observeSelects(document, {
-  get filterPlaceholder() { return L("filterOptions"); },
-  get noMatches() { return L("pickerNone"); },
-});
+// Choice controls over every select (choice.js): segmented buttons for
+// a few short choices, a full-list dialog for the rest.
+observeChoices(document);
 
 loadQueue();
 loadPrinted();
@@ -378,13 +400,11 @@ refreshLabels();
 
 // Device sync (Settings > Sync). Off until the player signs in. When a sync
 // brings in data from another device, read it all again and redraw.
-document.addEventListener("necropolis:palette-change", () => localChanged("prefs"));
 function refreshFromStorage() {
   loadLang();
   $langSelect.value = state.lang;
   loadQueue(); loadPrinted(); loadWarband();
   try { rosterSkip = localStorage.getItem(LS_SKIP) === "1"; } catch {}
-  try { dispatchEvent(new StorageEvent("storage", { key: LS.palette, newValue: localStorage.getItem(LS.palette) })); } catch {}
   refreshLabels();
   if (current === "cards") renderLibrary();
   renderBuilder();

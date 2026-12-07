@@ -86,6 +86,23 @@ test("D2: no blurred shadows or blur filters", () => {
   assert.deepEqual(cssLines(/\bfilter\s*:\s*blur|backdrop-filter/), []);
 });
 
+test("D2: no hard offset shadows (non-zero offset, 0 blur) in screen CSS", () => {
+  const isLen = (t) => t !== undefined && /^[-+]?\d*\.?\d+(px|rem|em)?$/.test(t);
+  const hardLayers = (value) => value.replace(/\([^()]*\)/g, "()").split(",")
+    .map((l) => l.trim().split(/\s+/).filter((t) => t && t !== "inset"))
+    .filter((t) => t.length && isLen(t[0]) && isLen(t[1]))
+    .filter((t) => (parseFloat(t[0]) !== 0 || parseFloat(t[1]) !== 0) && (!isLen(t[2]) || parseFloat(t[2]) === 0))
+    .map((t) => t.join(" "));
+  const bad = [];
+  for (const [f, css] of screenCss) {
+    // Declarations and custom-property tokens (--nc-shadow, --nc-shadow-lg, ...).
+    for (const m of css.matchAll(/(?:box-shadow|--[\w-]*shadow[\w-]*)\s*:\s*([^;}]*)/g)) {
+      for (const layer of hardLayers(m[1])) bad.push(`${f}: ${layer}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 test("U1: font sizes use the --fs tokens, not raw px", () => {
   assert.deepEqual(cssLines(/font-size\s*:\s*\d+(\.\d+)?px/, /^\s*--/), []);
 });
@@ -138,12 +155,13 @@ test("K8/L2 one structural breakpoint: every screen width query is 860 px", () =
   }
   assert.deepEqual([...widths], [860]);
 });
-test("K5/L3 totals band is fixed to the bottom and holds the draft actions", () => {
+test("K5/L3 totals live in the header; no fixed bottom band; draft actions sit in the page flow", () => {
   const css = read("../web/design-v5.css"), tab = read("../web/js/builder-tab.js");
-  assert.match(css, /\.bd-bar\{\s*position:fixed;[^}]*bottom:0/);
+  assert.doesNotMatch(css, /\.bd-bar\{[^}]*position:fixed/);
   assert.doesNotMatch(css, /\.bd-bar\{[^}]*white-space:nowrap/);
-  assert.match(tab, /\$\{draftHtml\(g\)\}\s*<div class="bd-bar-row">/);
-  assert.match(css, /\.bd-bar\{bottom:var\(--nc-botbar-h\)/);
+  assert.doesNotMatch(css + tab, /nc-bar-h|nc-stack-h|nc-botbar-h|measureBar/);
+  assert.match(tab, /\$sum\.innerHTML = summaryBarHtml/);
+  assert.match(tab, /const bar = draftHtml\(g\)/);
 });
 test.todo("N5 every label on the printed roster is the screen's label for that figure");
 
@@ -180,8 +198,63 @@ test("C1: the header Print is outlined except in the print queue", () => {
 });
 test("C1: selected states are lines, not fills", () => {
   const css = read("../web/design-palettes.css");
-  // One tab style: a bone bar under the selected tab, no fill, for every kind of tab.
-  assert.match(css, /\.bd-views,\.bd-crumbs,\.bd-picker-chips\) button\[aria-pressed="true"\][\s\S]*?\{\s*background:transparent;color:var\(--nc-bone\);border-bottom-color:var\(--nc-bone\)/);
-  assert.match(css, /nav\.tabs \.nav-item\.active\{\s*background:transparent/);
+  // One look per menu level (CLARITY-RULES C8), none of them a fill.
+  // Epitaph: the open section tab is an ink outline cut at its top corners, no fill.
+  assert.match(css, /html header\.app nav\.tabs \.nav-item\.active\{background:transparent;border-color:var\(--nc-bone\)/);
+  assert.match(css, /html header\.app nav\.tabs \.nav-item\.active::before\{[^}]*linear-gradient\(to bottom right/);
+  // The open view tab is an ink cut-corner cell (a state, C8 level 2), white words.
+  assert.match(css, /\.bd-views:not\(\.nav-local\) button\[aria-pressed="true"\]\{\s*background:linear-gradient[^}]*color:var\(--nc-on-primary\);font-weight:700/);
+  assert.match(css, /\.bd-views\.nav-local button\[aria-pressed="true"\]\{\s*background:transparent;[^}]*text-decoration:underline/);
+  assert.match(css, /\.bd-crumbs li\.now button,[\s\S]*?background:transparent;[^}]*border-top-color:var\(--nc-bone\)/);
+  assert.match(css, /\.bd-picker-chips button\[aria-pressed="true"\]\{\s*background:transparent;[^}]*--ep-line:var\(--nc-bone\)/, "a chosen filter is an ink plaque line, not a fill");
+  assert.match(css, /\.bd-nav-model\[aria-current="true"\]\{border-left-color:var\(--nc-bone\)/, "the models list marks the current card with a left bar, not the outline of a tab");
+  const tab = read("../web/js/builder-tab.js");
+  assert.match(tab, /\$\{gatheringHeadHtml\(g, ev\)\}\$\{viewTabsHtml\(\)\}/, "view tabs sit under the gathering head, inside it");
   assert.match(css, /html \.bd-nav-model\[aria-current="true"\]\{background:transparent/);
+});
+
+// ---- Epitaph (docs/design-system/EPITAPH.md) ----
+test("Epitaph: one button size, so buttons in a row line up", () => {
+  const css = read("../web/design-v5.css");
+  const m = css.match(/html :is\(button\.primary,button\.secondary[^{]*button\.quiet[^{]*\)\{([^}]*)\}/);
+  assert.ok(m, "the one-size button rule exists");
+  for (const p of [/min-height:var\(--nc-target\) !important/, /padding:0 var\(--s4\) !important/, /font-size:var\(--fs-s\) !important/, /line-height:1\.2 !important/]) assert.match(m[1], p);
+});
+test("Epitaph: plaques are drawn by background layers, never by border-radius or shadows", () => {
+  const css = read("../web/design-v5.css");
+  assert.match(css, /--ep-w:1.5px;--ep-w1:1px;--ep-b:var\(--ep-w\);--ep-b-strong:2\.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px/);
+  assert.match(css, /linear-gradient\(to bottom right,transparent calc\(50% - \.4px\),var\(--ep-line\)/);
+});
+
+// ---- No dropdowns (choice controls) ----
+// Every <select> in the app is only the hidden source of truth for a choice
+// control (web/js/choice.js): a radio row for short fixed choices (data-seg),
+// a full-list dialog for the rest. A native select stays visible only where
+// listed in NATIVE below, with the reason. This pins how many <select>
+// templates each file may hold; a new one needs a place here.
+import { readdirSync } from "node:fs";
+const SELECT_ALLOW = {
+  "index.html": 5,                 // gathering switcher, language, 2 paper sizes, library category
+  "js/builder-bazaar.js": 2,       // the select() helper (scenario, Bazaar, after the battle) and its doc line
+  "js/builder-campaign.js": 16,    // campaign view: stash Give to (2), hire, treasures, ambitions, give/move, model improvements, battle log
+  "js/builder-tab.js": 3,          // add-model, model type, lair table
+};
+const NATIVE = {};                 // visible native selects: none
+
+test("SEL1: <select> templates stay within the allow-list; none is left native", () => {
+  const files = ["index.html", ...readdirSync(new URL("../web/js/", import.meta.url)).filter(f => f.endsWith(".js") && f !== "choice.js").map(f => `js/${f}`)];
+  const found = Object.fromEntries(files.map(f => [f, (read(`../web/${f}`).match(/<select\b/g) || []).length]).filter(([, n]) => n));
+  assert.deepEqual(found, SELECT_ALLOW);
+  assert.deepEqual(NATIVE, {});
+  for (const f of files) assert.ok(!/<select[^>]*data-native/.test(read(`../web/${f}`)), `${f}: data-native select`);
+});
+
+test("SEL2: short fixed choices are radio rows (data-seg)", () => {
+  const src = ["index.html", "js/builder-campaign.js"].map(f => read(`../web/${f}`)).join("\n");
+  for (const id of ["lang-select", "roster-paper", "paper-select", "led-stat", "bl-result"]) {
+    assert.match(src, new RegExp(`<select id="${id}"[^>]*data-seg`), id);
+  }
+  const ab = read("../web/js/builder-afterbattle.js");
+  assert.match(ab, /"ab-result"[^\n]*seg: true/);
+  assert.match(ab, /"ab-mal-stat"[^\n]*seg: true/);
 });

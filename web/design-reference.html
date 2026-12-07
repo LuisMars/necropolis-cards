@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <title>Necropolis · Bone Coal component reference</title>
   <!-- IMPORTANT: same stylesheets as the real application, not a second imitation. -->
   <link rel="stylesheet" href="styles.css">
@@ -13,7 +13,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#101011">
+  <meta name="theme-color" content="#ffffff">
 <script src="js/design-palettes.js"></script>
   <style>
     /* Reference-page layout only. Production component rules live in design-v5.css. */
@@ -106,12 +106,6 @@
       <a href="#builder">Gathering</a><a href="#picker">Picker</a><a href="#campaign">Campaign</a><a href="#feedback">Warnings</a><a href="#cards">Cards</a>
       <a href="index.html">Open app</a>
     </nav>
-    <label class="nc-theme-picker" for="nc-theme-select">Theme
-      <select id="nc-theme-select" data-nc-palette-control aria-label="Appearance palette">
-        <option value="auto">Match device</option><option value="obsidian">Obsidian</option><option value="vellum">Vellum (light)</option>
-        <option value="ink-bone">Ink &amp; Bone</option><option value="soft-ash">Soft Ash</option><option value="slate">Slate</option>
-      </select>
-    </label>
   </header>
   <p class="ds-intro">This page uses the <strong>same CSS classes, tokens and font files</strong> as the real application. It is a visual reference, not a second game implementation. Examples below use sample content and do not save or change campaign state.</p>
   <aside class="ds-reference"><strong>Important:</strong> The original card designs, PDF-derived artwork, SVG templates, and A4 print output are immutable. Application chrome is the only design surface being changed.</aside>
@@ -493,7 +487,7 @@
 <script type="module">
   // The app's own icons and themed dropdowns.
   import { icon } from './js/lucide.js';
-  import { observeSelects } from './js/select.js';
+  import { observeChoices } from './js/choice.js';
   // Specimens mirror the JS-built markup: the <svg> itself in place of the
   // marker; the header's wrappers (as in index.html) keep their span.
   document.querySelectorAll('[data-icon]').forEach(el => {

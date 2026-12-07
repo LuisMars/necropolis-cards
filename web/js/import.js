@@ -99,7 +99,10 @@ export function initImport({ onChange, onImported, openQueue, onPanel }) {
 }
 
 /** After queueing: how many cards went in, and a way to the queue. */
+let queuedTimer = 0;
 function showQueued(n) {
+  clearTimeout(queuedTimer);
+  if (n) queuedTimer = setTimeout(() => showQueued(0), 8000);
   const lang = state.lang || "en";
   $status.hidden = !n;
   $status.innerHTML = n ? `${escapeHtml(plural("cardsAddedN", n, lang))} ` +

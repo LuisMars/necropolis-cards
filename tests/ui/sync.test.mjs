@@ -4,6 +4,7 @@
  * (tests/fake-couch.js). Nothing ever reaches a real server.
  */
 
+import { chosen } from "./choose.mjs";
 import { test, before, after } from "node:test";
 import { freePort } from "./free-port.mjs";
 import assert from "node:assert/strict";
@@ -132,11 +133,11 @@ test("a server that is down shows a visible message and local data is untouched"
 });
 
 test("the section follows the language", async () => {
-  await page.selectOption("#lang-select", "es");
+  await chosen(page, "#lang-select", "es");
   assert.equal(await page.textContent("#sync-title"), "Sincronizar");
   assert.equal(await page.textContent("#sync-now"), "Sincronizar ahora");
   assert.match(await page.textContent("#sync-user"), /Sesión iniciada como/);
-  await page.selectOption("#lang-select", "en");
+  await chosen(page, "#lang-select", "en");
 });
 
 test("sign out returns to the form and keeps the data", async () => {

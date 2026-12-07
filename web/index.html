@@ -15,7 +15,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#101011">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="necropolis-sync" content="https://couch.luismars.com">
 <script src="js/design-palettes.js"></script>
@@ -35,12 +35,13 @@
     </span>
   </nav>
   <span class="spacer"></span>
+  <div class="hdr-sum" id="hdr-sum"></div>
   <button type="button" class="nav-settings-btn" id="nav-settings" aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="Settings"><span class="nav-ico" data-icon="settings"></span><span id="nav-settings-label">Settings</span></button>
   <div class="nc-update" id="nc-update" role="status" hidden>
     <span id="nc-update-text">A new version is available.</span>
     <button type="button" class="secondary" id="nc-update-btn">Update</button>
   </div>
-  <button class="print-btn" id="global-print-btn" aria-describedby="print-reason"><span class="pb-verb">Print</span><span class="pb-rest"></span></button>
+  <button class="print-btn" id="global-print-btn" aria-describedby="print-reason"><span class="nav-ico" data-icon="printer"></span><span class="pb-label"><span class="pb-verb">Print</span><span class="pb-rest"></span></span></button>
   <span id="print-reason" hidden></span>
 </header>
 
@@ -54,16 +55,9 @@
       <h2 class="settings-h" id="prefs-title" data-i18n="prefsTitle">Preferences</h2>
       <label class="lang-picker" title="Language of the app and of the printed cards and roster">
         <span id="lang-label">Language</span>
-        <select id="lang-select">
+        <select id="lang-select" data-seg>
           <option value="en" selected>English</option>
           <option value="es">Español</option>
-        </select>
-      </label>
-      <label class="nc-theme-picker" for="nc-theme-select"><span id="theme-label">Theme</span>
-        <select id="nc-theme-select" data-nc-palette-control>
-          <option value="auto">Match device</option>
-          <option value="obsidian" data-i18n="themeObsidian">Obsidian</option><option value="ink-bone" data-i18n="themeInkBone">Ink &amp; Bone</option>
-          <option value="soft-ash" data-i18n="themeSoftAsh">Soft Ash</option><option value="slate" data-i18n="themeSlate">Slate</option><option value="vellum" data-i18n="themeVellum">Vellum</option>
         </select>
       </label>
     </section>
@@ -153,7 +147,7 @@
 
   <section class="tab" data-tab="warband">
     <div class="wb-toolbar">
-      <label class="wb-paper"><span data-i18n="paperLabel">Paper</span> <select id="roster-paper"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+      <label class="wb-paper"><span data-i18n="paperLabel">Paper</span> <select id="roster-paper" data-seg><option value="a4">A4</option><option value="letter">Letter</option></select></label>
       <label class="wb-paper"><input type="checkbox" id="roster-ink"> <span data-i18n="inkShort">Save ink</span></label>
       <button type="button" class="primary" id="roster-print" data-i18n="rosterPrint">Print</button>
     </div>
@@ -172,8 +166,8 @@
     </div>
     <div class="lib-toolbar">
       <div class="lib-filter">
-        <input type="text" id="lib-search" data-i18n-placeholder="libFilter" placeholder="Filter by name…">
-        <select id="lib-category"><option value="" data-i18n="libAllCats">All categories</option></select>
+        <input type="text" id="lib-search" data-i18n-placeholder="libFilter" placeholder="Filter by name…" data-i18n-aria-label="libFilter" aria-label="Filter by name…">
+        <select id="lib-category" data-i18n-aria-label="libAllCats" aria-label="All categories"><option value="" data-i18n="libAllCats">All categories</option></select>
       </div>
       <span style="color:var(--muted); font-size:11px;" id="lib-count"></span>
       <span class="spacer" style="flex:1;"></span>
@@ -188,11 +182,11 @@
         </div>
       </details>
     </div>
-    <input type="file" id="inv-file-input" accept="application/json,.json" hidden>
+    <input type="file" id="inv-file-input" aria-label="Backup file" accept="application/json,.json" hidden>
     <p class="inv-status muted" id="inv-status" role="status" aria-live="polite"></p>
     <div class="lib-inv-paste" id="inv-paste-panel" hidden>
       <button class="secondary" id="inv-pick-file" data-i18n="invPickFile"><span data-icon="upload"></span> Choose a backup file…</button>
-      <textarea id="inv-paste-area" data-i18n-placeholder="invPastePh" placeholder="Or paste a backup here, then choose Apply…"></textarea>
+      <textarea id="inv-paste-area" data-i18n-placeholder="invPastePh" placeholder="Or paste a backup here, then choose Apply…" data-i18n-aria-label="invPastePh" aria-label="Or paste a backup here, then choose Apply…"></textarea>
       <div class="inv-paste-actions">
         <button class="secondary" id="inv-paste-apply" data-i18n="apply">Apply</button>
         <button class="secondary" id="inv-paste-cancel" data-i18n="cancel">Cancel</button>
@@ -216,7 +210,7 @@
           <button class="secondary" id="mark-printed-btn" data-i18n="markPrinted" data-i18n-title="markPrintedTitle" title="Add this run's cards to your printed inventory"><span data-icon="check"></span> Mark this run as printed</button>
           <button class="secondary danger" id="clear-queue-btn-2" data-i18n="clearQueue">Clear queue</button>
           <span class="inv-label" data-i18n="printOptions">Options:</span>
-          <label class="paper-row"><span data-i18n="paperLabel">Paper</span> <select id="paper-select"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+          <label class="paper-row"><span data-i18n="paperLabel">Paper</span> <select id="paper-select" data-seg><option value="a4">A4</option><option value="letter">Letter</option></select></label>
           <label data-i18n="inkToggle"><input type="checkbox" id="ink-toggle"> Save ink (no banner, watermark or splotches)</label>
           <label data-i18n="gapToggle"><input type="checkbox" id="bleed-toggle"> Add gap between cards</label>
           <label data-i18n="backsToggle"><input type="checkbox" id="backs-toggle"> Print card backs</label>
@@ -234,7 +228,6 @@
     </div>
   </section>
 
-  <div id="bd-draft-slot"></div>
 </main>
 
 <footer class="app-foot">

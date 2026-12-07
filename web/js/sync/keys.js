@@ -12,7 +12,7 @@ export const KEYS = {
   "necropolis-card-printer-queue-v1":   { sync: "queue" },
   "necropolis-card-printer-warband-v1": { sync: "warband" },
   "necropolis-card-printer-lang-v1":    { sync: "prefs" },
-  "necropolis-ui-palette-v56":          { sync: "prefs" },
+  "necropolis-ui-palette-v56":          { sync: false, note: "retired theme choice; design-palettes.js deletes it on load" },
   "necropolis-ui-roster-skip-v1":       { sync: "prefs" },
   "necropolis-ui-paper-v1":            { sync: false, note: "paper of this device's printer (A4 or Letter)" },
   "necropolis-ui-boxes-v1":            { sync: false, note: "tracking boxes on the printed roster of this device" },

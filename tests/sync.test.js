@@ -69,14 +69,12 @@ test("a second device signs in and receives everything silently", async () => {
   a.store.save(gathering("One"));
   a.store.save(gathering("Two"));
   a.drafts.set({ ...a.store.current(), name: "Two draft" });
-  a.storage.setItem(LS.palette, "vellum");
   await a.sync.signUp(EMAIL, PW);
   const b = device(server);
   await b.sync.signIn(EMAIL, PW);
   assert.equal(b.sync.state.phase, "ok");
   assert.deepEqual(b.names(), ["One", "Two"]);
   assert.equal(b.drafts.get(a.store.current().id).name, "Two draft");
-  assert.equal(b.storage.getItem(LS.palette), "vellum");
   assert.equal(b.sync.state.conflicts.length, 0);
 });
 
@@ -329,7 +327,7 @@ test("server documents are validated before they reach storage", async () => {
   assert.equal(b.storage.getItem(LS.queue), null);
   assert.equal(b.storage.getItem(LS.lang), null);
   assert.equal(b.storage.getItem(LS.palette), null);
-  assert.equal(fromDoc({ _id: "necropolis-prefs", _rev: "1", prefs: { palette: "vellum" } }).value.palette, "vellum");
+  assert.equal(fromDoc({ _id: "necropolis-prefs", _rev: "1", prefs: { palette: "vellum" } }).value.palette, undefined);
 });
 
 test("sign in errors: wrong password, taken name, db not ready yet", async () => {

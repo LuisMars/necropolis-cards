@@ -84,6 +84,7 @@ export function initPrint({ onChange, onPaper } = {}) {
     try { localStorage.setItem(LS.saveInk, $ink.checked ? "1" : "0"); } catch {}
     syncInk();
     renderPrint();
+    if (onPaper) onPaper();   // the roster's Cards sheets follow it too
   });
   $bleed.addEventListener("change", renderPrint);
   $backs.addEventListener("change", renderPrint);

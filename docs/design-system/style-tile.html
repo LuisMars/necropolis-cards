@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Necropolis style tile: three component languages</title>
+<link rel="icon" href="../../web/favicon.svg" type="image/svg+xml">
+<!-- Standalone page. It uses the app's fonts and real gathering content but
+     no app stylesheet or script: nothing here changes the app. -->
+<style>
+@font-face{font-family:'JSL Blackletter';src:url('../../web/fonts/JBLACK.TTF') format('truetype');font-display:swap}
+@font-face{font-family:'Alegreya';src:url('../../web/fonts/Alegreya-VF.ttf') format('truetype-variations');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Alegreya';font-style:italic;src:url('../../web/fonts/Alegreya-Italic-VF.ttf') format('truetype-variations');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Alegreya SC';src:url('../../web/fonts/AlegreyaSC-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Alegreya SC';font-weight:700;src:url('../../web/fonts/AlegreyaSC-Bold.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Alegreya SC';font-style:italic;src:url('../../web/fonts/AlegreyaSC-Italic.ttf') format('truetype');font-display:swap}
+
+:root{
+  --gothic:'JSL Blackletter','Alegreya',serif;
+  --serif:'Alegreya',Georgia,serif;
+  --caps:'Alegreya SC','Alegreya',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-numeric:lining-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Page chrome (neutral; not part of any direction) ===== */
+.page-head{max-width:1180px;margin:0 auto;padding:40px 24px 8px}
+.page-head h1{font:400 44px/1.05 var(--gothic);margin:0 0 12px}
+.page-head p{max-width:66ch;margin:0 0 12px;color:#444}
+.jump{display:flex;flex-wrap:wrap;gap:4px 20px;margin:20px 0 0;padding:0;list-style:none}
+.jump a{display:inline-flex;align-items:center;min-height:44px;color:#000;font:700 18px var(--caps);text-underline-offset:5px}
+.dir{padding:48px 0 56px;border-top:1px solid #bbb}
+.dir-head{max-width:1180px;margin:0 auto;padding:0 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
+.dir-head h2{font:400 40px/1.1 var(--gothic);margin:0 0 6px}
+.dir-head .idea{margin:0;max-width:62ch;color:#333}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.swatches li{display:flex;flex-direction:column;gap:4px;font:400 14px/1.2 var(--serif);color:#333;width:76px}
+.swatches i{display:block;height:36px;border:1px solid #888}
+.frames{max-width:1180px;margin:0 auto;padding:0 24px}
+.cap{font:700 16px var(--caps);color:#333;margin:28px 0 8px}
+.frame{border:1px solid #9a9a9a}
+.phone-row{display:grid;grid-template-columns:392px minmax(0,1fr);gap:40px;align-items:start}
+.phone{width:392px;max-width:100%}
+.rules{margin:0;padding:0;list-style:none;max-width:60ch}
+.rules li{padding:10px 0;border-bottom:1px solid #ddd;color:#333}
+.rules b{font:700 16px var(--caps);color:#000;margin-right:6px}
+@media (max-width:860px){
+  .dir-head{grid-template-columns:1fr}
+  .phone-row{grid-template-columns:1fr}
+}
+
+/* ===== Kit: shared structure (every direction re-skins this) ===== */
+.k{container-type:inline-size;background:var(--page);color:var(--ink);font:400 17px/1.45 var(--serif);
+   --gap:24px}
+.k *:focus-visible{outline:2px solid var(--focus,var(--ink));outline-offset:3px}
+:where(.k button){font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.k svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k-bar{display:flex;align-items:center;gap:20px;min-height:64px;padding:0 var(--gap)}
+.k-mark{font:400 30px/1 var(--gothic);margin:0;white-space:nowrap}
+.k-tabs1,.k-tabs2{display:flex;align-items:stretch}
+.k-tab1,.k-tab2{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:inherit;text-decoration:none;white-space:nowrap}
+.k-tab1{font:700 18px var(--caps)}
+.k-tab2{font:400 17px var(--caps)}
+.k-count{font:700 15px var(--serif);font-variant-numeric:lining-nums tabular-nums;min-width:22px;text-align:center}
+.k-spacer{flex:1}
+.k-sub-bar{padding:0 var(--gap)}
+.k-body{padding:var(--gap)}
+.k-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:start}
+.k-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+.k-card{padding:20px 22px}
+.k-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:start}
+.k-name{font:400 30px/1.1 var(--gothic);margin:0}
+.k-type{margin:2px 0 0;color:var(--muted);font-style:italic}
+.k-price{margin:0;font:700 24px/1 var(--serif);text-align:right;font-variant-numeric:lining-nums tabular-nums;padding-top:6px}
+.k-price small{display:block;font:400 15px var(--caps);color:var(--muted);margin-top:2px}
+.k-icon{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+.k-card .k-chips{grid-column:1/-1;margin-top:8px}
+
+.k-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:18px 0 0;text-align:center}
+.k-stats div{padding:8px 2px}
+.k-stats dt{font:400 15px/1.2 var(--caps);color:var(--muted)}
+.k-stats dd{margin:4px 0 0;font:700 24px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+
+.k-sec{margin-top:20px}
+.k-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 17px var(--caps)}
+.k-table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}
+.k-table th{font:400 15px var(--caps);color:var(--muted);text-align:left;padding:4px 8px 4px 0}
+.k-table td{padding:9px 8px 9px 0}
+.k-table td.n,.k-table th.n{text-align:right;padding-right:0}
+.k-two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.k-list{margin:0;padding:0;list-style:none}
+.k-list li{padding:7px 0}
+.k-list small{display:block;color:var(--muted);font-size:15px}
+
+.k-row{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;padding:6px 14px 6px 8px;text-align:left}
+.k-row .ic{transition:transform .15s}
+.k-row[aria-expanded="true"] .ic{transform:rotate(90deg)}
+.k-row-name{font:400 22px/1.1 var(--gothic);white-space:nowrap}
+.k-row-type{color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.k-row-stats{margin-left:auto;display:flex;gap:12px;font:400 15px var(--caps);color:var(--muted);white-space:nowrap}
+.k-row-stats b{font:700 16px var(--serif);color:var(--ink)}
+.k-row-cost{font:700 18px var(--serif);white-space:nowrap;min-width:72px;text-align:right}
+.k-row-cost small{font:400 15px var(--caps);color:var(--muted)}
+.k-rows{display:flex;flex-direction:column;gap:10px}
+
+.k-band{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:12px var(--gap);margin-top:8px}
+.k-band .tot{display:flex;flex-direction:column;line-height:1.15}
+.k-band .tot b{font:700 22px var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.k-band .tot span{font:400 15px var(--caps);color:var(--muted)}
+.k-band .k-spacer{min-width:0}
+.k-band .warn{color:var(--danger);display:inline-flex;align-items:center;gap:6px;min-height:44px;text-underline-offset:4px}
+
+.k-spec{display:flex;flex-direction:column;gap:14px}
+.k-spec-h{margin:0;font:700 17px var(--caps)}
+.k-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.k-field label{font:400 16px var(--caps);color:var(--muted)}
+.k-inp{display:flex;align-items:center;min-height:44px;position:relative}
+.k-inp input,.k-inp select{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:400 17px var(--serif);color:var(--ink);padding:0 12px;outline:0}
+.k-inp select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer}
+.k-inp .after{position:absolute;right:12px;pointer-events:none}
+.k-inp .before{margin-left:12px;color:var(--muted)}
+.k-inp .before + input{padding-left:8px}
+.k-inp input[type=number]{-moz-appearance:textfield;text-align:center;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.k-inp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.k-step{display:inline-grid;place-items:center;min-width:44px;min-height:44px;font:700 20px var(--serif)}
+.k-fields2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.k-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;font:700 17px var(--caps);white-space:nowrap}
+.k-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.k-chip{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;font:400 16px var(--caps)}
+.k-chip .x{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;margin-right:-6px}
+.k-chip .x::before{content:"";position:absolute;inset:-11px}
+.k-tile{display:block;padding:18px 20px;color:inherit;text-decoration:none}
+.k-tile-name{font:400 24px/1.15 var(--gothic);margin:0}
+.k-tile-meta{margin:6px 0 0;color:var(--muted);font-size:16px}
+.k-tile-foot{display:flex;justify-content:space-between;margin-top:12px;font:400 15px var(--caps);color:var(--muted)}
+.k-toast{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px}
+.k-toast p{margin:0;flex:1}
+.k-dialog{padding:22px 24px 18px}
+.k-dialog h3{font:400 26px/1.15 var(--gothic);margin:0 0 8px}
+.k-dialog p{margin:0 0 16px}
+.k-dialog .k-btns{justify-content:flex-end}
+.k-orn{display:none}
+
+/* narrow container: the 390 px column */
+@container (max-width:700px){
+  .k{--gap:16px}
+  .k-grid{grid-template-columns:1fr;gap:24px}
+  .k-bar{gap:8px;padding-right:4px}
+  .k-mark{font-size:26px}
+  .k-tab1{padding:0 10px;font-size:17px}
+  .k-tab2{padding:0 10px}
+  .k-bar .k-btn .lbl{display:none}
+  .k .k-bar .k-btn.quiet{padding:0;min-width:44px}
+  .k-bar{gap:4px}
+  .k-tab1{padding:0 9px}
+  .k-card{padding:16px}
+  .k-name{font-size:27px}
+  .k-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}
+  .k-stats dd{font-size:21px}
+  .dir-a .k-stats div:nth-child(4){border-left:0}
+  .dir-a .k-stats div:nth-child(n+4){border-top:1px solid var(--soft)}
+  .dir-a .k-stats{row-gap:0}
+  .k-stats dt{font-size:14px}
+  .k-row-stats{display:none}
+  .k-row-cost{margin-left:auto}
+  .k-two{grid-template-columns:1fr}
+  .k-fields2{grid-template-columns:1fr}
+  .k-band{gap:4px 18px}
+  .k-band .k-spacer{flex-basis:100%;height:0}
+  .k-band .k-btn{flex:1}
+  .dir-c .k-bar{position:relative}
+  .dir-c .k-mark{flex-basis:100%;text-align:center;padding-top:12px}
+  .dir-c .k-bar .k-spacer{display:none}
+  .dir-c .k-bar > .k-btn{position:absolute;right:4px;top:4px}
+}
+
+/* ==========================================================
+   A. ENGRAVED
+   ========================================================== */
+.dir-a .k{--page:#fcfcfb;--ink:#000;--muted:#545454;--rule:#000;--soft:#b8b8b8;--danger:#9c1b1b}
+.dir-a .k-bar{border-bottom:3px double var(--ink)}
+.dir-a .k-tab1{border-bottom:3px double transparent;margin-bottom:-3px}
+.dir-a .k-tab1[aria-current]{border-bottom-color:var(--ink)}
+.dir-a .k-tab1:not([aria-current]){color:var(--muted)}
+.dir-a .k-count{border:1px solid currentColor;padding:0 5px;line-height:22px}
+.dir-a .k-sub-bar{border-bottom:1px solid var(--soft)}
+.dir-a .k-tab2{position:relative;color:var(--muted)}
+.dir-a .k-tab2+.k-tab2::before{content:"";position:absolute;left:0;top:14px;bottom:14px;border-left:1px solid var(--soft)}
+.dir-a .k-tab2[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+@media (hover:hover){.dir-a .k-tab1:not([aria-current]):hover,.dir-a .k-tab2:not([aria-current]):hover{color:var(--ink)}}
+/* plate mark: hairline frame with a second hairline 4px inside */
+.dir-a :is(.k-card,.k-tile,.k-dialog){border:1px solid var(--ink);position:relative}
+.dir-a :is(.k-card,.k-tile,.k-dialog)::before{content:"";position:absolute;inset:3px;border:1px solid var(--soft);pointer-events:none}
+.dir-a .k-type{font-style:normal;font-family:var(--caps)}
+.dir-a .k-stats{border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
+.dir-a .k-stats div+div{border-left:1px solid var(--soft)}
+.dir-a .k-sec-h::after{content:"";flex:1;border-top:1px solid var(--ink)}
+.dir-a .k-table td{border-bottom:1px solid var(--soft)}
+.dir-a .k-table th{border-bottom:1px solid var(--ink)}
+.dir-a .k-list li{border-bottom:1px solid var(--soft)}
+.dir-a .k-row{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.dir-a .k-rows{gap:0}
+.dir-a .k-rows .k-row+.k-row{border-top:0}
+@media (hover:hover){.dir-a .k-row:hover{border-color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+.dir-a .k-inp{border:1px solid var(--ink)}
+.dir-a .k-inp:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.dir-a .k-inp .k-step{border-left:1px solid var(--soft)}
+.dir-a .k-inp .k-step:first-child{border-left:0;border-right:1px solid var(--soft)}
+.dir-a .k-btn{border:1px solid var(--ink);letter-spacing:.04em}
+.dir-a .k-btn.primary{background:var(--ink);color:var(--page)}
+.dir-a .k-btn.quiet{border-color:transparent;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;padding:0 8px}
+.dir-a .k-btn.danger{color:var(--danger);border-color:var(--danger)}
+@media (hover:hover){
+  .dir-a .k-btn.secondary:hover,.dir-a .k-btn.danger:hover{outline:1px solid currentColor;outline-offset:2px}
+  .dir-a .k-btn.quiet:hover{text-decoration-thickness:2px}
+}
+.dir-a .k-chip{border:1px solid var(--ink)}
+.dir-a .k-chip.soft{border-color:var(--soft)}
+.dir-a .k-toast{border:1px solid var(--ink);border-top:3px double var(--ink)}
+.dir-a .k-dialog{border-width:1px}
+.dir-a .k-dialog::after{content:"";display:block;border-top:3px double var(--ink);margin:16px -24px -18px}
+.dir-a .k-band{border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
+.dir-a .k-spec-h{display:flex;gap:10px;align-items:center}
+.dir-a .k-spec-h::after{content:"";flex:1;border-top:1px solid var(--soft)}
+
+/* ==========================================================
+   B. ILLUMINATED MANUSCRIPT
+   ========================================================== */
+.dir-b .k{--page:#f5f5f2;--leaf:#fff;--ink:#1d1d22;--muted:#55555c;--rule:#cdcdd3;--red:#a1221b;--danger:#a1221b;--focus:#a1221b}
+.dir-b .k-bar{background:var(--leaf);border-bottom:1px solid var(--rule)}
+.dir-b .k-tab1,.dir-b .k-tab2{font-family:var(--serif);font-weight:500}
+.dir-b .k-tab1{font-size:19px;font-style:italic;position:relative;color:var(--muted)}
+.dir-b .k-tab1[aria-current]{color:var(--ink)}
+.dir-b .k-tab1[aria-current]::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:var(--red)}
+.dir-b .k-count{color:var(--red);font-style:normal}
+.dir-b .k-sub-bar{border-bottom:1px solid var(--rule)}
+.dir-b .k-tab2{color:var(--muted);position:relative}
+.dir-b .k-tab2[aria-current]{color:var(--ink)}
+.dir-b .k-tab2[aria-current]::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;background:var(--red);transform:rotate(45deg)}
+@media (hover:hover){.dir-b .k-tab1:not([aria-current]):hover,.dir-b .k-tab2:not([aria-current]):hover{color:var(--ink)}}
+/* leaves: white page, soft corners, a red ruled margin */
+.dir-b :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row){background:var(--leaf);border:1px solid var(--rule);border-radius:12px}
+.dir-b .k-card{padding-left:44px;position:relative}
+.dir-b :is(.k-card,.k-tile)::before{content:"";position:absolute;top:14px;bottom:14px;left:26px;border-left:1px solid var(--red);opacity:.55}
+.dir-b .k-tile{position:relative;padding-left:44px}
+.dir-b .k-name::first-letter,.dir-b .k-tile-name::first-letter{color:var(--red);font-size:1.3em}
+.dir-b .k-stats{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);position:relative}
+.dir-b .k-stats::before{content:"";position:absolute;left:0;right:0;top:3px;border-top:1px solid var(--rule)}
+.dir-b .k-stats dt{font-family:var(--serif);font-style:italic}
+.dir-b .k-sec-h{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px}
+.dir-b .k-sec-h::before{content:"\2767";color:var(--red);font-style:normal;font-size:18px}
+.dir-b .k-table th{font-family:var(--serif);font-style:italic}
+.dir-b .k-table td{border-top:1px solid var(--rule)}
+.dir-b .k-list li+li{border-top:1px solid var(--rule)}
+.dir-b .k-orn{display:flex;align-items:center;gap:12px;color:var(--red);margin:4px 0}
+.dir-b .k-orn::before,.dir-b .k-orn::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.dir-b .k-row-type,.dir-b .k-type{font-style:italic}
+@media (hover:hover){.dir-b .k-row:hover{border-color:var(--muted)}}
+.dir-b .k-field label{font-family:var(--serif);font-style:italic;font-size:17px}
+.dir-b .k-inp{border-bottom:2px solid var(--muted)}
+.dir-b .k-inp input,.dir-b .k-inp select{padding-left:2px}
+.dir-b .k-inp .before{margin-left:2px}
+.dir-b .k-inp:focus-within{border-bottom-color:var(--red)}
+.dir-b .k-inp:focus-within input,.dir-b .k-inp:focus-within select{outline:0}
+.dir-b .k-inp .k-step{border:1px solid var(--rule);border-radius:10px;min-width:44px;margin:0 0 6px}
+.dir-b .k-inp input:focus-visible,.dir-b .k-inp select:focus-visible{outline:0}
+.dir-b .k-inp:has(:focus-visible){outline:2px solid var(--red);outline-offset:4px;border-radius:2px}
+.dir-b .k-btn{border-radius:10px;font-family:var(--serif);font-weight:600;font-size:18px}
+.dir-b .k-btn.primary{background:var(--ink);color:#fff}
+.dir-b .k-btn.secondary{border:1px solid var(--ink)}
+.dir-b .k-btn.quiet{font-style:italic;font-weight:500;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px;padding:0 10px}
+.dir-b .k-btn.danger{color:var(--red);border:1px solid var(--red)}
+@media (hover:hover){
+  .dir-b .k-btn.secondary:hover,.dir-b .k-btn.danger:hover{border-width:2px;padding:0 17px}
+  .dir-b .k-btn.quiet:hover{text-decoration-color:var(--red)}
+}
+.dir-b .k-chip{border:1px solid var(--rule);border-radius:8px;background:var(--leaf)}
+.dir-b .k-chip.red{border-color:var(--red);color:var(--red)}
+.dir-b .k-toast{border-left:3px solid var(--red)}
+.dir-b .k-dialog{border-radius:16px;text-align:center}
+.dir-b .k-dialog::before{content:"\2766";display:block;color:var(--red);font-size:22px;line-height:1;margin-bottom:6px}
+.dir-b .k-dialog .k-btns{justify-content:center}
+.dir-b .k-band{background:var(--leaf);border-top:1px solid var(--rule);box-shadow:inset 0 3px 0 -2px var(--red);border-radius:0 0 12px 12px}
+.dir-b .k-band .tot span{font-family:var(--serif);font-style:italic}
+.dir-b .k-spec-h{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px}
+
+/* ==========================================================
+   C. EPITAPH
+   ========================================================== */
+.dir-c .k{--page:#ffffff;--plaque:#ffffff;--ink:#111111;--muted:#4a4a47;--soft:#bcbcb6;--danger:#b3261e;--b:1.5px;--c:10px}
+/* cut-corner plaques: the element stays square (so focus rings show);
+   ::before is the ink line, ::after the plaque face, both clipped. */
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box){position:relative;isolation:isolate}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::before,
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::before{inset:0;background:var(--line,var(--ink))}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box){--c0:var(--c)}
+.dir-c :is(.k-btn,.k-inp){--c:8px}
+.dir-c :is(.k-chip,.k-count){--c:5px;--line:var(--soft)}
+.dir-c .k-count{--c:4px;padding:0 8px}
+.dir-c .k-chip.strong{--line:var(--ink)}
+.dir-c .k-count{line-height:24px}
+.dir-c .k-bar{justify-content:center;border-bottom:var(--b) solid var(--ink);flex-wrap:wrap}
+.dir-c .k-mark{order:-1}
+.dir-c .k-tabs1{align-self:flex-end}
+/* section tabs: the open tab is a cut-corner label standing on the rule */
+.dir-c .k-tab1{position:relative;isolation:isolate;padding:0 20px;color:var(--muted);--t:10px}
+.dir-c .k-tab1[aria-current]{color:var(--ink)}
+/* the open tab: a cut-corner label standing on the rule, open at the bottom */
+.dir-c .k-tab1[aria-current]::before,.dir-c .k-tab1[aria-current]::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.dir-c .k-tab1[aria-current]::before{inset:0 0 calc(-1 * var(--b)) 0;background:var(--ink);
+  clip-path:polygon(var(--t) 0,calc(100% - var(--t)) 0,100% var(--t),100% 100%,0 100%,0 var(--t))}
+.dir-c .k-tab1[aria-current]::after{--ti:calc(var(--t) - var(--b) * .586);inset:var(--b) var(--b) calc(-1 * var(--b)) var(--b);background:var(--page);
+  clip-path:polygon(var(--ti) 0,calc(100% - var(--ti)) 0,100% var(--ti),100% 100%,0 100%,0 var(--ti))}
+.dir-c .k-sub-bar{display:flex;justify-content:center;padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--soft)}
+.dir-c .k-tabs2{gap:4px}
+/* level 2, open: an ink-inverted cut-corner cell (a state, not an action) */
+.dir-c .k-tab2{position:relative;isolation:isolate;color:var(--muted)}
+.dir-c .k-tab2[aria-current]{color:var(--plaque);font-weight:700}
+.dir-c .k-tab2[aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+/* level-2 options specimen */
+.l2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:8px}
+.l2 > div{padding:16px}
+.l2 h4{font:700 16px var(--caps);margin:0 0 4px}
+.l2 p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.l2a-row{display:flex;align-items:flex-end;gap:0;position:relative}
+.l2a-row .t{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font:400 17px var(--caps);color:var(--muted);border-bottom:var(--b) solid var(--ink)}
+.l2a-row .t.on{color:var(--ink);font-weight:700;border-bottom-color:transparent}
+.l2a-row .t.on::before,.l2a-row .t.on::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.l2a-row .t.on::before{inset:0 0 calc(-1 * var(--b)) 0;background:var(--ink);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%,0 9px)}
+.l2a-row .t.on::after{inset:var(--b) var(--b) calc(-1 * var(--b)) var(--b);background:var(--plaque);clip-path:polygon(8.1px 0,calc(100% - 8.1px) 0,100% 8.1px,100% 100%,0 100%,0 8.1px)}
+.l2a-row .fill{flex:1;border-bottom:var(--b) solid var(--ink);align-self:stretch}
+.l2a-panel{background:var(--plaque);border:var(--b) solid var(--ink);border-top:0;padding:14px 16px;min-height:60px;color:var(--muted)}
+.l2b-row{display:flex;gap:4px;padding:8px 0;border-bottom:1px solid var(--soft)}
+.l2b-row .t{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font:400 17px var(--caps);color:var(--muted)}
+.l2b-row .t.on{color:var(--plaque);font-weight:700}
+.l2b-row .t.on::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+@media (hover:hover){
+  .dir-c .k-tab1:not([aria-current]):hover{color:var(--ink)}
+  .dir-c .k-tab2:not([aria-current]):hover{color:var(--ink)}
+}
+.dir-c .k-card,.dir-c .k-dialog{text-align:center;--c:14px}
+.dir-c .k-card-head{grid-template-columns:44px minmax(0,1fr) 44px}
+.dir-c .k-card-head .k-icon{grid-column:3;grid-row:1}
+.dir-c .k-card-head .k-id{grid-column:2;grid-row:1}
+.dir-c .k-card .k-price{grid-column:1/-1;text-align:center;padding:4px 0 0}
+.dir-c .k-card .k-price small{display:inline;margin-left:6px}
+.dir-c .k-card .k-chips{justify-content:center}
+.dir-c .k-name{display:flex;align-items:center;justify-content:center;gap:14px}
+.dir-c .k-name::before,.dir-c .k-name::after{content:"";width:28px;border-top:var(--b) solid var(--ink)}
+.dir-c .k-type{font-style:normal;font-family:var(--caps)}
+/* stat strip: one cut-corner plaque, an ink band of labels over bold figures */
+.dir-c .k-stats{--c:6px;gap:0;padding:1.5px;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.dir-c .k-stats > div{padding:0}
+.dir-c .k-stats > div + div{border-left:1px solid var(--soft)}
+.dir-c .k-stats dt{background:var(--ink);color:var(--plaque);font-weight:700;padding:2px 0}
+.dir-c .k-stats dd{padding:4px 0}
+.dir-c .k-sec-h{justify-content:center;gap:14px}
+.dir-c .k-sec-h::before,.dir-c .k-sec-h::after{content:"";width:40px;border-top:1px solid var(--soft)}
+.dir-c .k-table{text-align:left}
+.dir-c .k-table td{border-top:1px solid var(--soft)}
+.dir-c .k-list li+li{border-top:1px solid var(--soft)}
+.dir-c .k-row{padding-left:12px}
+@media (hover:hover){.dir-c .k-row:hover{--b:2.5px}}
+.dir-c .k-row-name{font-size:21px}
+.dir-c .k-field label{font-size:16px}
+.dir-c .k-inp:focus-within{--b:2.5px}
+.dir-c .k-inp .k-step{position:relative}
+.dir-c .k-inp .k-step:first-child::after,.dir-c .k-inp .k-step:last-child::before{content:"";position:absolute;top:10px;bottom:10px;border-left:1px solid var(--soft)}
+.dir-c .k-inp .k-step:first-child::after{right:0}
+.dir-c .k-inp .k-step:last-child::before{left:0}
+.dir-c .k-btn{letter-spacing:.03em;padding:0 20px}
+.dir-c .k-btn.primary{--face:var(--ink);color:var(--plaque)}
+.dir-c .k-btn.quiet{--line:transparent;--face:transparent;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;padding:0 10px}
+.dir-c .k-btn.danger{--line:var(--danger);color:var(--danger)}
+@media (hover:hover){.dir-c .k-btn:is(.secondary,.danger):hover{--b:2.5px}}
+.dir-c .k-toast{--c:8px}
+.dir-c .k-dialog .k-btns{justify-content:center}
+.dir-c .k-dialog{padding:28px 30px 22px}
+.dir-c .k-tile{text-align:center}
+.dir-c .k-tile-foot{border-top:1px solid var(--soft);padding-top:8px}
+.dir-c .k-band{--c:12px;margin-top:12px}
+.dir-c .k-spec-h{text-align:center;display:flex;justify-content:center;align-items:center;gap:12px}
+.dir-c .k-spec-h::before,.dir-c .k-spec-h::after{content:"";width:32px;border-top:1px solid var(--soft)}
+
+/* controls and callouts (EPITAPH.md 2c) */
+.k-callout{display:block;padding:12px 16px 12px 46px;margin:0 0 10px;font-size:15px;line-height:1.4;--c:6px}
+.k-callout::marker{content:""}
+.k-callout > i{position:absolute;left:14px;top:12px;width:20px;height:20px;box-sizing:border-box;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 13px var(--caps);font-style:normal;padding-bottom:1px;color:var(--ink)}
+.k-callout.problem{--line:var(--danger)}.k-callout.problem > i{border-color:var(--danger);color:var(--danger)}
+.k-callout b{display:block;font-family:var(--caps)}
+.k-box{display:inline-block;width:22px;height:22px;vertical-align:middle;--c:4px;--b:1.5px;font:700 16px/1 var(--caps)}
+.k-box.on{--line:var(--ink)}
+.k-box.on::after{content:"";background:var(--plaque)}
+.k-box.on > b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;padding-bottom:2px}
+.k-checkrow{display:flex;align-items:center;gap:12px;min-height:44px}
+.k-jump{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.k-jump::before{content:"";width:7px;height:7px;background:var(--danger)}
+.k-jump:hover{text-decoration:underline;text-decoration-color:var(--danger)}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>Necropolis style tile</h1>
+  <p>Three ways to draw the same components: the gathering screen with Brenna, her two minions and the controls around them. Each direction is light only, uses the app's own fonts and keeps one filled action per view. Pick the one that feels like the rulebook, or name the parts you want from each.</p>
+  <p>Every direction is shown at desktop width and then as the 390 px phone column. Tabs, the stepper and the folded rows work.</p>
+  <ul class="jump">
+    <li><a href="#engraved">A. Engraved</a></li>
+    <li><a href="#manuscript">B. Illuminated manuscript</a></li>
+    <li><a href="#epitaph">C. Epitaph</a></li>
+  </ul>
+</header>
+
+<section class="dir dir-a" id="engraved">
+  <div class="dir-head">
+    <div>
+      <h2>A. Engraved</h2>
+      <p class="idea">A copperplate print: black hairlines on white, double rules where a section starts, small-caps captions and a faint second line inside every frame like a plate mark. Sharp and delicate, with no fills except the one main action.</p>
+    </div>
+    <ul class="swatches">
+      <li><i style="background:#fcfcfb"></i>Paper #fcfcfb</li>
+      <li><i style="background:#000"></i>Ink #000</li>
+      <li><i style="background:#545454"></i>Muted #545454</li>
+      <li><i style="background:#b8b8b8"></i>Hairline #b8b8b8</li>
+      <li><i style="background:#9c1b1b"></i>Problem #9c1b1b</li>
+    </ul>
+  </div>
+  <div class="frames">
+    <p class="cap">Desktop</p>
+    <div class="frame" data-kit></div>
+    <p class="cap">390 px column</p>
+    <div class="phone-row">
+      <div class="frame phone" data-kit></div>
+      <ul class="rules">
+        <li><b>Lines</b>1 px ink hairlines; a 3 px double rule opens a section (bar, stats, totals, toast).</li>
+        <li><b>Corners</b>Square everywhere. Frames carry a grey hairline 3 px inside the ink one.</li>
+        <li><b>Type</b>Blackletter for names, Alegreya SC for labels and buttons, Alegreya for reading.</li>
+        <li><b>Selected</b>Top tabs: double rule under the word. Sub tabs: a hairline underline.</li>
+        <li><b>Hover</b>A second hairline appears around the button; rows underline the name.</li>
+        <li><b>Filled</b>Only Save changes. Everything else is line and type.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="dir dir-b" id="manuscript">
+  <div class="dir-head">
+    <div>
+      <h2>B. Illuminated manuscript</h2>
+      <p class="idea">White leaves on a pale grey desk, soft corners that never become pills, and a ruled red margin down each card. One red rubric for capitals, fleurons and problems; inputs are calm underlines like writing lines.</p>
+    </div>
+    <ul class="swatches">
+      <li><i style="background:#f5f5f2"></i>Desk #f5f5f2</li>
+      <li><i style="background:#fff"></i>Leaf #fff</li>
+      <li><i style="background:#1d1d22"></i>Ink #1d1d22</li>
+      <li><i style="background:#cdcdd3"></i>Rule #cdcdd3</li>
+      <li><i style="background:#a1221b"></i>Rubric #a1221b</li>
+    </ul>
+  </div>
+  <div class="frames">
+    <p class="cap">Desktop</p>
+    <div class="frame" data-kit></div>
+    <p class="cap">390 px column</p>
+    <div class="phone-row">
+      <div class="frame phone" data-kit></div>
+      <ul class="rules">
+        <li><b>Lines</b>1 px grey rules; a red hairline margin on cards; a red line on top of the totals.</li>
+        <li><b>Corners</b>12 px on leaves, 10 px on buttons, 8 px on chips. Never fully round.</li>
+        <li><b>Type</b>Blackletter names with a red first capital; italic Alegreya for labels and headings.</li>
+        <li><b>Selected</b>Top tabs: red underline. Sub tabs: a small red lozenge under the word.</li>
+        <li><b>Inputs</b>Underline only; it turns red while you type.</li>
+        <li><b>Filled</b>Only Save changes. Red is never a fill.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="dir dir-c" id="epitaph">
+  <div class="dir-head">
+    <div>
+      <h2>C. Epitaph</h2>
+      <p class="idea">Cut-corner plaques like the brass labels on a crypt door, centred inscriptions, stats in a row of small cut-corner labels and the open tab a cut-corner label standing on the rule. Sword Weirdos' colours (ink on white paper, tone greys, rubric red), one weight of line, no curves anywhere, no shadows.</p>
+    </div>
+    <ul class="swatches">
+      <li><i style="background:#ffffff"></i>Paper #fff</li>
+      <li><i style="background:#e7e7e3"></i>Wash #e7e7e3</li>
+      <li><i style="background:#111111"></i>Ink #111</li>
+      <li><i style="background:#4a4a47"></i>Ink soft #4a4a47</li>
+      <li><i style="background:#bcbcb6"></i>Tone #bcbcb6</li>
+      <li><i style="background:#b3261e"></i>Rubric #b3261e</li>
+    </ul>
+  </div>
+  <div class="frames">
+    <p class="cap">Desktop</p>
+    <div class="frame" data-kit></div>
+    <p class="cap">View tabs (level 2): two options for the open tab</p>
+    <div class="k l2">
+      <div><h4>1. File tab set into the panel</h4><p>The open tab shares the panel's face, cut at its top corners, framed on three sides, no line under it.</p>
+        <div class="l2a-row"><span class="t on">Gathering</span><span class="t">Campaign</span><span class="t">Roster</span><span class="t">Play</span><span class="fill"></span></div>
+        <div class="l2a-panel">Brenna, Old Hollow, Mournful Vaulter</div></div>
+      <div><h4>2. Ink cell (chosen for the app)</h4><p>The open tab is an ink cut-corner cell with plaque-white words; the others are muted words. Clearly different from the header's outlined tab.</p>
+        <div class="l2b-row"><span class="t on">Gathering</span><span class="t">Campaign</span><span class="t">Roster</span><span class="t">Play</span></div></div>
+    </div>
+    <p class="cap">390 px column</p>
+    <div class="phone-row">
+      <div class="frame phone" data-kit></div>
+      <ul class="rules">
+        <li><b>Lines</b>1.5 px ink for anything you can press or edit, 1 px soft grey for structure.</li>
+        <li><b>Corners</b>Cut at 45°: 14 px on cards, 8 px on buttons and inputs, 5 px on chips and stat cells. Nothing is rounded.</li>
+        <li><b>Type</b>Names centred between two short rules, like an inscription.</li>
+        <li><b>Selected</b>Top tabs: a cut-corner label outlined on the rule. View tabs: an ink cut-corner cell with white words (a state, not an action).</li>
+        <li><b>Hover and focus</b>The plaque's line thickens to 2.5 px; focus also adds a ring.</li>
+        <li><b>Filled</b>Only Save changes, plus the open view tab's ink cell as a state.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<template id="kit">
+  <header class="k-bar">
+    <p class="k-mark">Necropolis</p>
+    <nav class="k-tabs1" aria-label="Sections">
+      <a class="k-tab1" href="#" aria-current="page">Gatherings</a>
+      <a class="k-tab1" href="#">Cards <span class="k-count">3</span></a>
+    </nav>
+    <span class="k-spacer"></span>
+    <button class="k-btn quiet" type="button" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 5.2l.1.1a1.7 1.7 0 0 0 1.9.3H9A1.7 1.7 0 0 0 10 4V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></button>
+  </header>
+  <nav class="k-sub-bar" aria-label="Gathering views">
+    <div class="k-tabs2">
+      <a class="k-tab2" href="#" aria-current="page">Gathering</a>
+      <a class="k-tab2" href="#">Campaign</a>
+      <a class="k-tab2" href="#">Roster</a>
+      <a class="k-tab2" href="#">Play</a>
+    </div>
+  </nav>
+  <div class="k-body">
+    <div class="k-grid">
+      <div class="k-col">
+        <article class="k-card" aria-label="Brenna, model card">
+          <div class="k-card-head">
+            <div class="k-id">
+              <h3 class="k-name">Brenna</h3>
+              <p class="k-type">Revenant, leader</p>
+            </div>
+            <p class="k-price">30<small>obols</small></p>
+            <button class="k-icon" type="button" aria-label="More actions for Brenna"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+            <ul class="k-chips" aria-label="Keywords">
+              <li class="k-chip strong red">Leader</li>
+              <li class="k-chip">Bone</li>
+              <li class="k-chip soft">Mana 3</li>
+            </ul>
+          </div>
+          <dl class="k-stats">
+            <div><dt>AP</dt><dd>2</dd></div>
+            <div><dt>Move</dt><dd>3</dd></div>
+            <div><dt>Violence</dt><dd>4+</dd></div>
+            <div><dt>Ranged</dt><dd>7+</dd></div>
+            <div><dt>HP</dt><dd>17</dd></div>
+            <div><dt>Mana</dt><dd>3</dd></div>
+          </dl>
+          <section class="k-sec">
+            <h4 class="k-sec-h">Arms and armour</h4>
+            <table class="k-table">
+              <thead><tr><th>Item</th><th>Range</th><th>Damage</th><th class="n">Cost</th></tr></thead>
+              <tbody>
+                <tr><td>Blade</td><td>1</td><td>1 / 3</td><td class="n">10</td></tr>
+                <tr><td>Light Armour</td><td colspan="2">Armour 1</td><td class="n">20</td></tr>
+              </tbody>
+            </table>
+          </section>
+          <div class="k-two">
+            <section class="k-sec">
+              <h4 class="k-sec-h">Traits</h4>
+              <ul class="k-list">
+                <li>Osseous Sacrifice<small>Cairn-born leader trait</small></li>
+                <li>Combatant<small>Basic leader trait</small></li>
+              </ul>
+            </section>
+            <section class="k-sec">
+              <h4 class="k-sec-h">Spells</h4>
+              <ul class="k-list">
+                <li>Summon<small>Necromancy, 1 AP</small></li>
+                <li>Puppet<small>Necromancy, 1 AP</small></li>
+              </ul>
+            </section>
+          </div>
+        </article>
+        <div class="k-rows">
+          <button class="k-row" type="button" aria-expanded="false">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            <span class="k-row-name">Old Hollow</span>
+            <span class="k-row-type">Skeletal Husk</span>
+            <span class="k-row-stats"><span>AP <b>2</b></span><span>Viol <b>6+</b></span><span>HP <b>10</b></span></span>
+            <span class="k-row-cost">60 <small>obols</small></span>
+          </button>
+          <button class="k-row" type="button" aria-expanded="false">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            <span class="k-row-name">Mournful Vaulter</span>
+            <span class="k-row-type">Necromantic Remnant</span>
+            <span class="k-row-stats"><span>AP <b>2</b></span><span>Viol <b>9+</b></span><span>HP <b>6</b></span></span>
+            <span class="k-row-cost">55 <small>obols</small></span>
+          </button>
+        </div>
+        <div class="k-band" role="region" aria-label="Totals">
+          <div class="tot"><b>145 / 300</b><span>obols spent</span></div>
+          <div class="tot"><b>3</b><span>models</span></div>
+          <a class="warn" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>1 problem</a>
+          <span class="k-spacer"></span>
+          <button class="k-btn secondary" type="button">Play</button>
+        </div>
+      </div>
+
+      <div class="k-col">
+        <section class="k-spec" aria-label="Inputs">
+          <h4 class="k-spec-h">Inputs</h4>
+          <div class="k-field"><label>Model name</label><span class="k-inp"><input type="text" value="Brenna" aria-label="Model name"></span></div>
+          <div class="k-fields2">
+            <div class="k-field"><label>Deployment limit</label>
+              <span class="k-inp"><button class="k-step" type="button" data-step="-10" aria-label="Decrease by 10">&minus;</button><input type="number" value="300" step="10" aria-label="Deployment limit"><button class="k-step" type="button" data-step="10" aria-label="Increase by 10">+</button></span></div>
+            <div class="k-field"><label>Covenant</label>
+              <span class="k-inp"><select aria-label="Covenant"><option>Cairn-born</option><option>Bloodsworn</option><option>Plasm-touched</option></select><svg class="ic after" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          </div>
+          <div class="k-field"><label>Search the armoury</label>
+            <span class="k-inp"><svg class="ic before" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Polearm, shield, Wardart" aria-label="Search the armoury"></span></div>
+        </section>
+
+        <section class="k-spec" aria-label="Buttons">
+          <h4 class="k-spec-h">Buttons</h4>
+          <div class="k-btns">
+            <button class="k-btn primary" type="button">Save changes</button>
+            <button class="k-btn secondary" type="button">Add a minion</button>
+            <button class="k-btn quiet" type="button">Discard draft</button>
+            <button class="k-btn danger" type="button">Remove model</button>
+          </div>
+        </section>
+
+        <section class="k-spec" aria-label="Chips">
+          <h4 class="k-spec-h">Chips and tags</h4>
+          <ul class="k-chips">
+            <li class="k-chip strong">Bone</li>
+            <li class="k-chip">Husk</li>
+            <li class="k-chip">Remnant</li>
+            <li class="k-chip strong">Blade <button class="x" type="button" aria-label="Remove Blade"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>
+          </ul>
+        </section>
+
+        <p class="k-orn" aria-hidden="true">&#10086;</p>
+
+        <section class="k-spec" aria-label="Library card">
+          <h4 class="k-spec-h">Library</h4>
+          <a class="k-tile" href="#">
+            <p class="k-tile-name">Faithful of the First Grandlich</p>
+            <p class="k-tile-meta">Cairn-born, led by Brenna the Revenant</p>
+            <div class="k-tile-foot"><span>3 models, 145 of 300 obols</span><span>Edited today</span></div>
+          </a>
+        </section>
+
+
+        <section class="k-spec" aria-label="Controls and callouts">
+          <h4 class="k-spec-h">Checkboxes, radios, callouts, problems</h4>
+          <div class="k-checkrow"><span class="k-box on"><b>&#10003;</b></span> Save ink</div>
+          <div class="k-checkrow"><span class="k-box"></span> Cut gap</div>
+          <div class="k-checkrow"><span class="k-box on"><b>&#9632;</b></span> Opponent higher (radio)</div>
+          <p class="k-callout"><i>i</i><b>Before you print</b>Choose A4 paper, margins None, scale 100%.</p>
+          <p class="k-callout problem"><i>!</i><b>Revenant</b></p>
+          <div class="k-jump">1 spell; it should have 2.</div>
+          <div class="k-jump">Missing a trait.</div>
+        </section>
+
+        <section class="k-spec" aria-label="Toast">
+          <h4 class="k-spec-h">Toast</h4>
+          <div class="k-toast" role="status"><p>Old Hollow removed. Light Polearm sold for 5 obols.</p><button class="k-btn quiet" type="button">Undo</button></div>
+        </section>
+
+        <section class="k-spec" aria-label="Dialog">
+          <h4 class="k-spec-h">Dialog</h4>
+          <div class="k-dialog" role="dialog" aria-label="Remove Old Hollow?">
+            <h3>Remove Old Hollow?</h3>
+            <p>He leaves the gathering. His Light Polearm is sold for half its price, 5 obols.</p>
+            <div class="k-btns"><button class="k-btn quiet" type="button">Keep him</button><button class="k-btn danger" type="button">Remove model</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+const tpl = document.getElementById('kit');
+document.querySelectorAll('[data-kit]').forEach(f => {
+  const k = document.createElement('div');
+  k.className = 'k';
+  k.append(tpl.content.cloneNode(true));
+  f.append(k);
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('.k a');
+  if (a) e.preventDefault();
+  const tab = e.target.closest('.k-tab1,.k-tab2');
+  if (tab) {
+    tab.parentElement.querySelectorAll('[aria-current]').forEach(t => t.removeAttribute('aria-current'));
+    tab.setAttribute('aria-current', 'page');
+  }
+  const step = e.target.closest('.k-step');
+  if (step) {
+    const inp = step.parentElement.querySelector('input');
+    inp.value = Math.max(0, (+inp.value || 0) + (+step.dataset.step));
+  }
+  const row = e.target.closest('.k-row');
+  if (row) row.setAttribute('aria-expanded', row.getAttribute('aria-expanded') !== 'true');
+});
+</script>
+</body>
+</html>

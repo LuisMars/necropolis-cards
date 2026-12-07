@@ -139,30 +139,22 @@ async function queueCards(p) {
   await p.click('dialog.bd-gsheet [data-act="cards"]');
 }
 
-test("printed sheets and the roster are identical in every palette", async () => {
+test("printed sheets and the roster do not depend on the device colour scheme", async () => {
   const p = await withGathering();
   await queueCards(p);
-  const palettes = await p.$$eval("#nc-theme-select option", os => os.map(o => o.value));
-  assert.ok(palettes.length >= 4);
-  const shoot = async (value) => {
-    await p.evaluate((v) => { const s = document.getElementById("nc-theme-select"); s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); }, value);
+  const shoot = async () => {
     await p.goto(`${URL_}#cards/queue`); await p.waitForTimeout(700);
     const cards = await sheets(p, "#sheets-wrap .sheet", false);
     await p.goto(`${URL_}#gatherings/roster`); await p.waitForTimeout(700);
     const roster = await sheets(p, "#wb-pages .wb-page", true);
-    return { cards, roster, palette: await p.evaluate(() => document.documentElement.dataset.ncPalette) };
+    return { cards, roster };
   };
-  const base = await shoot(palettes[0]);
-  assert.ok(base.cards.length > 0 && base.roster.length > 0);
-  for (const value of palettes.slice(1)) {
-    const now = await shoot(value);
-    assert.ok(same(base.cards, now.cards), `card sheets differ in ${value}`);
-    assert.ok(same(base.roster, now.roster), `roster differs in ${value}`);
-  }
-  // Light device setting ("Match device" when the palette has it).
   await p.emulateMedia({ colorScheme: "light" });
-  const light = await shoot(palettes.includes("auto") ? "auto" : palettes[0]);
-  assert.ok(same(base.cards, light.cards) && same(base.roster, light.roster), "prints differ with a light device setting");
+  const base = await shoot();
+  assert.ok(base.cards.length > 0 && base.roster.length > 0);
+  await p.emulateMedia({ colorScheme: "dark" });
+  const dark = await shoot();
+  assert.ok(same(base.cards, dark.cards) && same(base.roster, dark.roster), "prints differ with a dark device setting");
   await p.context().close();
 });
 
@@ -292,6 +284,22 @@ test("Save ink: the roster sheet loses art and blackletter, keeps every word; de
   assert.match(await p.evaluate(() => { const n = document.querySelector(".wb-name, .wb-title"); return n ? getComputedStyle(n).fontFamily : "Alegreya SC"; }), /Alegreya SC/);
   await setInk(false);
   assert.ok(same(base, await sheets(p, "#wb-pages .wb-page", true)), "default roster print changed");
+  await p.context().close();
+});
+
+test("Save ink: the Roster's Cards part draws light-ink cards (no banner splash), on load and when toggled", async () => {
+  const p = await withGathering();
+  const cards = () => p.$$eval("#roster-sheets .sheet .card:not(.empty)", (n) => n.length);
+  const splashes = () => p.evaluate(() => [...document.querySelectorAll("#roster-sheets .sheet .card svg")].filter((s) => s.innerHTML.includes("img-029-048")).length);
+  await p.goto(`${URL_}#gatherings/roster/cards`); await p.waitForTimeout(800);
+  assert.ok(await cards() > 0);
+  assert.ok(await splashes() > 0, "default cards keep the banner splash");
+  await p.evaluate(() => { const c = document.getElementById("ink-toggle"); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); });
+  await p.waitForTimeout(600);
+  assert.equal(await splashes(), 0, "toggling Save ink redraws the roster cards without the splash");
+  await p.reload(); await p.waitForTimeout(1000);
+  assert.ok(await cards() > 0);
+  assert.equal(await splashes(), 0, "a fresh load with Save ink on draws light-ink roster cards");
   await p.context().close();
 });
 

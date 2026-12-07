@@ -24,11 +24,13 @@ import {
   rollTreasure, treasureTable, weaponLocked, canBuyGear,
 } from "./builder/campaign.js";
 import { maladiesOf } from "./builder/ledger.js";
+import { summary } from "./builder-picker.js";
 
 const esc = escapeHtml;
 const lang = () => state.lang || "en";
 const L = (k) => label(k, lang());
 const catalog = () => state.catalog;
+const detailOf = (key) => summary(key, catalog().row(key) || {}).filter(Boolean).join(" · ");
 const name = (key) => itemName(catalog(), key, lang());
 const rows = (cat) => (catalog().bundle.categories[cat]?.rows || []).map(r => [`${cat}/${slug(r.name)}`, r]);
 const modelTitle = (m) => (m.name ? `${m.name} (${name(m.profile)})` : name(m.profile));
@@ -37,13 +39,13 @@ const modelTitle = (m) => (m.name ? `${m.name} (${name(m.profile)})` : name(m.pr
 export const val = (id) => document.getElementById(id)?.value ?? "";
 
 /** A <select>; `label` names it when no <label> around it does. */
-export function select(id, opts, current, { act = "", attrs = "", empty = null, label = "" } = {}) {
-  return `<select id="${id}"${act ? ` data-act="${act}"` : ""}${label ? ` aria-label="${esc(label)}"` : ""}${attrs}>` +
+export function select(id, opts, current, { act = "", attrs = "", empty = null, label = "", seg = false } = {}) {
+  return `<select id="${id}"${seg ? " data-seg" : ""}${act ? ` data-act="${act}"` : ""}${label ? ` aria-label="${esc(label)}"` : ""}${attrs}>` +
     (empty != null ? `<option value="">${esc(empty)}</option>` : "") +
-    opts.map(([v, t, why]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}${why ? ` disabled title="${esc(why)}"` : ""}>${esc(t)}</option>`).join("") + `</select>`;
+    opts.map(([v, t, why, detail]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}${why ? ` disabled title="${esc(why)}"` : ""}${detail ? ` data-detail="${esc(detail)}"` : ""}>${esc(t)}</option>`).join("") + `</select>`;
 }
 /** The rows of a category as select options. */
-export const opts = (cat) => rows(cat).map(([k, r]) => [k, pickField(r, "name", lang())]);
+export const opts = (cat) => rows(cat).map(([k, r]) => [k, pickField(r, "name", lang()), "", detailOf(k)]);
 /** A "Roll" button. */
 export const rollBtn = (act, attrs = "") =>
   `<button type="button" class="secondary" data-act="${act}"${attrs}>${icon("dices")} ${esc(L("roll"))}</button>`;
@@ -112,9 +114,9 @@ export function bazaarPanel(g) {
                 ["armour", ["armours"]], ["equipment", ["miscellaneous-equipment", "thrown-weapons"]]]
     .flatMap(([lst, cats]) => cats.flatMap(cat => rows(cat)
       .filter(([k]) => buyPrice(g, catalog(), k) > 0)       // nothing to buy in a free Improvised Weapon
-      .map(([k, r]) => [`${lst}|${k}`, `${pickField(r, "name", lang())} · ${buyPrice(g, catalog(), k)}`])));
+      .map(([k, r]) => [`${lst}|${k}`, `${pickField(r, "name", lang())} · ${buyPrice(g, catalog(), k)}`, "", detailOf(k)])));
   // The price includes the weapon a new minion starts with (a beast's Claws and Fangs).
-  const recruits = rows("minions").map(([k, r]) => [k, `${pickField(r, "name", lang())} · ${recruitPrice(g, catalog(), k)}`]);
+  const recruits = rows("minions").map(([k, r]) => [k, `${pickField(r, "name", lang())} · ${recruitPrice(g, catalog(), k)}`, "", detailOf(k)]);
   // Anything with a cost sells (the house rule at campaign.js `sellValue`), but
   // not a beast's last weapon.
   const sells = g.models.flatMap(m => ["weapons", "armour", "equipment"].flatMap(lst => (m[lst] || []).map((k, n) =>
@@ -136,7 +138,7 @@ export function bazaarPanel(g) {
   // Tomb Robber: once per gathering.
   const tomb = c.tombRobberUsed ? `<p>${esc(L("tombUsed"))}</p>` : `
     <div class="bd-inline">${rollBtn("ab-tomb-roll")}
-      ${select("ab-tomb-pick", treasureTable(catalog(), "minor").map(k => [k, name(k)]), c.tombRoll, { act: "ab-tomb-pick", empty: L("pickTreasure"), label: L("pickTreasure") })}
+      ${select("ab-tomb-pick", treasureTable(catalog(), "minor").map(k => [k, name(k), "", detailOf(k)]), c.tombRoll, { act: "ab-tomb-pick", empty: L("pickTreasure"), label: L("pickTreasure") })}
       ${c.tombRoll ? `${esc(L("giveTo"))} ${select("ab-tomb-to", models, null, { empty: L("stash"), label: L("giveTo") })}
         <button type="button" class="secondary" data-act="ab-tomb-take">${esc(L("payTake"))} · ${b.tomb_robber}</button>
         <button type="button" class="secondary" data-act="ab-tomb-decline">${esc(L("decline"))}</button>` : ""}
@@ -145,7 +147,7 @@ export function bazaarPanel(g) {
   const alchemy = !hasAlchemy(g, catalog()) ? "" : `
     <h4>${esc(L("alchemy"))}</h4>
     ${c.alchemyBought ? `<p>${esc(L("alchemyDone"))}</p>` : `<div class="bd-inline">
-      ${select("ab-alc-key", [...rows("potions"), ...rows("throwing-pots")].map(([k, r]) => [k, `${pickField(r, "name", lang())} · ${price(r)}`]), null, { label: L("itemToBuy") })}
+      ${select("ab-alc-key", [...rows("potions"), ...rows("throwing-pots")].map(([k, r]) => [k, `${pickField(r, "name", lang())} · ${price(r)}`, "", detailOf(k)]), null, { label: L("itemToBuy") })}
       ${esc(L("giveTo"))} ${select("ab-alc-to", models, null, { empty: L("stash"), label: L("giveTo") })}
       <button type="button" class="secondary" data-act="ab-alchemy">${esc(L("buyGear"))}</button></div>`}`;
 

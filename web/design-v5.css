@@ -97,7 +97,7 @@
   :is(.bd-list h4,.bd-panel h3,.bd-sum h4,.bd-step h4,.bd-ledger h4,.bd-model .bd-type){
     font-family:'Alegreya SC',Georgia,serif;letter-spacing:.035em;
   }
-  .bd-model,.bd-panel{border:0;border-top:2px solid;border-radius:0}
+  .bd-panel{border:0;border-top:1px solid;border-radius:0}
   .bd-wizard{border:2px solid var(--nc-line)}
   .bd-model{padding:var(--s4) var(--s4)}
   .bd-model-head{gap:var(--s3)}
@@ -119,13 +119,8 @@
     margin:var(--s1) 0 var(--s4);
   }
   .bd-views button{min-height:var(--nc-target-sm);min-width:0;padding:var(--s2) var(--s3);border-radius:0;box-shadow:none}
-  .bd-views button[aria-pressed="true"]{
-    background:var(--nc-bone);color:var(--nc-bg);border:1px solid var(--nc-bone);
-    box-shadow:none;
-  }
   .bd-views button[aria-pressed="false"]{background:transparent;color:var(--nc-secondary);border:1px solid transparent}
   @media (hover:hover){.bd-views button[aria-pressed="false"]:hover{background:var(--nc-hover)}}
-  .bd-views button[aria-pressed="true"]:is(:hover,:focus-visible){background:var(--nc-bone);color:var(--nc-bg)}
   /* Three-affinity choice: accessible native radios in a segmented presentation. */
   .bd-affinity-control{
     border:0;margin:0;padding:0;display:flex;align-items:center;gap:0;
@@ -448,7 +443,7 @@
   .bd-lists > .bd-list:has(.bd-mana){flex-basis:100%}
   #bd-body .bd-model .bd-list{
     display:flex;flex-direction:column;gap:var(--s2);margin:0;padding:var(--s2) var(--s3) var(--s3);
-    border:0;border-top:2px solid var(--nc-line);border-radius:0;min-width:0;
+    border:0;border-radius:0;min-width:0;
   }
   #bd-body .bd-model .bd-list h4{margin:0;font-size:var(--fs-xl);color:var(--nc-bone)}
   .bd-model .bd-list .bd-items{flex:1 1 auto;align-content:flex-start}
@@ -477,6 +472,13 @@
   #bd-body button.bd-step[aria-disabled="true"]{opacity:.4;cursor:default}
   .bd-mana-left{margin-top:var(--s1);font-size:var(--fs-s);color:var(--nc-secondary);font-variant-numeric:tabular-nums}
   .bd-mana-left.off{color:var(--nc-warning)}
+  .bd-stash{margin-top:var(--s4);border-top:1px solid var(--nc-line)}
+  .bd-stash h3{font-family:'Alegreya SC',Georgia,serif;letter-spacing:.035em;color:var(--nc-bone);margin:var(--s2) 0}
+  .bd-stash .bd-hint{margin:0 0 var(--s2)}
+  .bd-stash-list{list-style:none;margin:0;padding:0}
+  .bd-stash-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--nc-line-soft)}
+  .bd-stash-name{flex:1 1 10rem;min-width:0;overflow-wrap:normal}
+  .bd-stash-row select{flex:0 1 14rem;min-width:0}
   .bd-gear-stash{margin-top:var(--s3)}
   .bd-gear-stash .bd-hint{margin:0 0 var(--s2)}
   @media (max-width:860px){
@@ -490,7 +492,6 @@
     width:min(680px,calc(100vw - 32px));max-height:min(86vh,820px);padding:0;
     color:var(--nc-bone);background:var(--nc-surface);
     border:1px solid var(--nc-line);border-radius:0;
-    box-shadow:var(--nc-shadow-lg);
   }
   dialog.bd-picker.bd-picker-small{width:min(460px,calc(100vw - 32px))}
   dialog.bd-picker::backdrop{background:var(--nc-scrim)}
@@ -566,7 +567,7 @@
     .bd-pk-table .bd-pk-mark{order:5}
   }
   /* Compare: pinned rows side by side inside the picker. */
-  .bd-picker [hidden]{display:none !important}
+  .bd-picker [hidden]:not(.nc-select-trigger){display:none !important}
   .bd-pk-cost{display:inline-flex;align-items:center;gap:var(--s2)}
   .bd-pk-pin{min-width:var(--nc-target-sm,36px);min-height:var(--nc-target-sm,36px);margin:-6px -6px -6px 0;padding:0;display:inline-grid;place-items:center;
     background:transparent;border:1px solid transparent;border-radius:0;color:var(--nc-muted);cursor:pointer}
@@ -607,7 +608,7 @@
      the figures inline, the gathering's warnings, Save / Discard, and a
      secondary row of actions. */
   .bd-ghead{
-    background:transparent;border:0;border-block:3px double var(--nc-line);border-radius:0;
+    background:transparent;border:0;border-radius:0;
     padding:var(--s3) var(--s4) var(--s3);margin:0 0 var(--s4);display:flex;flex-direction:column;gap:var(--s3);
   }
   #bd-body .bd-ghead input.bd-gname{
@@ -646,7 +647,7 @@
   .bd-model-menu{position:relative;flex:none;margin-left:auto}
   .bd-menu-btn{min-width:var(--nc-target);min-height:var(--nc-target);padding:0;display:inline-flex;align-items:center;justify-content:center}
   .bd-menu-panel{position:absolute;z-index:15;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;min-width:180px;
-    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;box-shadow:var(--nc-shadow)}
+    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0}
   .bd-menu-panel[hidden]{display:none}
   .bd-menu-panel button{display:flex;align-items:center;gap:var(--s2);min-height:var(--nc-target);padding:0 var(--s3);text-align:left;
     background:transparent;border:0;border-radius:0;color:var(--nc-bone);font:inherit;cursor:pointer;box-shadow:none}
@@ -659,8 +660,7 @@
   .bd-share summary::-webkit-details-marker{display:none}
   .bd-share[open] summary .nc-icon{transform:rotate(180deg)}
   .bd-share-menu{position:absolute;z-index:15;left:0;top:calc(100% + 4px);display:flex;flex-direction:column;
-    min-width:200px;padding:var(--s2) var(--s3);background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;
-    box-shadow:var(--nc-shadow)}
+    min-width:200px;padding:var(--s2) var(--s3);background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0}
   .bd-share-menu button.link{text-align:left;padding:var(--s1) 0}
   .bd-ghead .bd-status{margin:0}
   .bd-sum{margin:-8px 0 var(--s4)}
@@ -676,8 +676,6 @@
     background:transparent;border:1px solid transparent;border-radius:0;font:inherit;
   }
   @media (hover:hover){.bd-nav-model:hover{background:var(--nc-hover)}}
-  .bd-nav-model[aria-current="true"]{background:var(--nc-bone);border-color:var(--nc-bone);color:var(--nc-bg)}
-  .bd-nav-model[aria-current="true"] :is(.bd-nav-type,.bd-nav-cost,.bd-nav-n){color:var(--nc-bg)}
   .bd-nav-name{font:400 20px/1.2 var(--gothic);overflow-wrap:anywhere;grid-column:1}
   .bd-nav-type{grid-column:1;grid-row:2;font-size:var(--fs-s);color:var(--nc-secondary);overflow-wrap:anywhere}
   .bd-nav-cost{grid-column:2;grid-row:1;font-size:var(--fs-s);color:var(--nc-secondary);font-variant-numeric:lining-nums tabular-nums}
@@ -702,12 +700,12 @@
     .bd-side .bd-add-model{border-top:0;padding-top:var(--s2);margin-top:0}
   }
   @media (max-width:860px){
-    /* The jump row: one scrolling line that sticks under the header.
+    /* The jump row: one scrolling line in the page flow.
        The aside dissolves so the list's containing block is the whole layout. */
     .bd-layout{display:flex;flex-direction:column}
     .bd-layout > *,.bd-side .bd-nav-list{min-width:0;max-width:100%}
     .bd-side,.bd-side .bd-nav{display:contents}
-    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--s2));z-index:7;margin:0 0 var(--s2);padding:var(--s2);
+    .bd-side .bd-nav-list{order:-2;position:relative;box-sizing:border-box;width:100%;margin:0 0 var(--s2);padding:var(--s2);
       flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--nc-surface);border:1px solid var(--nc-line-soft);border-radius:0}
     .bd-side .bd-nav-list > li{flex:none}
     .bd-side .bd-add-model{order:-1;margin:0 0 var(--s2);padding:0;border:0}
@@ -758,7 +756,7 @@
       display:block;position:absolute;right:19px;top:calc(100% - 4px);z-index:20;
       max-width:280px;padding:var(--s2) var(--s3);pointer-events:none;
       color:var(--nc-bone);background:var(--nc-surface);
-      border:1px solid var(--nc-line);border-radius:0;box-shadow:var(--nc-shadow);
+      border:1px solid var(--nc-line);border-radius:0;
       font-size:var(--fs-s);line-height:1.35;
     }
   }
@@ -811,7 +809,7 @@
   .nc-sync-conflict dd{overflow-wrap:anywhere}
   /* App updates (service worker). The notice is persistent and never blocks the page. */
   .nc-update[hidden]{display:none}
-  .nc-update{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:var(--s3);max-width:calc(100vw - 32px);padding:var(--s3) var(--s3);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:0;box-shadow:var(--nc-shadow);font-size:var(--fs-s)}
+  .nc-update{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:var(--s3);max-width:calc(100vw - 32px);padding:var(--s3) var(--s3);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:0;font-size:var(--fs-s)}
 }
 
 /* === Library: More menu (a <details>, like Settings) === */
@@ -832,7 +830,7 @@
   .lib-more-panel{
     position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;max-width:calc(100vw - 32px);
     display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);padding:var(--s2);
-    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;box-shadow:var(--nc-shadow);
+    background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:0;
   }
   .lib-more-panel button{min-height:44px;justify-content:flex-start;text-align:left}
   .lib-more-panel .inv-label{
@@ -940,7 +938,7 @@
    pointer), so a select looks the same at every width and language. */
 @media screen {
   html :is(select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
-    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select,.nc-theme-picker select:not(.nc-select-src)){
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
     background-image:var(--nc-chevron);background-repeat:no-repeat;
     background-size:16px 16px;background-position:right 14px center;
   }
@@ -1038,8 +1036,8 @@
   .bd-draft p{margin:0;flex:1 1 auto;font-size:var(--fs-s);color:var(--nc-bone)}
   .bd-draft button{min-height:44px;min-width:44px}
   .bd-draft .short{display:none}
-  .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:0;
-    background:var(--nc-bone);border:2px solid var(--nc-surface);box-shadow:0 0 0 1px var(--nc-bone);vertical-align:middle}
+  .nav-dot{display:inline-block;width:7px;height:7px;margin-left:var(--s2);border-radius:0;
+    background:var(--nc-bone);vertical-align:middle}
 }
 @media screen and (max-width:860px) {
   .bd-draft{gap:var(--s2)}
@@ -1123,25 +1121,21 @@
 }
 @media print{dialog.settings-sheet,dialog.nc-dialog{display:none !important}}
 /* ==== Summary bar (own block) ====================================================
- * One band fixed to the foot of the sheet (72rem, centred) in the Gathering,
- * Campaign, Roster and Play views. Row 1 (only while a draft exists): the draft
- * message with Undo, Save and Discard. Row 2: cells with the number over its
- * label: spent of limit (or treasury), models, problems (or "Valid list"), Play.
- * On a phone it sits above the bottom nav (--nc-botbar-h). library.js publishes
- * the header height as --nc-header-h; builder-tab.js measures the band's height
- * into --nc-bar-h. Below dialogs, menus and the select sheet; above the page. */
+ * The totals sit in the header, on its right (the one bar that stays on screen):
+ * spent of limit (or treasury), models, problems (or "Valid list"). Play is a view
+ * tab. The draft message with Undo, Save and Discard is in the page flow, under the
+ * header. The slot shows only while the Builder or the Roster is open. */
 @media screen {
+  .hdr-sum{display:none;flex:none;min-width:0}
+  html:has(main > section.tab.active[data-tab="builder"]) .hdr-sum,
+  html:has(main > section.tab.active[data-tab="warband"]) .hdr-sum{display:block}
   .bd-bar{
-    position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:8;box-sizing:border-box;
-    width:min(100%,72rem);display:flex;flex-direction:column;margin:0;
-    padding:0 var(--s3) env(safe-area-inset-bottom);
-    background:var(--nc-raised);border:1px solid var(--nc-line);border-bottom:0;border-radius:0;
+    display:flex;align-items:center;gap:0 var(--s3);margin:0;min-width:0;
     font-size:var(--fs-s);color:var(--nc-secondary);
   }
-  .bd-bar-row{display:flex;align-items:stretch;gap:0 var(--s3);min-height:52px}
+  .bd-bar-row{display:flex;align-items:center;gap:0 var(--s3);min-height:44px}
   .bd-bar b{color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
   .bd-bar-cost,.bd-bar-models,.bd-bar-warn,.bd-bar-ok{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
-  .bd-bar-cost{flex:1 1 auto}
   .bd-bar-cost > b{font-size:var(--fs-m)}
   .bd-bar-models,.bd-bar-warn,.bd-bar-ok{flex:none;align-items:center;text-align:center}
   .bd-bar-models b{font-size:var(--fs-m)}
@@ -1155,24 +1149,13 @@
   .bd-bar-warn{min-height:44px;min-width:44px;padding:0 var(--s2);background:transparent;border:0;cursor:pointer;color:var(--nc-warning);font:inherit}
   .bd-bar-warn b{color:inherit}
   .bd-bar-warn .bd-bar-lbl{color:var(--nc-secondary)}
-  .bd-bar-play{flex:none;align-self:center;min-height:44px;min-width:44px;padding:0 var(--s3);background:transparent;border:1px solid var(--nc-line);border-radius:0;color:inherit;font:inherit;cursor:pointer}
-  .bd-bar-play.on{background:var(--nc-surface);font-weight:700}
   .bd-bar-ok{color:var(--nc-secondary)}
-  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-bar-h,0px) + 16px)}
-  .tab[data-tab="builder"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
-  /* The roster pages follow the builder tab: the room for the band goes below them, not between. */
-  .tab[data-tab="builder"]:has(.bd-roster-head){padding-bottom:0}
-  html:has(.bd-roster-head) .tab[data-tab="warband"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
-  .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - var(--nc-bar-h,0px) - 32px)}
-  /* Toast and update notice rise above the band while the Builder shows it. */
-  html:has(main > section.tab.active[data-tab="builder"] .bd-bar){--nc-stack-h:var(--nc-bar-h,0px)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px)}
-  /* The last lines of the page clear the band. */
-  html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-stack-h,0px) + 24px)}
+  .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - 32px)}
   @media (max-width:860px){
-    .bd-bar{bottom:var(--nc-botbar-h);width:100%;padding-bottom:0;border-left:0;border-right:0}
-    .bd-bar-row{gap:0 var(--s2)}
-    .bd-bar .bd-meter{width:100%}
+    /* One slim line: the figure and a problems badge; the long labels drop out. */
+    .bd-bar{gap:0 var(--s1)}
+    .bd-bar-models,.bd-bar .bd-meter,.bd-bar-fig .bd-bar-lbl,.bd-bar-warn .bd-bar-lbl,.bd-bar-ok .bd-bar-lbl{display:none}
+    .bd-bar-cost{white-space:nowrap}
     html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
   }
 }
@@ -1265,46 +1248,36 @@
     background:var(--nc-raised);color:var(--nc-bone);border:1px solid var(--nc-line);
     font-family:'Alegreya SC',Georgia,serif;font-size:var(--fs-l);font-weight:700;line-height:1.2;
   }
-  .bd-cov-choice[aria-pressed="true"]{background:var(--nc-bone);color:var(--nc-surface);border-color:var(--nc-bone)}
+
   .bd-empty .bd-cov-choices button + button{margin-left:0}
   .bd-cov-choice{display:flex;flex-direction:column;gap:2px}
   .bd-cov-choice i{font:italic 400 var(--fs-s)/1.2 Alegreya,Georgia,serif}
-  .bd-first-title{margin:0 0 var(--s3);padding:var(--s3) 0;border-block:3px double var(--nc-line);
+  .bd-first-title{margin:0 0 var(--s3);padding:var(--s3) 0;border-bottom:var(--ep-b,1.5px) solid var(--nc-bone);
     font:400 36px/1.15 var(--gothic);color:var(--nc-bone);text-align:left}
   .bd-first-quiet{margin:var(--s4) 0 0}
   .bd-first-quiet .link + .link{margin-left:var(--s4)}
 }
-/* Wide screens: the solid Print button sits beside the nav, so the open
-   destination is an outlined, bold word, not a second solid block. */
-@media screen and (min-width:861px){
-  header.app nav.tabs .nav-item.active{background:transparent;border-color:var(--nc-bone)}
-  header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-}
-/* Phone bottom bar: Gatherings, Cards and Settings along the foot, labelled.
-   The draft bar and the page end rise above it by the bar's height. */
+/* Phone header: one slim line. Brand, section tabs (scroll sideways, the open
+   one scrolled into view), the print button and the settings gear. No bottom nav:
+   the builder's summary band is the only thing fixed to the foot. */
 @media screen and (max-width:860px){
-  :root{--nc-botbar-h:calc(56px + env(safe-area-inset-bottom))}
-  header.app{grid-template-areas:"brand print"}
-  nav.tabs,.nav-settings-btn{
-    position:fixed;bottom:0;z-index:20;box-sizing:border-box;height:var(--nc-botbar-h);margin:0;
-    padding-bottom:env(safe-area-inset-bottom);background:var(--nc-raised);border-top:1px solid var(--nc-line);
+  header.app{
+    position:sticky;top:0;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s2);
+    padding:0 var(--s2) 0 var(--s3);min-height:44px;box-sizing:border-box;
   }
-  nav.tabs{left:0;right:33.4%;justify-content:space-around;gap:0}
-  nav.tabs .nav-item{flex:1 1 0;justify-content:center;min-width:0}
-  nav.tabs a.nav-dest{flex:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:var(--fs-m)}
-  .nav-settings-btn{right:0;width:33.4%;border-radius:0;border-width:1px 0 0;padding:0 var(--s2) env(safe-area-inset-bottom)}
-  .nav-settings-btn #nav-settings-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-  /* Ruled strip: hairline top rule, vertical dividers, square cells. */
-  nav.tabs .nav-item{border-radius:0;border-width:0 0 0 1px;border-color:var(--nc-line)}
-  nav.tabs .nav-item:first-child{border-left-width:0}
-  nav.tabs .nav-item.active{border-color:var(--nc-bone)}
-  nav.tabs .nav-item:not(.active):hover{border-color:var(--nc-line)}
-  .nav-settings-btn{border-width:1px 0 0 1px;border-color:var(--nc-line);border-radius:0}
-  main{padding-bottom:calc(var(--nc-botbar-h) + 16px)}
-  footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + 24px)}
-  html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 24px)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-botbar-h) + var(--nc-stack-h,0px) + 12px);left:12px;right:12px;transform:none;max-width:none}
-  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-botbar-h) + var(--nc-bar-h,0px) + 16px)}
+  header.app h1{font-size:var(--fs-xl);flex:none}
+  header.app .spacer{display:none}
+  nav.tabs{
+    flex:1 1 auto;min-width:0;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    scroll-snap-type:x proximity;overscroll-behavior-x:contain;
+  }
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs .nav-item{flex:none;scroll-snap-align:start;min-height:44px;border-width:0}
+  nav.tabs a.nav-dest{padding:0 var(--s2);min-height:44px}
+  header.app button.print-btn{flex:none;min-height:44px;padding:0 var(--s2)}
+  .hdr-sum{flex:none}
+  .nav-settings-btn{flex:none;position:static;width:44px;height:44px;padding:0;border-width:1px}
+  .nav-settings-btn #nav-settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 
 /* Play view: tally of turn, HP, AP and activated models. Palette variables only. */
@@ -1389,6 +1362,8 @@
   .bd-gsheet fieldset{border:0;margin:0;padding:0;min-width:0}
   .bd-gsheet legend{padding:0 0 var(--s2);font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
   .bd-gsheet .bd-fields{display:flex;flex-direction:column;gap:var(--s2)}
+  .bd-gsheet .bd-gfield{flex:none}
+  .bd-gsheet .bd-gfield input{min-height:var(--nc-target);padding:var(--s2) var(--s3);font:inherit;font-size:var(--fs-m)}
   .bd-gsheet .bd-lair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
   .bd-gsheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
   .bd-gsheet-actions button.link,.bd-gsheet .bd-hint button.link{min-height:44px;padding:0 var(--s1)}
@@ -1467,7 +1442,6 @@
   .bd-ghead .bd-t-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .bd-ghead .bd-t-short{display:inline}
   .bd-ghead .bd-brk{display:block;flex:1 1 100%;height:0;margin:0}
-  header.app{padding-block:var(--s2)}
   main{padding-top:var(--s1)}
   .bd-views{margin-bottom:var(--s1)}
   .bd-ghead.compact{margin-bottom:var(--s2)}
@@ -1488,4 +1462,984 @@
   .bd-model-fold.folded .bd-fold-stat{flex:1;min-width:0;padding-inline:0}
   .bd-model-fold.folded .bd-fold-stat i{font:normal 400 9px/1.3 'Alegreya SC',Georgia,serif;letter-spacing:0;white-space:nowrap;max-width:100%;overflow:hidden}
   .bd-model-fold.folded .bd-fold-stats{grid-auto-columns:minmax(0,1fr)}
+}
+
+/* ==== Epitaph (docs/design-system/EPITAPH.md) ======================================
+ * The component language: cut-corner plaques on cool stone, one line weight, no
+ * curves, no shadows, one filled action. Screen only.
+ *
+ * A plaque is drawn by the element's own background: four corner triangles, four
+ * edges and two face bands, so it needs no pseudo-element, never clips a child
+ * (menus, popups) and keeps the focus ring. This layer owns `background` and
+ * `border` on every plaque (!important); a component changes its look only with
+ *   --ep-line  the line colour        --ep-face  the face colour
+ *   --ep-b     the line weight        --ep-c     the cut corner
+ * To add a component: put its selector in the defaults and in the plaque list
+ * below, or give the element the class `ep-plaque`. */
+@media screen {
+  :root{--ep-w:1.5px;--ep-w1:1px;--ep-b:var(--ep-w);--ep-b-strong:2.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px;--ep-c-tab:10px}
+
+  /* Defaults (no specificity, so any rule may override them). Every plaque sets
+     all four, so a chip inside a card never inherits the card's corner. */
+  :where(.ep-plaque,
+    button.primary,button.secondary,header.app button.print-btn,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.lib-more > summary,
+    .nc-toast,.nc-update){
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
+  }
+  :where(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
+    .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-select-trigger,select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
+    --ep-line:var(--nc-line);--ep-face:var(--nc-control-bg);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
+  }
+  :where(.bd-tag,.bd-choice,.wb-chip,.bd-picker-chips button){
+    --ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:var(--ep-w1);--ep-c:var(--ep-c-chip);
+  }
+  :where(.nc-toast,.nc-update){--ep-face:var(--nc-surface)}
+  :where(#bd-body .bd-model){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card)}
+  :where(.bd-stats,.bd-fold-strip,.bd-play-stats){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip)}
+  :where(.bd-affinity-option span){--ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:var(--ep-w1);--ep-c:var(--ep-c-chip)}
+  :where(.bd-cov-choice){--ep-line:var(--nc-line);--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl)}
+
+  /* The plaque. */
+  html :is(.ep-plaque,
+    button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.lib-more > summary,
+    .nc-toast,.nc-update,
+    #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
+    .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-select-trigger,
+    .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button,
+    #bd-body .bd-model,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
+    .bd-play-row,.bd-play-mana,button.bd-play-set,dialog.bd-play-dialog,
+    button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin,
+    .bd-affinity-control:not(.bd-affinity-forced) .bd-affinity-option span){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  /* Native selects: the same plaque with the chevron as the top layer. */
+  html :is(select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      var(--nc-chevron) right 14px center/16px 16px no-repeat,
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+
+  /* Buttons by weight (C1). Primary is the one filled plaque. */
+  html :is(button.primary,header.app button.print-btn:not(.quiet)){--ep-line:var(--nc-primary);--ep-face:var(--nc-primary);color:var(--nc-on-primary)}
+  html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step){color:var(--nc-bone)}
+  html :is(#bd-body,body) button.secondary.danger{--ep-line:var(--nc-error);color:var(--nc-error)}
+  /* A destructive dialog's confirm is the one other filled button (C1). */
+  html .nc-dialog-actions button.danger{--ep-line:var(--nc-error);--ep-face:var(--nc-error);color:var(--nc-on-primary)}
+  html :is(button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,#bd-body .bd-add-btn,#bd-body button.bd-step):is(:disabled,[aria-disabled="true"]){
+    --ep-line:var(--nc-line-soft);--ep-face:transparent;color:var(--nc-disabled);opacity:1;
+  }
+  @media (hover:hover){
+    html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.lib-more > summary,.nc-select-trigger,
+      .bd-picker-chips button,.bd-model:has(.bd-model-fold.folded),.bd-cov-choice):not(:disabled,[aria-disabled="true"]):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
+    html button.secondary.danger:not(:disabled):hover{color:var(--nc-error)}
+    html :is(button.primary,header.app button.print-btn:not(.quiet)):not(:disabled,[aria-disabled="true"]):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  }
+  #bd-body .bd-add-btn{font-family:'Alegreya SC',Georgia,serif;font-weight:700}
+
+  /* Fields: a stone line at rest, ink and heavier with focus; the 2px ring stays. */
+  html :is(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
+    .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select):focus,
+  html .nc-select.is-open .nc-select-trigger,html .nc-select-trigger:focus{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong)}
+  html :is(input,select,textarea,.nc-select-trigger)[aria-invalid="true"]{--ep-line:var(--nc-error)}
+  html .nc-select-trigger[aria-disabled="true"]{--ep-line:var(--nc-line-soft);--ep-face:transparent}
+  /* Popups and menus are panels, not plaques: a 1px ink line, no corner. */
+  html :is(.nc-select-pop,.bd-menu-panel,.bd-share-menu,.lib-more-panel){border:1px solid var(--nc-bone)}
+
+  /* Chips: soft line at rest; chosen = ink line and bold words, never a fill. */
+  html :is(.bd-tag,.bd-choice,.wb-chip){color:var(--nc-bone)}
+  html .wb-chip.good{--ep-line:var(--nc-success);color:var(--nc-success)}
+  html .wb-chip.over{--ep-line:var(--nc-error);color:var(--nc-error)}
+  html .wb-chip.accent{--ep-line:var(--nc-bone)}
+
+  /* Toast and update notice: a plaque with ink words; the action is quiet. */
+  html :is(.nc-toast,.nc-update){color:var(--nc-bone)}
+  html .nc-toast button{background:transparent;border:0;font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;text-decoration:underline;text-underline-offset:4px}
+
+  /* Section nav (C8 level 1) stands on the header's ink rule. */
+  html header.app{border-bottom:var(--ep-b) solid var(--nc-bone)}
+  html header.app nav.tabs .nav-item{min-height:var(--nc-target)}
+  @media (min-width:861px){
+    html header.app{padding-top:0;padding-bottom:0;min-height:64px;align-items:center}
+    html header.app nav.tabs{align-self:flex-end;align-items:flex-end;gap:var(--s1)}
+    html header.app nav.tabs .nav-item{min-height:48px;padding:0 var(--s2)}
+    html header.app nav.tabs a.nav-count{border-color:var(--nc-line-soft)}
+  }
+  @media (max-width:860px){
+    html header.app nav.tabs{align-self:stretch;align-items:flex-end}
+    html header.app nav.tabs .nav-item{min-height:40px;padding:0 var(--s1)}
+  }
+
+  /* Old shapes this layer replaces: no 2 px rules, no double rules, no dashes. */
+  .bd-panel{border-top-width:1px}
+  .bd-wizard{border-width:1px}
+  .bd-warn,.bd-sum{border-top-width:var(--ep-b)}
+  .empty-msg{border-style:solid;border-color:var(--nc-line-soft)}
+}
+
+/* ==== Epitaph: the Builder (Gathering view) =========================================
+ * Layout after Sword Weirdos (CLARITY-RULES L1-L11): one 72rem sheet with soft side
+ * rules; the gathering head; folded models as rows in two columns; the open model
+ * spans the sheet as a card (name, type, cost, stats) at the left and its lists at
+ * the right; "Add a model" after the last row; the totals band fixed at the foot.
+ * Phones keep one column. Dressed in Epitaph: plaques, centred names, no curves. */
+@media screen {
+  /* The sheet. */
+  @media (min-width:861px){
+    .tab[data-tab="builder"]{box-sizing:border-box;border-inline:1px solid var(--nc-line-soft);padding-inline:var(--s6)}
+    main:has(> section.tab.active[data-tab="builder"]){padding-top:0}
+    .tab[data-tab="builder"] > *:first-child{padding-top:var(--s4)}
+  }
+
+  /* The gathering head: name in blackletter, the summary line under it, one soft rule. */
+  html .bd-ghead,html .bd-ghead.compact{border:0;border-bottom:1px solid var(--nc-line-soft);padding:var(--s3) 0;margin:0 0 var(--s3)}
+  #bd-body .bd-ghead input.bd-gname{font-size:var(--fs-title)}
+  html #bd-body :is(input.bd-gname,input.bd-model-name){--ep-line:transparent;--ep-face:transparent}
+  @media (hover:hover){html #bd-body :is(input.bd-gname,input.bd-model-name):hover{--ep-line:var(--nc-line-soft)}}
+  html #bd-body :is(input.bd-gname,input.bd-model-name):focus{--ep-line:var(--nc-bone);--ep-face:var(--nc-control-bg);--ep-b:var(--ep-b-strong)}
+
+  /* Models: wide, two columns of folded rows; the open one spans the sheet. */
+  @media (min-width:861px){
+    .bd-layout{display:block}
+    .bd-layout .bd-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s5);align-items:start}
+    .bd-layout .bd-main > :not(.bd-model){grid-column:1 / -1}
+    .bd-layout .bd-main > .bd-model{margin:0}
+    .bd-layout .bd-main > .bd-model:not(:has(.bd-model-fold.folded)){grid-column:1 / -1}
+    /* The models list is the rows themselves: no rail. Add a model follows the rows. */
+    html body .bd-side{position:static;max-height:none;overflow:visible;border:0;padding:0;margin-top:var(--s3)}
+    .bd-side :is(.bd-nav-title,.bd-nav-list){display:none}
+    .bd-side .bd-add-model{border:0;padding:0;margin:0;max-width:23rem}
+  }
+
+  /* A model: a plaque. Folded, one row (at most 88 px, L6); hover thickens the line. */
+  #bd-body .bd-model{padding:var(--s3) var(--s4)}
+  #bd-body .bd-model:has(.bd-model-fold.folded){padding:var(--s1) var(--s3) var(--s2)}
+  .bd-model-fold.folded .bd-fold-text{line-height:1.1}
+  .bd-model-fold.folded .bd-fold-name{font-size:var(--fs-xl)}
+  .bd-model-fold.folded .bd-fold-cost{display:inline-flex;align-items:baseline;gap:var(--s1);padding:0;border:0;background:none;color:var(--nc-secondary)}
+  html .bd-model-fold.folded .bd-fold-cost b{color:var(--nc-bone)}
+
+  /* The open model: the card (head and stats) at the left, its lists at the right. */
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-head{
+    display:grid;grid-template-columns:var(--nc-target) minmax(0,1fr) var(--nc-target);
+    grid-template-areas:"fold title menu" ". cost .";align-items:start;gap:0 var(--s2);text-align:center;
+  }
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-fold{grid-area:fold}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title{grid-area:title;min-width:0;
+    display:grid;grid-template-columns:minmax(var(--s3),1fr) auto minmax(var(--s3),1fr);align-items:center;gap:0 var(--s2)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::before,
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::after{content:"";grid-row:1;width:min(100%,2rem);border-top:1px solid var(--nc-bone)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::before{grid-column:1;justify-self:end}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::after{grid-column:3;justify-self:start}
+  #bd-body .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-head input[type=text].bd-model-name{
+    grid-column:2;grid-row:1;width:auto;min-width:6ch;max-width:100%;field-sizing:content;text-align:center}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-type{grid-column:1 / -1;justify-content:center;margin-top:var(--s2)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-cost{grid-area:cost;text-align:center;padding-top:var(--s2)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-cost-sum{margin-inline:auto}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-menu{grid-area:menu;margin:0}
+  @media (min-width:861px){
+    #bd-body .bd-model:not(:has(.bd-model-fold.folded)){display:grid;grid-template-columns:minmax(0,23rem) minmax(0,1fr);gap:0 var(--s5);align-items:start}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-head{grid-column:1}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-body{display:contents}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-body > *{grid-column:1}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-body > .bd-lists{grid-column:2;grid-row:1 / span 8;margin:0}
+  }
+
+
+  /* Lists: a centred small-caps heading on a soft rule (L7). */
+  #bd-body .bd-model .bd-list h4{display:flex;align-items:center;gap:var(--s2)}
+  #bd-body .bd-model .bd-list h4::before,#bd-body .bd-model .bd-list h4::after{content:"";flex:1 1 0;border-top:1px solid var(--nc-line-soft)}
+  #bd-body .bd-list h4 .bd-fold{width:auto;flex:none;justify-content:center;font-family:'Alegreya SC',Georgia,serif;font-size:var(--fs-l)}
+  #bd-body .bd-model .bd-list.empty{flex-direction:column;align-items:stretch}
+  #bd-body .bd-model .bd-list.empty .bd-list-body{justify-content:center}
+
+  /* Keyword choice: cut-corner chips; the chosen one has an ink line and bold words. */
+  .bd-affinity-control{gap:var(--s1)}
+  .bd-affinity-option span{margin-left:0;color:var(--nc-secondary)}
+
+  /* First visit: covenant choices are plaques; the chosen one has a heavier ink line. */
+  .bd-cov-choice{color:var(--nc-bone)}
+
+  /* The totals band: a plaque; cells are a figure over its label. */
+  .bd-bar{color:var(--nc-secondary)}
+  .bd-bar .bd-meter{background:var(--nc-line-soft)}
+}
+
+/* ==== Epitaph: the stat strip ========================================================
+ * One look for stats everywhere (open card, folded row, Play): a cut-corner strip
+ * with an ink band of small-caps labels over bold lining figures, cells divided by
+ * hairlines, like the printed card's stat row and Sword Weirdos' ruled strip.
+ * The strip is clipped to its own cut corners so the ink band follows them.
+ * Folded rows: the five stats and the cost are one strip of fixed columns, so the
+ * strips line up as a table down the list (the showpiece). No curves, no fills
+ * beyond the label band (it is a heading, not a state or an action). */
+@media screen {
+  :root{--ep-band-h:18px}
+  html :is(.bd-stats,.bd-fold-strip,.bd-play-stats){
+    clip-path:polygon(var(--ep-c) 0,calc(100% - var(--ep-c)) 0,100% var(--ep-c),100% calc(100% - var(--ep-c)),calc(100% - var(--ep-c)) 100%,var(--ep-c) 100%,0 calc(100% - var(--ep-c)),0 var(--ep-c));
+  }
+
+  /* Open card: one column per stat, its label band on top; 4 + 3 for a leader. */
+  html #bd-body .bd-stats,html .bd-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:var(--s3) 0;padding:var(--ep-b);text-align:center}
+  html .bd-stats:has(> :nth-child(6)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  html .bd-stats > .bd-stat:nth-child(7):last-child{grid-column:span 2}
+  html .bd-stats .bd-stat{display:flex;flex-direction:column;margin:0;padding:0;border:0;background:none}
+  html .bd-stats .bd-stat + .bd-stat{border-left:1px solid var(--nc-line-soft)}
+  html .bd-stats .bd-stat:nth-child(5) ~ .bd-stat{border-top:1px solid var(--nc-line-soft)}
+  html .bd-stats:not(:has(> :nth-child(6))) .bd-stat{border-top:0}
+  html .bd-stats:has(> :nth-child(6)) .bd-stat:nth-child(5){border-left:0}
+  html #bd-body .bd-stats dt,html .bd-stats dt{
+    display:flex;align-items:center;justify-content:center;min-height:var(--ep-band-h);padding:1px var(--s1);
+    background:var(--nc-bone);color:var(--nc-on-primary);font:700 var(--fs-xs)/1.1 'Alegreya SC',Georgia,serif;letter-spacing:.02em;white-space:nowrap;
+  }
+  html .bd-stats .bd-stat + .bd-stat dt{border-left:1px solid var(--nc-line)}
+  html .bd-stats dt .bd-stat-term{color:inherit;text-decoration-color:currentColor;position:relative;min-height:0 !important;min-width:0 !important;padding:0;background:none;border:0;font:inherit}
+  html .bd-stats dt .bd-stat-term::after{content:"";position:absolute;inset:-13px -6px}
+  html .bd-stats dt .bd-stat-term:focus-visible{outline:2px solid var(--nc-on-primary);outline-offset:-3px}
+  html #bd-body .bd-stats dd,html .bd-stats dd{margin:0;padding:var(--s1) 2px var(--s1);color:var(--nc-bone);font:700 var(--fs-2xl)/1.15 'Alegreya',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+
+  /* Folded row: name line, then the strip (five stats and the cost) in fixed columns. */
+  .bd-model-fold.folded .bd-fold-text{flex:1 1 calc(100% - 4rem);min-width:0}
+  html .bd-fold-strip{
+    flex:1 1 100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(5.5rem,auto);
+    grid-template-rows:var(--ep-band-h) auto;grid-auto-flow:column;padding:var(--ep-b);margin-top:0;text-align:center;
+  }
+  html .bd-fold-strip .bd-fold-stats{display:contents;border:0}
+  html .bd-fold-strip .bd-fold-stat{display:contents}
+  html .bd-fold-strip .bd-fold-stat i{
+    display:flex;align-items:center;justify-content:center;padding:0 2px;background:var(--nc-bone);color:var(--nc-on-primary);
+    font:normal 700 var(--fs-xs)/1 'Alegreya SC',Georgia,serif;letter-spacing:0;white-space:nowrap;overflow:hidden;
+  }
+  html .bd-fold-strip .bd-fold-stat:not(:first-child) i{border-left:1px solid var(--nc-line)}
+  html .bd-fold-strip .bd-fold-stat b{display:block;padding:1px 2px 2px;font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+  html .bd-fold-strip .bd-fold-stat:not(:first-child) b{border-left:1px solid var(--nc-line-soft)}
+  html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost{
+    grid-row:1 / 3;display:flex;flex-direction:row;justify-content:center;align-items:flex-end;gap:var(--s1);margin:0;padding:0 var(--s2) 3px;
+    border-left:var(--ep-b) solid var(--nc-bone);
+    background:linear-gradient(var(--nc-bone) 0 0) top/100% var(--ep-band-h) no-repeat;
+    color:var(--nc-secondary);font-size:var(--fs-s);line-height:1.1;white-space:nowrap;
+  }
+  html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost b{font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone)}
+  @media (max-width:860px){
+    html .bd-fold-strip{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(4.5rem,auto)}
+    html .bd-fold-strip .bd-fold-stat i{font:normal 700 11px/1 'Alegreya SC',Georgia,serif}
+    html .bd-model-fold.folded .bd-fold-strip{order:3}
+    html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost{margin:0}
+  }
+
+  /* Play: the same strip. */
+  html .bd-play-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:var(--ep-band-h) auto;grid-auto-flow:column;padding:var(--ep-b);border:0}
+  html .bd-play-stats .bd-play-stat{display:contents}
+  html .bd-play-stats .bd-play-stat i{display:flex;align-items:center;justify-content:center;background:var(--nc-bone);color:var(--nc-on-primary);
+    font:normal 700 var(--fs-xs)/1 'Alegreya SC',Georgia,serif;white-space:nowrap;overflow:hidden;max-width:none}
+  html .bd-play-stats .bd-play-stat:not(:first-child) i{border-left:1px solid var(--nc-line)}
+  html .bd-play-stats .bd-play-stat b{display:block;text-align:center;padding:2px 2px 3px;font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone)}
+  html .bd-play-stats .bd-play-stat:not(:first-child) b{border-left:1px solid var(--nc-line-soft)}
+}
+
+/* ==== Epitaph: one button size (EPITAPH.md, "Buttons in a row") ======================
+ * Every text button, whatever its weight, is the same box: 44 px high, the same
+ * padding, Alegreya SC 700 at --fs-s, its words centred on one baseline. Icon-only
+ * buttons are 44 x 44. So buttons that share a row always line up. This layer owns
+ * those properties (!important); a row never mixes sizes. */
+@media screen {
+  html :is(button.primary,button.secondary:not(.bd-views button):not(.bd-picker-chips button),button.quiet,
+    header.app button.print-btn,.lib-more > summary,#bd-body .bd-add-btn,.nav-settings-btn){
+    box-sizing:border-box !important;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+    min-height:var(--nc-target) !important;padding:0 var(--s4) !important;
+    font-family:'Alegreya SC',Georgia,serif !important;font-size:var(--fs-s) !important;font-weight:700 !important;line-height:1.2 !important;
+    vertical-align:middle;white-space:nowrap;
+  }
+  /* Icon-only: a 44 px square. */
+  html :is(.bd-menu-btn,.bd-more > summary,.bd-ghead #bd-new:empty,button.quiet:has(> .nc-icon:only-child)){
+    min-width:var(--nc-target) !important;padding:0 var(--s3) !important;
+  }
+  @media (max-width:860px){
+    html .bd-ghead :is(.bd-gedit,#bd-new){min-width:var(--nc-target) !important;padding:0 !important}
+    html .nav-settings-btn{padding:0 !important}
+  }
+}
+
+@media screen {
+  /* Fixes found in Chrome (Epitaph pass). */
+  html #bd-body .bd-stats:has(> :nth-child(6)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  html #bd-body .bd-ghead.compact input.bd-gname{font-size:var(--fs-title)}
+  html header.app button.print-btn{gap:0}
+}
+
+/* ==== Epitaph: icon buttons and toggles ==============================================
+ * Icon-only buttons (the open card's fold chevron, the ⋯ menus, a list row's remove,
+ * close, pin): a 44 px square plaque whose line is invisible at rest; hover shows a
+ * stone line, an open menu or a pinned row an ink line; disabled words go grey.
+ * Text toggles (a list heading, Expand all, Settings) are quiet words: no box, the
+ * underline on hover and focus. Same 44 px height as the text buttons beside them. */
+@media screen {
+  :where(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin){
+    --ep-line:transparent;--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
+  }
+  html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:var(--nc-target) !important;min-height:var(--nc-target) !important;padding:0 !important;color:var(--nc-secondary);
+  }
+  @media (hover:hover){
+    html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin):not(:disabled):hover{--ep-line:var(--nc-line);color:var(--nc-bone)}
+    html :is(.bd-item > button:not(.bd-term),.bd-src button)[data-act$="remove"]:hover,html .bd-item > button:not(.bd-term)[title]:hover{color:var(--nc-error)}
+  }
+  html :is(.bd-menu-btn[aria-expanded="true"],.bd-pk-pin[aria-pressed="true"]){--ep-line:var(--nc-bone);color:var(--nc-bone)}
+  html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.settings-close,.bd-picker-x,.bd-pk-pin):disabled{color:var(--nc-disabled)}
+
+  /* Text toggles: quiet words. */
+  html button.bd-fold{background:transparent;border-color:transparent}
+  @media (hover:hover){
+    html button.bd-fold:hover{background:transparent;border-color:transparent}
+    html #bd-body .bd-list h4 .bd-fold:hover .bd-fold-text,html .bd-ghead .bd-foldall:hover span{text-decoration:underline;text-underline-offset:4px}
+    html .bd-model-fold.folded:hover{background:transparent}
+    html .nav-settings-btn:hover{background:transparent;border-color:transparent;color:var(--nc-bone)}
+    html .nav-settings-btn:hover #nav-settings-label{text-decoration:underline;text-underline-offset:4px}
+  }
+  html .nav-settings-btn{border-color:transparent}
+
+  /* Mana steppers: a small secondary plaque each; the disabled end goes soft. */
+  html #bd-body button.bd-step{color:var(--nc-bone)}
+  html #bd-body button.bd-step[aria-disabled="true"]{opacity:1;--ep-line:var(--nc-line-soft);color:var(--nc-disabled)}
+}
+
+/* ==== Epitaph: the header =============================================================
+ * Wide: brand, the section tabs on the rule, then Settings and Print (icon and words).
+ * Phone (after Sword Weirdos' slim masthead): one 52 px line, brand, the two section
+ * tabs on the rule, then two 44 px icon buttons (Settings, Print), even sizes, no
+ * scroll strip at 360 px and up. Print's words stay for screen readers. */
+@media screen {
+  html header.app button.print-btn .nav-ico .nc-icon,html .nav-settings-btn .nav-ico .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
+  html header.app button.print-btn{gap:var(--s2) !important}
+  @media (max-width:860px){
+    html header.app{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s1);min-height:52px;padding:0 var(--s2) 0 var(--s3)}
+    html header.app h1{font-size:var(--fs-xl);flex:none;margin-right:var(--s1)}
+    html header.app nav.tabs{flex:1 1 auto;min-width:0;align-self:stretch;align-items:flex-end;gap:0;overflow-x:auto}
+    html body header.app nav.tabs .nav-item{min-height:44px;padding:0 var(--s1);font-size:var(--fs-m)}
+    html body header.app nav.tabs a.nav-dest{padding:0 var(--s1);font-size:var(--fs-m);min-height:44px}
+    html header.app nav.tabs a.nav-count{margin-left:-10px;min-width:36px}
+    html header.app h1{margin-right:0}
+    html header.app :is(button.print-btn,.nav-settings-btn){flex:none;width:var(--nc-target);min-width:var(--nc-target) !important;height:var(--nc-target);padding:0 !important}
+    html header.app button.print-btn .pb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    /* Head: icons for Edit and New gathering, like the ⋯ beside them. */
+    html .bd-ghead #bd-new{font-size:0 !important}
+    html:root .bd-views:not(.nav-local){margin-bottom:var(--s2)}
+    html .bd-ghead,html .bd-ghead.compact{padding:var(--s2) 0;margin-bottom:var(--s2)}
+  }
+}
+
+@media screen {
+  /* `hidden` always wins over the one-size button rule. */
+  html :is(button,summary,a)[hidden]{display:none !important}
+}
+
+/* Paper on the desk (screen only): a white page or sheet reads as a physical
+ * object on the darker desk band, with an ink hairline edge and no shadow. */
+@media screen{
+  .sheet,.wb-page,.cl-page{box-shadow:none;outline:1px solid var(--nc-line);outline-offset:0}
+  .sheets-wrap .sheet:last-child,.wb-pages .wb-page:last-child{margin-bottom:0}
+}
+
+/* ==== Epitaph: Play ==================================================================
+ * Rows and the mana panel are card plaques (ink line, plaque face); the stat strip is
+ * the shared strip above. Counters are small secondary plaques with a 44 px square; the
+ * HP number opens the number dialog and is a quiet plaque. Activated is a state: ink
+ * line, thick, bold words, never a fill. Nothing fades (4.5:1 text); a shattered model
+ * is struck through and tagged. Rule chips are ink words, underlined, between tone
+ * hairlines. Scoped to .bd-play-*. */
+@media screen {
+  :where(.bd-play-row,.bd-play-mana,dialog.bd-play-dialog){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card)}
+  :where(button.bd-play-set){--ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl)}
+  html :is(.bd-play-row,.bd-play-mana){padding:var(--s4);gap:var(--s3);margin:0}
+  html .bd-play-mana{margin:0 0 var(--s3)}
+  html .bd-play-row.done{opacity:1}
+  html .bd-play-row.reserve{--ep-line:var(--nc-line)}
+  @media (hover:hover){html .bd-play-row:hover{--ep-b:var(--ep-b-strong)}}
+  html .bd-play-head{align-items:flex-start}
+  html .bd-play-id{flex:1 1 auto;text-align:left}
+  html .bd-play-name{font:400 var(--fs-xl)/1.15 'JSL Blackletter','Alegreya',Georgia,serif;color:var(--nc-bone)}
+  html .bd-play-mana > .bd-play-name{text-align:center}
+  html .bd-play-tag{font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-error)}
+  html .bd-play-kw{color:var(--nc-secondary);font-size:var(--fs-s)}
+  html .bd-play-count{color:var(--nc-secondary);font-size:var(--fs-s)}
+  html .bd-play-turn{font:400 var(--fs-xl)/1.15 'JSL Blackletter','Alegreya',Georgia,serif}
+  html .bd-play-bar{gap:var(--s2) var(--s3)}
+  /* Buttons: 44 px squares for the counters, the shared 44 px text size in the bar. */
+  html .bd-play-ctl .bd-play-btn{min-width:var(--nc-target) !important;padding:0 !important;font-size:var(--fs-l) !important}
+  html .bd-play-head .bd-play-btn,html .bd-play-bar .bd-play-btn{min-width:var(--nc-target)}
+  html .bd-play-btn[aria-pressed="true"]{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong);color:var(--nc-bone);position:relative}
+  html .bd-play-btn[aria-pressed="false"]{--ep-line:var(--nc-line)}
+  html .bd-play-btn[aria-pressed="true"]::before{content:"\2713";margin-right:var(--s1)}
+  html .bd-play-btn:disabled{--ep-line:var(--nc-line-soft);color:var(--nc-disabled)}
+  html button.bd-play-set{display:inline-flex;align-items:baseline;justify-content:center;min-width:3.4em;padding:0 var(--s2);color:var(--nc-bone)}
+  html .bd-play-val{font:700 var(--fs-xl)/1.2 'Alegreya',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--nc-bone)}
+  html .bd-play-of{color:var(--nc-secondary);font-size:var(--fs-s)}
+  html .bd-play-lbl{font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary)}
+  html .bd-play-ctl{gap:var(--s2)}
+  /* Phone: nothing wider than the screen. Grid children shrink, the head
+     wraps, and the paired controls drop to one column when they don't fit. */
+  @media (max-width:860px){
+    html .bd-play-row>*,html .bd-play-mana>*{min-width:0}
+    html .bd-play-head{flex-wrap:wrap}
+    html .bd-play-head .bd-play-btn{flex:0 0 auto;padding:0 var(--s3)}
+    html .bd-play-ctls{grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr))}
+    html .bd-play-mana{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))}
+    html .bd-play-ctl{flex-wrap:nowrap}
+    html .bd-play-mana .bd-play-ctl{flex-wrap:wrap}
+  }
+  /* Gear: centred Alegreya SC heading, tone hairlines, ink words. */
+  html .bd-play-grp h4{font:700 var(--fs-s)/1.3 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);text-align:center;
+    display:flex;align-items:center;gap:var(--s2)}
+  html .bd-play-grp h4::before,html .bd-play-grp h4::after{content:"";flex:1;height:1px;background:var(--nc-line-soft)}
+  html .bd-play-item{border-top:1px solid var(--nc-line-soft);min-height:var(--nc-target)}
+  html .bd-play-items > .bd-play-item:first-child{border-top:0}
+  html .bd-play-iname{color:var(--nc-bone);font-size:var(--fs-m)}
+  html button.bd-play-iname{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;
+    text-decoration:underline;text-decoration-color:var(--nc-line-soft);text-underline-offset:4px;min-height:var(--nc-target)}
+  @media (hover:hover){html button.bd-play-iname:hover{text-decoration-color:var(--nc-bone)}}
+  html .bd-play-item.has-rule.open button.bd-play-iname{font-weight:700;text-decoration-color:var(--nc-bone)}
+  html .bd-play-item .bd-rule{color:var(--nc-secondary);padding:0 0 var(--s2)}
+  html .bd-play-n{font-weight:700;color:var(--nc-bone)}
+  /* The HP number dialog. */
+  html dialog.bd-play-dialog{padding:var(--s5) var(--s5) var(--s4)}
+  html dialog.bd-play-dialog p{text-align:center;font:400 var(--fs-xl)/1.2 'JSL Blackletter','Alegreya',Georgia,serif}
+  html dialog.bd-play-dialog .nc-dialog-input{text-align:center;font:700 var(--fs-xl)/1.2 'Alegreya',Georgia,serif}
+  html dialog.bd-play-dialog .nc-dialog-actions{justify-content:center}
+  html dialog.bd-play-dialog .nc-dialog-actions button{flex:1 1 0;max-width:10rem}
+
+/* ==== Epitaph: the Campaign view =====================================================
+ * Same sheet and head as the Builder. Wide: the sections stand in two columns
+ * (ledger and treasury left, stash and log right), the lead, notices and the
+ * after-battle wizard span both. Phones: one column. Each section is a plaque with
+ * the card corner and a centred Alegreya SC heading; steps are numbered words on a
+ * rule; no fills, no curves, no dashes. Scoped to the campaign selectors. */
+@media screen {
+  :where(:is(.bd-campaign,.bd-col) > .bd-fold,:is(.bd-campaign,.bd-col) > .bd-panel,:is(.bd-campaign,.bd-col) > .bd-notice,
+    .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard,.bd-campaign .bd-fielded){
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
+  }
+  :where(.bd-campaign .bd-upgrade,.bd-campaign .bd-fielded){--ep-line:var(--nc-line);--ep-c:var(--ep-c-ctl)}
+  :where(:is(.bd-campaign,.bd-col) > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
+  html :is(:is(.bd-campaign,.bd-col) > .bd-fold,:is(.bd-campaign,.bd-col) > .bd-panel,:is(.bd-campaign,.bd-col) > .bd-notice,
+    .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  /* The wizard's own panels (ambitions, upgrades inside a step) stay flat on its face. */
+  html .bd-wizard .bd-panel{background:none !important;border:0 !important;border-top:1px solid var(--nc-line-soft) !important;padding-inline:0}
+  html .bd-wizard .bd-fold{background:none;border:0;border-top:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-callout{padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+  html :is(.bd-campaign,.bd-col) > .bd-notice{padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
+  html .bd-campaign .bd-fielded{padding:var(--s2) var(--s3);max-width:none}
+  html .bd-campaign .bd-fielded{background:none !important}
+
+  /* Sections: a centred inscription between the chevron and the meta. */
+  html :is(.bd-campaign,.bd-col) > .bd-fold{padding:var(--s1) 0}
+  html :is(.bd-campaign,.bd-col) > .bd-fold > summary{padding:var(--s2) var(--s4);align-items:center;min-height:var(--nc-target)}
+  html :is(.bd-campaign,.bd-col) > .bd-fold > summary h3{flex:1;text-align:center;font:700 var(--fs-xl) 'Alegreya SC',Georgia,serif;letter-spacing:.035em}
+  html :is(.bd-campaign,.bd-col) > .bd-fold .bd-fold-meta{color:var(--nc-secondary)}
+  html :is(.bd-campaign,.bd-col) > .bd-fold .bd-fold-body{padding:0 var(--s4) var(--s4)}
+  html :is(.bd-campaign,.bd-col) > .bd-panel{padding:var(--s4)}
+  html :is(.bd-campaign,.bd-col) > .bd-panel > h3{text-align:center}
+  html .bd-campaign :is(.bd-fold-body,.bd-panel) h4{
+    display:flex;align-items:center;gap:var(--s2);justify-content:center;text-align:center;color:var(--nc-secondary);
+  }
+  html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::before,
+  html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::after{content:"";flex:0 1 2.5rem;height:1px;background:var(--nc-line-soft)}
+  @media (hover:hover){html :is(.bd-campaign,.bd-col) > .bd-fold > summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+
+  /* The lead (After the battle): words and a line, one filled action stays Start/Next. */
+  html :is(.bd-campaign,.bd-col) > .bd-lead{padding:var(--s1) 0 var(--s3);border-bottom:1px solid var(--nc-line-soft);margin-bottom:var(--s3)}
+  html :is(.bd-campaign,.bd-col) > .bd-lead p{color:var(--nc-secondary)}
+
+  /* Rows: stone rules, solid. */
+  html .bd-campaign .bd-amb{border-bottom:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-table th{color:var(--nc-secondary);border-bottom:1px solid var(--nc-line)}
+  html .bd-campaign .bd-table td{border-bottom:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-tx-row td{border-bottom-style:solid}
+  html .bd-campaign .bd-field-row{border-bottom:1px solid var(--nc-line-soft)}
+  html .bd-campaign .bd-field-row:last-child{border-bottom:0}
+  html .bd-campaign .bd-upgrade{padding:var(--s3) var(--s4)}
+  html .bd-campaign .bd-upgrade.owned{--ep-line:var(--nc-success)}
+  html .bd-campaign .bd-upgrades{gap:var(--s3)}
+  html .bd-campaign .bd-sell,html .bd-campaign .bd-tr-act .bd-sell{
+    box-sizing:border-box;min-height:var(--nc-target);border:0;background:none;padding:0 var(--s3);
+    font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);text-decoration:none;
+  }
+  @media (hover:hover){html .bd-campaign .bd-sell:hover{color:var(--nc-bone);text-decoration:underline;text-underline-offset:4px;background:none}}
+  html .bd-campaign button.link{min-height:var(--nc-target);font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif}
+
+  /* After the battle: the steps are numbered words on a rule; the current one is bold with an ink rule above. */
+  html .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
+  html #bd-body .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
+  html .bd-wizard > h3{text-align:center;font:400 var(--fs-title)/1.15 var(--gothic)}
+  html .bd-wizard > .bd-hint{text-align:center;max-width:none}
+  html .bd-crumbs{border-top:1px solid var(--nc-line-soft);gap:0;justify-content:center;margin:var(--s3) 0}
+  html .bd-crumbs button{
+    border:0;border-top:var(--ep-b) solid transparent;margin-top:-1px;background:none;color:var(--nc-secondary);
+    min-height:var(--nc-target);padding:0 var(--s2);font-family:'Alegreya SC',Georgia,serif;
+  }
+  html .bd-crumbs li.done button{color:var(--nc-bone)}
+  html .bd-crumbs li.now button{background:none;color:var(--nc-bone);font-weight:700;border-top-color:var(--nc-bone)}
+  @media (hover:hover){html .bd-crumbs button:hover{color:var(--nc-bone);text-decoration:underline;text-underline-offset:4px}}
+  html .bd-stepper-now{text-align:center}
+  html .bd-step{border-top:1px solid var(--nc-line-soft)}
+  html .bd-step h4{font-family:'Alegreya SC',Georgia,serif;text-align:center}
+  html .bd-wizard-nav{border-top:1px solid var(--nc-line-soft);gap:var(--s3)}
+  html .bd-wizard-nav .link.danger{color:var(--nc-error)}
+
+  /* Wide: two columns of sections; the lead, notices, pending treasure and the wizard span. */
+  @media (min-width:861px){
+    html .bd-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s5);align-items:start}
+    html .bd-col{min-width:0}
+    html .bd-cols .bd-fold{margin-bottom:var(--s4)}
+  }
+}
+
+
+/* ==== Epitaph: Library, Print queue, Settings, dialogs, empty screen =================
+ * The remaining screens, dressed in the same plaques (EPITAPH.md, section 4). Cards
+ * and dialogs take the card corner; tile buttons the control corner; counts and
+ * badges the chip corner. Queue buttons are themed icon buttons. No fills, no
+ * shadows (the scrim does the dimming), no curves. */
+@media screen {
+  /* Defaults (zero specificity). */
+  :where(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small){
+    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
+  }
+  :where(.lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button){
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
+  }
+  :where(.lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge){
+    --ep-line:var(--nc-line);--ep-face:transparent;--ep-b:var(--ep-w1);--ep-c:var(--ep-c-chip);
+  }
+  :where(.queue-item button){--ep-line:transparent;--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl)}
+
+  html :is(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small,
+    .lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button,
+    .lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge,
+    .queue-item button){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+
+  /* Library tiles: a card; the line thickens and darkens under the pointer. */
+  html .lib-tile{padding:var(--s4)}
+  html .lib-tile.has-printed{--ep-line:var(--nc-success)}
+  @media (hover:hover){html .lib-tile:hover{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong)}}
+  html .lib-tile:focus-within{--ep-line:var(--nc-bone)}
+  html .lib-tile .name{font-size:var(--fs-xl);font-weight:700}
+  html .lib-tile .cat{font-family:'Alegreya SC',Georgia,serif;font-weight:700;color:var(--nc-secondary)}
+  html .lib-tile :is(.add,.printed-ctl button,.queue-ctl button){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:var(--nc-target);min-height:var(--nc-target);padding:0 var(--s3);
+    font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;color:var(--nc-bone);
+  }
+  html .lib-tile .need.done{--ep-line:var(--nc-success)}
+  html .lib-tile .need:not(.done){--ep-line:var(--nc-warning)}
+  html .lib-tile :is(.in-queue,.printed-n,.need){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:28px;padding:0 var(--s2);font-weight:700}
+  html .lib-tile .printed-toggle{background:transparent;border:0;font-family:'Alegreya SC',Georgia,serif;font-weight:700;text-underline-offset:4px}
+  @media (hover:hover){
+    html .lib-tile :is(.add,.printed-ctl button,.queue-ctl button):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
+  }
+
+  /* The More menu: open = ink line. */
+  html .lib-more[open] > summary{--ep-b:var(--ep-b-strong)}
+  html .lib-inv-bar{border-top-color:var(--nc-line-soft)}
+
+  /* Print queue: the list is a card; its row buttons are themed icon buttons. */
+  html .queue-list{padding:var(--s3) var(--s3)}
+  html .queue-item button{
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:var(--nc-target);min-height:var(--nc-target);padding:0 var(--s2);color:var(--nc-secondary);
+  }
+  html .queue-item button[title="Remove"]{padding:0}
+  @media (hover:hover){
+    html .queue-item button:hover{--ep-line:var(--nc-line);background:none;color:var(--nc-bone)}
+    html .queue-item button[title="Remove"]:hover{color:var(--nc-error)}
+  }
+  html .queue-edit{background:var(--nc-raised)}
+
+  /* Empty states and the first-visit screen: a card, centred words. */
+  html .empty-msg{padding:var(--s6) var(--s5);color:var(--nc-secondary)}
+  html .bd-empty{text-align:center;max-width:46ch;margin-inline:auto}
+  html .bd-empty .bd-first-title{font-family:'JSL Blackletter','Alegreya SC',Georgia,serif;font-weight:400;font-size:var(--fs-title)}
+  html .bd-empty p{color:var(--nc-secondary)}
+  html .bd-empty > :is(button,.bd-empty-actions){margin-inline:var(--s1)}
+
+  /* Import panel: a card, not a ruled strip. */
+  html .bd-panel.bd-import{padding:var(--s4)}
+  html .match-row .badge{padding:0 var(--s2);color:var(--nc-secondary)}
+
+  /* Dialogs: card plaques with centred blackletter titles. Phones keep the full-screen picker. */
+  html dialog.nc-dialog{padding:var(--s5)}
+  html dialog.nc-dialog p{color:var(--nc-bone)}
+  html .nc-dialog-actions{gap:var(--s3);justify-content:center}
+  html .nc-dialog-actions button{flex:1 1 0;min-width:7rem}
+  html .bd-picker-head h2{font-family:'JSL Blackletter','Alegreya SC',Georgia,serif;font-weight:400;font-size:var(--fs-xl);letter-spacing:0;text-align:center}
+  html .bd-picker-foot{gap:var(--s3)}
+  html .bd-picker-foot > button{flex:0 1 auto}
+  html .bd-picker-row.is-active{background:transparent;border-color:var(--nc-bone)}
+  html .bd-picker-list{border-color:var(--nc-line-soft)}
+  @media (min-width:861px){
+    html :is(dialog.bd-picker:not(.bd-picker-small)){
+      --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
+      border:0 !important;border-radius:0 !important;box-shadow:none !important;
+      background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+    }
+    html dialog.bd-picker .bd-picker-box{padding:var(--s5)}
+  }
+  html :is(dialog.nc-dialog,dialog.bd-picker.bd-picker-small){--ep-line:var(--nc-bone)}
+
+  /* Settings: a flush side panel on an ink rule; centred blackletter title. */
+  html dialog.settings-sheet{border-color:var(--nc-bone)}
+  @media (min-width:861px){html dialog.settings-sheet{border-left:var(--ep-b) solid var(--nc-bone)}}
+  html .settings-head{border-bottom:var(--ep-b) solid var(--nc-bone)}
+  html .settings-body .nc-sync{border-top-color:var(--nc-line-soft)}
+  html .settings-body :is(.nc-sync-actions,.nc-pwa-install,.nc-pwa-ready) button{min-height:var(--nc-target)}
+  html .nc-sync-conflict{border-color:var(--nc-warning)}
+
+  /* Toast and update notice: ink line, quiet actions in one 44 px row. */
+  html .nc-update{color:var(--nc-bone);padding:var(--s2) var(--s4)}
+  html .nc-update button{min-height:var(--nc-target)}
+  html .nc-toast{padding:var(--s2) var(--s2) var(--s2) var(--s4)}
+  /* left:50% halves the room a shrink-to-fit box gets: size to the words, capped to the screen. */
+  html :is(.nc-toast,.nc-update){width:max-content;max-width:calc(100vw - 2 * var(--s4))}
+  /* Both at once: the toast rides above the update notice. */
+  html:has(.nc-update:not([hidden])) .nc-toast{bottom:calc(16px + 76px)}
+}
+
+/* ==== Epitaph: popovers (model menu, share menu, more menu, select list) ============
+ * Same plaque as the cards: cut corners drawn as a background, no border, no shadow. */
+@media screen {
+  html :is(.bd-menu-panel,.bd-share-menu,.lib-more-panel,.nc-select-pop){
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;padding-block:var(--ep-c);
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+}
+
+/* Folded model rows: one clean list. Desktop: one row per model, name left,
+ * the stat strip in the same fixed-width right column on every row (so the
+ * strips line up as a table), the menu centred on the row. Phone keeps name
+ * line then strip. */
+@media screen and (min-width:861px){
+  html .bd-layout .bd-main{grid-template-columns:minmax(0,1fr)}
+  html .bd-model:has(.bd-model-fold.folded) .bd-model-head{align-items:center;gap:var(--s3)}
+  html .bd-model-fold.folded{flex-wrap:nowrap;gap:0 var(--s3)}
+  html .bd-model-fold.folded .bd-fold-text{flex:1 1 0;order:0;flex-wrap:nowrap}
+  html .bd-model-fold.folded .bd-fold-name{min-width:0}
+  html .bd-model-fold.folded .bd-fold-type{white-space:nowrap}
+  html .bd-model-fold.folded .bd-fold-warn{order:1}
+  html .bd-model-fold.folded .bd-fold-strip{order:2;flex:0 0 26rem;margin:var(--s1) 0}
+}
+
+/* Phone: label columns weighted by the words in them ("A Distancia" is the
+ * longest), so no stat label is clipped in either language. */
+@media screen and (max-width:860px){
+  html .bd-fold-strip{grid-template-columns:.8fr .55fr 1.15fr 1.35fr .8fr minmax(4.25rem,auto)}
+  html .bd-fold-strip .bd-fold-stat i{font:normal 700 10px/1 'Alegreya SC',Georgia,serif;letter-spacing:0;padding:0 1px}
+}
+
+/* Brand title: blackletter sits high in its line box (tall ascenders, low baseline
+   gap), so nudge it down until its ink is centred on the bar and level with the tab labels. */
+@media screen{
+  html header.app h1{line-height:1;padding-top:.5em}
+}
+@media screen and (max-width:860px){
+  html header.app button.print-btn{position:relative}
+}
+
+/* ==== Epitaph: controls, counts and callouts (EPITAPH.md, section 2c) ================
+ * Native checkboxes and radios are drawn as cut-corner boxes (still real inputs: keyboard,
+ * a11y, forms). Counts are ink figures in a small cut-corner tag. Notes and problems share
+ * one callout family. Text is nudged by font metrics so it looks centred in its 44px control. */
+@media screen {
+  :root{scrollbar-width:thin;scrollbar-color:var(--nc-line) var(--nc-surface)}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+  /* Checkbox and radio: 22px cut-corner box, ink mark. */
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x){
+    -webkit-appearance:none;appearance:none;box-sizing:border-box;flex:none;margin:0;
+    width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border:0;border-radius:0;
+    accent-color:auto;cursor:pointer;vertical-align:middle;
+    --ep-line:var(--nc-line);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:4px;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html body input[type=checkbox]:checked:not(.bd-affinity-option input,#_x){
+    --ep-line:var(--nc-bone);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11.5 9.5 15.5 16.5 6.5' fill='none' stroke='%23111' stroke-width='2.5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") center/22px 22px no-repeat,
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html body input[type=radio]:checked:not(.bd-affinity-option input,#_x){
+    --ep-line:var(--nc-bone);
+    background:
+      linear-gradient(var(--nc-bone) 0 0) center/10px 10px no-repeat,
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x):is(:hover,:focus-visible){--ep-b:var(--ep-b-strong);--ep-line:var(--nc-bone)}
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x):focus-visible{outline:2px solid var(--nc-bone);outline-offset:2px}
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x):disabled{--ep-line:var(--nc-line-soft);cursor:default;opacity:.7}
+  /* The label around one is the 44px target; the box sits centred at its left. */
+  html body :is(label.bd-check,.wb-paper,.print-toolbar label,.lib-more-panel label,.settings-body label:has(> input[type=checkbox])){
+    display:flex;align-items:center;gap:var(--s3);min-height:44px;
+  }
+
+  /* Optical centring. Alegreya SC small capitals ride about half a pixel high; Alegreya
+     figures about half a pixel low; lowercase in fields about a pixel low. Nudge by padding. */
+  html :is(button.primary,button.secondary,button.danger,button.quiet,#bd-body .bd-add-btn,
+    .lib-tile .add,.lib-tile .printed-toggle,.nc-select-trigger,.lib-more > summary,.bd-views button,nav.tabs a.nav-dest){
+    padding-top:calc(var(--ep-pt,0px) + 1px);
+  }
+  html :is(#bd-body input[type=text],#bd-body input[type=search],#bd-body input[type=date],.bd-toolbar input,
+    .lib-toolbar input[type=text],.lib-toolbar input[type=search],.nc-select-trigger){
+    padding-top:calc(var(--s2) - .5px);padding-bottom:calc(var(--s2) + 1px);
+  }
+  html :is(#bd-body input[type=number],input.bd-die,.nc-dialog-input){padding-top:var(--s2);padding-bottom:calc(var(--s2) + 1px);text-align:center}
+  html :is(.printed-n,.in-queue,.queue-n,.bd-mana-n,nav.tabs a.nav-count > span,.badge){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:1px;
+    font-family:'Alegreya',Georgia,serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums;line-height:1;
+  }
+  html ::placeholder{color:var(--nc-muted);opacity:1}
+
+  /* Callouts: one family. Info = ink line, problem = rubric line, good = success line.
+     A chip-corner plaque, even padding, a square marker (info "i", problem "!"). */
+  :where(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.bd-picker-note.callout,.ep-callout){
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+  }
+  :where(.bd-warn,.bd-sum,.bd-notice,.ep-callout.problem){
+    --ep-line:var(--nc-error);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+  }
+  :where(.ep-callout.good){--ep-line:var(--nc-success)}
+  html :is(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.ep-callout,.bd-warn,.bd-sum,.bd-notice){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;color:var(--nc-bone);
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html :is(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.ep-callout){
+    display:block;position:relative;box-sizing:border-box;margin:var(--s3) 0;
+    padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 26px);
+    font-size:var(--fs-s);line-height:1.4;
+  }
+  html :is(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.ep-callout)::before{
+    content:"i";position:absolute;left:var(--s3);top:var(--s3);box-sizing:border-box;width:18px;height:18px;
+    display:flex;align-items:center;justify-content:center;padding-bottom:1px;
+    border:1.5px solid var(--nc-bone);color:var(--nc-bone);background:var(--nc-surface);
+    font:700 12px/1 'Alegreya SC',Georgia,serif;
+  }
+  html .ep-callout.problem::before{content:"!";border-color:var(--nc-error);color:var(--nc-error)}
+  html .ep-callout.good::before{content:"\2713";border-color:var(--nc-success);color:var(--nc-success)}
+  html :is(.print-check,.bd-term-box,.ep-callout) b{display:block;font-family:'Alegreya SC',Georgia,serif;letter-spacing:.03em}
+  html .bd-term-box[hidden]{display:none}
+  html .bd-term-box{margin:var(--s2) 0;padding-block:var(--s2)}
+  html .bd-term-box::before{top:var(--s2)}
+
+  /* Problems: the panel, its rows, the jump list. */
+  html .bd-warn{padding:var(--s1) var(--s1)}
+  html .bd-warn li{border:0;padding:var(--s2) var(--s3)}
+  html .bd-warn li + li{border-top:1px solid var(--nc-line-soft)}
+  html :is(.bd-warn li,.bd-notice) > .nc-icon{color:var(--nc-error)}
+  html .bd-notice{padding:var(--s3) var(--s4)}
+  html :is(.bd-warn-toggle,.bd-ghead .bd-ledger-warn .bd-warn-toggle) > .nc-icon,
+  html .bd-ghead .bd-ledger-warn .bd-warn-toggle .nc-icon{color:var(--nc-error)}
+  html .bd-sum{margin:var(--s2) 0 var(--s4);padding:var(--s2) var(--s4);list-style:none;display:flex;flex-direction:column}
+  html .bd-sum .bd-sum-group{padding:var(--s2) 0;margin:0;border:0}
+  html .bd-sum .bd-sum-group + .bd-sum-group{border-top:1px solid var(--nc-line-soft);padding-top:var(--s2)}
+  html .bd-sum h4{margin:0;font:700 var(--fs-s)/1.3 'Alegreya SC',Georgia,serif;letter-spacing:.04em;color:var(--nc-secondary)}
+  html .bd-sum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+  html .bd-sum li{margin:0;padding:0}
+  html .bd-sum li button{
+    display:flex;align-items:center;gap:var(--s3);width:100%;min-height:44px;margin:0;padding:0 var(--s1);
+    background:none;border:0;border-radius:0;box-shadow:none;text-align:left;cursor:pointer;
+    font:400 var(--fs-s)/1.35 'Alegreya',Georgia,serif;color:var(--nc-bone);text-decoration:none;
+  }
+  html .bd-sum li button::before{content:"";flex:none;width:7px;height:7px;background:var(--nc-error)}
+  html .bd-sum li button:is(:hover,:focus-visible){text-decoration:underline;text-decoration-color:var(--nc-error);text-underline-offset:3px}
+  html .bd-sum li button:focus-visible{outline:2px solid var(--nc-bone);outline-offset:-2px}
+
+  /* Toast and update notice: a callout with a rule, quiet action. */
+  html :is(.nc-toast,.nc-update){padding-left:var(--s4)}
+}
+
+/* Segmented choice (replaces a select): <fieldset class="ep-segment"><label><input type="radio"><span>Word</span></label>...
+ * The radio stays a real input (arrow keys, forms), visually hidden; the chosen span has an ink line and bold words. */
+@media screen {
+  html .ep-segment{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;border:0;min-inline-size:0}
+  html .ep-segment > label{position:relative;display:inline-flex}
+  html .ep-segment input[type=radio]{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;opacity:0;margin:0;cursor:pointer;background:none !important;outline:0 !important}
+  html .ep-segment > label > span{
+    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:1px var(--s4) 0;
+    font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);
+    border:0;background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat;
+  }
+  html .ep-segment input:checked + span{--ep-line:var(--nc-bone);color:var(--nc-bone)}
+  html .ep-segment label:hover > span{--ep-line:var(--nc-line)}
+  html .ep-segment input:focus-visible + span{outline:2px solid var(--nc-bone);outline-offset:2px}
+}
+
+/* ==== Epitaph: the local switch (Sheet / List / Cards, Library / Print queue) =========
+ * One cut-corner plaque holding 44px cells divided by stone rules. The chosen cell has a wash
+ * face, bold ink words and a 3px ink bar under the words (not black on black, not a pill).
+ * It sits below the view tabs in weight: stone lines at rest, same Alegreya SC size as buttons. */
+@media screen {
+  html:root .bd-views.nav-local{
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+    display:inline-flex;align-items:stretch;gap:0;box-sizing:border-box;padding:2px;border:0;border-radius:0;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat;
+  }
+  html:root:root .bd-views.nav-local button{
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:1 1 auto;
+    min-height:44px;min-width:44px;margin:0;padding:1px var(--s4) 0;border:0;border-radius:0;
+    font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary);
+    background:transparent;text-decoration:none;box-shadow:none;
+  }
+  html:root:root .bd-views.nav-local button + button{border-left:1px solid var(--nc-line-soft)}
+  html:root:root .bd-views.nav-local button + button::before{content:none}
+  html:root:root .bd-views.nav-local button[aria-pressed="true"]{
+    color:var(--nc-bone);text-decoration:none;
+    background:linear-gradient(var(--nc-bone) 0 0) bottom/100% 3px no-repeat,var(--nc-raised);
+  }
+  html:root:root .bd-views.nav-local button[aria-pressed="true"] + button,
+  html:root:root .bd-views.nav-local button + button[aria-pressed="true"]{border-left-color:transparent}
+  html:root:root .bd-views.nav-local button:not([aria-pressed="true"]):hover{background:var(--nc-hover);color:var(--nc-bone)}
+  html:root:root .bd-views.nav-local button:focus-visible{outline:2px solid var(--nc-bone);outline-offset:-2px}
+  @media (max-width:860px){html:root .bd-views.nav-local{display:flex;width:100%}}
+}
+
+@media screen {
+  html .roster-strip .print-check,html .print-toolbar.print-check{margin:0;padding:var(--s2) var(--s4) var(--s2) calc(var(--s4) + 26px);color:var(--nc-bone)}
+  html .roster-strip .print-check::before,html .print-toolbar.print-check::before{top:50%;margin-top:-9px}
+  html .roster-strip .print-check b,html .print-toolbar.print-check b{display:inline;margin-right:var(--s2)}
 }

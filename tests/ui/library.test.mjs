@@ -156,7 +156,8 @@ test("search and category stick to the top while scrolling; tiles still take cli
     return { top: b.top, bottom: b.bottom, pos: getComputedStyle(el).position };
   });
   assert.equal(bar.pos, "sticky");
-  assert.ok(bar.top >= -1 && bar.top < 4, `bar top ${bar.top}`);
+  const hh = await page.evaluate(() => document.querySelector("header.app").getBoundingClientRect().bottom);
+  assert.ok(bar.top >= hh - 2 && bar.top < hh + 4, `bar top ${bar.top} under the sticky header (${hh})`);
   // A tile below the bar is hit-testable and queues on click.
   const n0 = await page.locator(".lib-tile .queue-ctl").count();
   const idx = await page.evaluate((bottom) => [...document.querySelectorAll(".lib-tile")].findIndex(t => {

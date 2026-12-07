@@ -1,6 +1,6 @@
 /**
  * Browser tests for the UX port: undo, picker order and effect line, folded
- * stat rows, phone jump row, first-visit covenant buttons, phone bottom bar.
+ * stat rows, phone jump row, first-visit covenant buttons, phone header tabs.
  */
 import { test, before, after } from "node:test";
 import { freePort } from "./free-port.mjs";
@@ -52,6 +52,10 @@ async function expandAll(page) {
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+/** Classes of the visible fixed or sticky bars (wider than 60% of the viewport, 20-120 px tall). */
+const stuckBars = (page) => page.evaluate(() => [...document.querySelectorAll("body *")]
+  .filter(e => ["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.closest("section.tab:not(.active)") && e.offsetHeight > 20 && e.offsetHeight < 120 && e.offsetWidth > innerWidth * 0.6 && !e.closest("[hidden]"))
+  .map(e => e.className.split(" ")[0]));
 const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test("undo: the button and Ctrl+Z take back a removed model", async () => {
@@ -106,16 +110,17 @@ test("folded rows: five stats and the cost fit at 390 px", async () => {
   assert.ok(fb.x >= 0 && fb.x + fb.width <= PHONE.width + 1);
 });
 
-test("phone: jump row is one line and sticks at the top, clear of the bottom band", async () => {
+test("phone: jump row is one line in the page flow; the header is the only bar that stays", async () => {
   const page = await open(PHONE);
   await importLink(page);
+  const side = await box(page, ".bd-nav-list");
+  assert.ok(side && side.height < 80, "jump row is one slim line: " + JSON.stringify(side));
+  assert.deepEqual(await stuckBars(page), ["app"]);
   await page.evaluate(() => window.scrollTo(0, 1800));
   await page.waitForTimeout(150);
-  const side = await box(page, ".bd-nav-list"), bar = await box(page, ".bd-bar");
-  assert.ok(side && bar);
-  assert.ok(!overlaps(side, bar), `jump row ${JSON.stringify(side)} overlaps summary ${JSON.stringify(bar)}`);
-  assert.ok(side.y >= 0 && side.y < 24 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
-  assert.ok(bar.y > PHONE.height / 2 && bar.y + bar.height <= PHONE.height, "summary band is at the bottom");
+  assert.deepEqual(await stuckBars(page), ["app"]);
+  const h = await box(page, "header.app");
+  assert.ok(h.y >= 0 && h.y < 2 && h.height <= 52, `header stays on top: ${JSON.stringify(h)}`);
 });
 
 test("first visit: covenant buttons and one Start button", async () => {
@@ -132,39 +137,48 @@ test("first visit: covenant buttons and one Start button", async () => {
   await page.click('[data-act="start-first"]');
   await page.waitForSelector(".bd-bar");
   // Start opens the leader list straight away.
-  await page.waitForSelector('.nc-select-trigger[data-fid="add-model"][aria-expanded="true"]');
+  await page.waitForSelector('dialog.nc-choice[open]');
 });
 
-test("phone: the bottom bar clears the summary and draft bars; the update notice stays visible", async () => {
+test("phone: one slim header line that holds the totals; no bottom band; update notice at the foot", async () => {
   const page = await open(PHONE);
+  const h = await box(page, "header.app"), nav = await box(page, "nav.tabs");
+  assert.ok(h.height <= 52, `header is one slim line, ${h.height} px`);
+  assert.ok(nav.y >= 0 && nav.y + nav.height <= h.y + h.height + 1, "tabs sit inside the header");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("nav.tabs")).position), "static");
   await importLink(page);
+  const h2 = await box(page, "header.app"), sum = await box(page, "#hdr-sum .bd-bar");
+  assert.ok(h2.height <= 52, `header with totals is still one line, ${h2.height} px`);
+  assert.ok(sum.y >= h2.y && sum.y + sum.height <= h2.y + h2.height + 1, "totals sit inside the header");
+  assert.ok(await noSideways(page));
   await page.evaluate(() => window.scrollTo(0, 400));
-  const nav = await box(page, "nav.tabs"), bar = await box(page, ".bd-bar");
-  assert.ok(nav.y > PHONE.height / 2 && nav.y + nav.height >= PHONE.height - 1);
-  assert.ok(!overlaps(nav, bar));
-  assert.ok(Math.abs(bar.y + bar.height - nav.y) < 2, "the band sits right on the bottom nav");
-  const draft = page.locator(".bd-draft");
-  if (await draft.count() && await draft.isVisible()) assert.ok(!overlaps(nav, await draft.boundingBox()), "draft bar over bottom bar");
+  assert.equal(await page.locator("section.bd-bar:visible").count(), 1);
   await page.evaluate(() => { document.getElementById("nc-update").hidden = false; });
   const up = await box(page, "#nc-update");
-  assert.ok(!overlaps(up, await box(page, "nav.tabs")), `update notice ${JSON.stringify(up)} hidden by the bottom bar`);
+  assert.ok(up.y + up.height <= PHONE.height && up.y > PHONE.height / 2, `update notice at the foot ${JSON.stringify(up)}`);
 });
 
-test("phone: the legal footer clears the bottom bar at 390 px", async () => {
+test("phone: the open tab is scrolled into view when the strip overflows", async () => {
+  const page = await open({ width: 320, height: 700 });
+  await page.click('nav.tabs a[data-dest="cards"]');
+  await page.waitForTimeout(150);
+  const r = await page.evaluate(() => {
+    const n = document.querySelector("nav.tabs"), a = n.querySelector(".nav-item.active").getBoundingClientRect(), b = n.getBoundingClientRect();
+    return { l: a.left - b.left, r: a.right - b.right };
+  });
+  assert.ok(r.l >= -1 && r.r <= 1, JSON.stringify(r));
+});
+
+test("phone: the legal footer ends at the page foot with no reserved bar space", async () => {
   const page = await open(PHONE);
-  // The library grows as it is scrolled, so scroll until the height settles.
   for (let i = 0; i < 6; i++) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(250);
   }
-  // The footer's own box includes the padding that reserves room for the bar,
-  // so compare its last line of content, not the padded box.
-  const text = await page.evaluate(() => {
-    const kids = [...document.querySelectorAll("footer.app-foot *")].filter(e => e.getClientRects().length);
-    return Math.max(...kids.map(e => e.getBoundingClientRect().bottom));
-  });
-  const nav = await box(page, "nav.tabs");
-  assert.ok(text <= nav.y + 1, `footer content ends at ${text}, under the bottom bar at ${nav.y}`);
+  const f = await box(page, "footer.app-foot");
+  assert.ok(f.y + f.height <= PHONE.height + 1, "footer fully visible at the end");
+  const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("footer.app-foot")).paddingBottom));
+  assert.ok(pad < 40, `footer bottom padding ${pad}`);
 });
 
 test("Spanish roster list at 390 px: the sheet is scaled to the screen and the summary bar doesn't overlap", async () => {
@@ -274,4 +288,25 @@ test("visibility: Spanish at 360 px keeps the bar cell to two lines and the firs
   assert.ok(m.lines <= 2, `Spanish bar cell is ${m.lines} lines`);
   assert.ok(m.heights.every(h => h <= 88), `Spanish folded rows ${m.heights}`);
   assert.ok(await noSideways(page));
+});
+
+test("phone Play: no sideways scroll at 360 and 390, 44 px targets", async () => {
+  for (const width of [360, 390]) {
+    const page = await open({ width, height: 800 });
+    await importLink(page);
+    await page.click('[data-act="view"][data-view="play"]');
+    await page.waitForSelector(".bd-play-row");
+    const wide = await page.evaluate(() => {
+      const d = document.documentElement;
+      const out = [...document.querySelectorAll("#bd-body .bd-play-row *, #bd-body .bd-play-mana *")]
+        .filter(el => el.getBoundingClientRect().right > d.clientWidth + 0.5).map(el => el.className || el.tagName);
+      return { sw: d.scrollWidth, cw: d.clientWidth, out: out.slice(0, 5) };
+    });
+    assert.ok(wide.sw <= wide.cw, `${width}px: scrollWidth ${wide.sw} > ${wide.cw} (${wide.out})`);
+    assert.deepEqual(wide.out, [], `${width}px: clipped ${wide.out}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll("#bd-body .bd-play-btn")]
+      .filter(b => b.offsetParent && (b.getBoundingClientRect().width < 43.5 || b.getBoundingClientRect().height < 43.5))
+      .map(b => `${b.dataset.act || b.className} ${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`));
+    assert.deepEqual(small, [], `${width}px small targets`);
+  }
 });

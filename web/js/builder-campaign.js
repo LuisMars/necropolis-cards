@@ -33,6 +33,9 @@ const esc = escapeHtml;
 const lang = () => state.lang || "en";
 const L = (k) => label(k, lang());
 const catalog = () => state.catalog;
+/** A catalogue row's facts and rules: the list dialog's effect line. */
+const detailOf = (key) => summary(key, catalog().row(key) || {}).filter(Boolean).join(" · ");
+const dAttr = (key) => { const d = detailOf(key); return d ? ` data-detail="${esc(d)}"` : ""; };
 const name = (key) => itemName(catalog(), key, lang());
 const rows = (cat) => (catalog().bundle.categories[cat]?.rows || []).map(r => [`${cat}/${slug(r.name)}`, r]);
 const modelTitle = (m) => (m.name ? `${m.name} (${name(m.profile)})` : name(m.profile));
@@ -191,15 +194,18 @@ export function campaignHtml(g, ev) {
     lead,
     noticeHtml(g),
     pendingHtml(g),
-    fold("treasury", deploymentPanel(g, ev)),
-    fold("bazaar", bazaarPanel(g)),
-    fold("scenario", scenarioPanel(g), scenarioMeta(g)),
-    fold("ambitions", ambitionsPanel(g)),
-    fold("treasures", treasuresPanel(g)),
-    fold("upgrades", upgradesPanel(g), `${g.lair.upgrades.length} ${L("ownedCount")}`),
-    fold("improvements", improvementsPanel(g, ev), changes ? plural("changesCount", changes, lang()) : ""),
-    fold("history", historyPanel(g)),
-    fold("log", battleLogPanel(g), plural("battleCount", g.history.length, lang())),
+    `<div class="bd-cols"><div class="bd-col">${[
+      fold("treasury", deploymentPanel(g, ev)),
+      fold("treasures", treasuresPanel(g)),
+      fold("scenario", scenarioPanel(g), scenarioMeta(g)),
+      fold("history", historyPanel(g)),
+    ].join("")}</div><div class="bd-col">${[
+      fold("bazaar", bazaarPanel(g)),
+      fold("ambitions", ambitionsPanel(g)),
+      fold("upgrades", upgradesPanel(g), `${g.lair.upgrades.length} ${L("ownedCount")}`),
+      fold("improvements", improvementsPanel(g, ev), changes ? plural("changesCount", changes, lang()) : ""),
+      fold("log", battleLogPanel(g), plural("battleCount", g.history.length, lang())),
+    ].join("")}</div></div>`,
   ].join("");
 }
 
@@ -257,7 +263,7 @@ function deploymentPanel(g, ev) {
       <span>${esc(modelTitle(m))}${sw}</span><small>${cost}</small></label>`;
   }).join("");
   const hires = rows("sellswords").filter(([, r]) => r.obols != null).map(([k, r]) =>
-    `<option value="${esc(k)}">${esc(pickField(r, "name", lang()))} · ${r.obols} / ${r.deploy_obols}</option>`).join("");
+    `<option value="${esc(k)}"${dAttr(k)}>${esc(pickField(r, "name", lang()))} · ${r.obols} / ${r.deploy_obols}</option>`).join("");
   const free = freeSellsword(g, catalog());
   const rabble = free && !g.campaign.freeRabbleUsed
     ? `<button type="button" class="secondary" data-act="free-rabble">${esc(L("freeRabble"))}</button>` : "";
@@ -298,7 +304,7 @@ export function pendingHtml(g) {
         <button type="button" class="secondary" data-act="t-take" data-key="${esc(k)}" data-take="${n}">${esc(L("add").replace("…", ""))}</button>
       </span>`).join("");
   const table = treasureTable(catalog(), kind).map((k, n) =>
-    `<option value="${esc(k)}">${["I","II","III","IV","V","VI","VII","VIII","IX","X"][n] || n + 1} · ${esc(name(k))}</option>`).join("");
+    `<option value="${esc(k)}"${dAttr(k)}>${["I","II","III","IV","V","VI","VII","VIII","IX","X"][n] || n + 1} · ${esc(name(k))}</option>`).join("");
   return `
     <div class="bd-panel bd-callout">
       <h3>${esc(L("treasureToTake"))} (${esc(L(kind === "greater" ? "greaterT" : "minorT"))})</h3>
@@ -389,7 +395,7 @@ function ambitionsPanel(g) {
     const path = pickField(r, "restrictions", lang()) || "";
     if (!groups.has(path)) groups.set(path, []);
     const n = completedCount(g, k);
-    groups.get(path).push(`<option value="${esc(k)}">${esc(pickField(r, "name", lang()))} (${r.goal})${n ? ` ✓ ×${n}` : ""}</option>`);
+    groups.get(path).push(`<option value="${esc(k)}" data-detail="${esc((pickField(r, "condition", lang()) || "") + " → " + (pickField(r, "reward", lang()) || ""))}">${esc(pickField(r, "name", lang()))} (${r.goal})${n ? ` ✓ ×${n}` : ""}</option>`);
   }
   const add = [...groups].map(([p, os]) => `<optgroup label="${esc(p)}">${os.join("")}</optgroup>`).join("");
   return { title: `${esc(L("ambitions"))}`, body: `
@@ -446,7 +452,7 @@ function treasuresPanel(g) {
   ].filter(([, , list]) => list.length);
   const all = ["minor-treasures", "greater-treasures", "potions", "throwing-pots"].map(cat =>
     `<optgroup label="${esc(catalog().bundle.categories[cat]?.title || cat)}">` +
-    rows(cat).map(([k, r]) => `<option value="${esc(k)}">${esc(pickField(r, "name", lang()))}</option>`).join("") + `</optgroup>`).join("");
+    rows(cat).map(([k, r]) => `<option value="${esc(k)}"${dAttr(k)}>${esc(pickField(r, "name", lang()))}</option>`).join("") + `</optgroup>`).join("");
   // The gear stash (not in the rulebook; see builder/campaign.js).
   const givers = (n, list) => `<select data-act="g-give" data-i="${n}" data-list="${list}" data-fid="c-gg-${n}" aria-label="${esc(L("giveTo"))}">` +
     `<option value="">${esc(L("giveTo"))}…</option>` +
@@ -477,6 +483,28 @@ function treasuresPanel(g) {
       ${greaterOwed(g) > 0 ? `<p class="bd-hint bd-owed">${esc(L("greaterOwedNote").replace("{n}", greaterOwed(g)))}
         <button type="button" class="link" data-act="t-claim-greater">${esc(L("claimIt"))}</button></p>` : ""}
       ${gearHtml}` };
+}
+
+/** The stash in the Gathering view: treasures and equipment held by no model,
+ *  each with a select to give it to one. Empty string when nothing is kept. */
+export function stashHtml(g) {
+  if (!campaignStarted(g)) return "";
+  ensureCampaign(g, catalog());
+  const gear = g.gearStash || [], tr = g.stash || [];
+  if (!gear.length && !tr.length) return "";
+  const nm = (k) => pickField(catalog().row(k) || {}, "name", lang()) || k;
+  const carriers = g.models.filter(m => !m.profile.startsWith("sellswords/"));
+  const opts = (list) => `<option value="">${esc(L("giveTo"))}…</option>` +
+    list.map(m => `<option value="${esc(m.uid)}">${esc(modelTitle(m))}</option>`).join("");
+  const row = (label, tag, sel) => `<li class="bd-stash-row"><span class="bd-stash-name">${esc(label)} <small>${esc(tag)}</small></span>${sel}</li>`;
+  const items = [
+    ...tr.map((k, n) => row(nm(k), L(treasureKind(catalog(), k) === "greater" ? "greaterT" : "minorT"),
+      `<select data-act="t-move" data-from="" data-i="${n}" data-fid="gs-t-${n}" aria-label="${esc(L("giveTo"))} ${esc(nm(k))}">${opts(g.models)}</select>`)),
+    ...gear.map((e, n) => row(nm(e.key), L(e.list),
+      `<select data-act="g-give" data-i="${n}" data-list="${e.list}" data-fid="gs-g-${n}" aria-label="${esc(L("giveTo"))} ${esc(nm(e.key))}">${opts(carriers)}</select>`)),
+  ].join("");
+  return `<section class="bd-stash" aria-labelledby="bd-stash-h"><h3 id="bd-stash-h">${esc(L("stash"))}</h3>
+    <p class="bd-hint">${esc(L("stashHint"))}</p><ul class="bd-stash-list">${items}</ul></section>`;
 }
 
 function upgradesPanel(g) {
@@ -555,7 +583,7 @@ function improvementsPanel(g, ev) {
       ${unchanged.length ? `<p class="bd-hint">${esc(L("noChangesYet"))} ${esc(unchanged.join(", "))}.</p>` : ""}
       <div class="bd-inline bd-led-form">
         <select id="led-model" aria-label="${esc(L("modelsLabel"))}">${models}</select>
-        <select id="led-stat" aria-label="${esc(L("stat"))}">${statOpts}</select>
+        <select id="led-stat" data-seg aria-label="${esc(L("stat"))}">${statOpts}</select>
         <input type="number" id="led-amt" value="1" class="bd-die" aria-label="${esc(L("amount"))}">
         <input type="text" id="led-note" placeholder="${esc(L("reason"))}" aria-label="${esc(L("reason"))}">
         <button type="button" class="secondary" data-act="led-add">${esc(L("addChange"))}</button>
@@ -605,7 +633,7 @@ function battleLogPanel(g) {
         <label>${esc(L("environment"))} <select id="bl-env">${opt("environments", true)}</select></label>
         <label>${esc(L("mission"))} <select id="bl-mission">${opt("missions", true)}</select></label>
         <label>${esc(L("omen"))} <select id="bl-omen">${opt("dread-omens", true)}</select></label>
-        <label>${esc(L("result"))} <select id="bl-result"><option value="win">${esc(L("win"))}</option><option value="loss">${esc(L("loss"))}</option><option value="draw">${esc(L("draw"))}</option></select></label>
+        <label>${esc(L("result"))} <select id="bl-result" data-seg><option value="win">${esc(L("win"))}</option><option value="loss">${esc(L("loss"))}</option><option value="draw">${esc(L("draw"))}</option></select></label>
         <label>${esc(L("obolsGained"))} <input type="number" id="bl-obols" value="0"></label>
         <label class="bd-log-notes">${esc(L("notes"))} <input type="text" id="bl-notes"></label>
       </div>

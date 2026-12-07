@@ -7,15 +7,11 @@ const palettes = read("design-palettes.css");
 const styles = read("styles.css");
 const v5 = read("design-v5.css");
 
-// palette name -> { --var: value }
-const PAL = {};
-for (const chunk of palettes.split('data-nc-palette="').slice(1)) {
-  const name = chunk.slice(0, chunk.indexOf('"'));
-  const body = chunk.slice(0, chunk.search(/color-scheme:(?:dark|light);/));
-  const vars = {};
-  for (const v of body.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) vars[v[1]] = v[2];
-  if (!PAL[name]) PAL[name] = vars;
-}
+// Vellum, the only theme: { --var: value }
+const vellum = palettes.slice(palettes.indexOf(":root {"));
+const VEL = {};
+for (const v of vellum.slice(0, vellum.search(/color-scheme:light;/)).matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) VEL[v[1]] = v[2];
+const PAL = { vellum: VEL };
 const lum = (hex) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
@@ -29,8 +25,9 @@ const rule = (css, sel) => {
 };
 const prop = (body, p) => body.match(new RegExp(`(?:^|[;\\s])${p}:\\s*var\\((--[\\w-]+)`))?.[1];
 
-test("five palettes were parsed", () => {
-  assert.deepEqual(Object.keys(PAL).sort(), ["ink-bone", "obsidian", "slate", "soft-ash", "vellum"]);
+test("Vellum was parsed and is the only palette", () => {
+  assert.ok(VEL["--nc-bg"] && VEL["--nc-bone"]);
+  assert.doesNotMatch(palettes, /obsidian|prefers-color-scheme|color-scheme:dark/);
 });
 
 // [label, css, selector, background selector]
@@ -46,7 +43,7 @@ const alias = { "--text": "--nc-bone", "--panel": "--nc-surface" };
 // Ink-filled selected cells (ink on --nc-bone) and filled buttons, every palette.
 // [label, text var, fill var]
 const FILLED = [
-  ["selected view / model-nav cell, active bottom-bar cell, covenant choice", "--nc-bg", "--nc-bone"],
+  ["selected view tab (ink cell)", "--nc-on-primary", "--nc-bone"],
   ["primary button", "--nc-on-primary", "--nc-primary"],
   ["danger dialog button", "--nc-on-primary", "--nc-error"],
   ["secondary button text on the page", "--nc-bone", "--nc-bg"],
@@ -54,7 +51,7 @@ const FILLED = [
   ["outlined active nav item", "--nc-bone", "--nc-bg"],
 ];
 
-test("ink-filled cells and filled buttons meet WCAG AA in every palette", () => {
+test("ink-filled cells and filled buttons meet WCAG AA in Vellum", () => {
   for (const [label, fgVar, bgVar] of FILLED) {
     for (const [name, vars] of Object.entries(PAL)) {
       const fg = vars[fgVar], bg = vars[bgVar];
@@ -66,13 +63,47 @@ test("ink-filled cells and filled buttons meet WCAG AA in every palette", () => 
 });
 
 test("the CSS really pairs those variables", () => {
-  assert.match(v5, /\.bd-views button\[aria-pressed="true"\]\{\s*background:var\(--nc-bone\);color:var\(--nc-bg\)/);
-  assert.match(v5, /\.bd-nav-model\[aria-current="true"\]\{background:var\(--nc-bone\);border-color:var\(--nc-bone\);color:var\(--nc-bg\)/);
-  assert.match(v5, /button\.danger:hover\{background:var\(--nc-error\);color:var\(--nc-on-primary\)/);
-  assert.match(palettes, /nav\.tabs \.nav-item\.active a\{color:var\(--nc-bg\)\}/);
+  // Epitaph: the open view tab is ink with plaque-white words; a dialog's danger confirm is error with plaque-white words.
+  assert.match(palettes, /\.bd-views:not\(\.nav-local\) button\[aria-pressed="true"\]\{[^}]*var\(--nc-bone\)[^}]*color:var\(--nc-on-primary\)/);
+  assert.match(v5, /\.nc-dialog-actions button\.danger\{--ep-line:var\(--nc-error\);--ep-face:var\(--nc-error\);color:var\(--nc-on-primary\)/);
 });
 
-test("toast, notice and update notice meet WCAG AA in every palette", () => {
+// Every tab-level selected state (CLARITY-RULES C8: header nav, view tabs, switches,
+// steps, chips, models list, covenant choice, play toggle): no rule may pair a text
+// colour with a fill it cannot read on.
+const SELECTED = /aria-pressed="true"|aria-current|\.nav-item\.active|\.bd-bar-play\.on|\.now\b|:is\(:hover,:focus-visible\)/;
+test("every selected-state rule keeps text readable on its own fill", () => {
+  const seen = [];
+  for (const [file, css] of [["design-v5.css", v5], ["design-palettes.css", palettes], ["styles.css", styles]]) {
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel = m[1].trim(), body = m[2];
+      if (!SELECTED.test(sel)) continue;
+      const fg = body.match(/(?:^|[;\s])color:\s*var\((--nc-[\w-]+)\)/)?.[1];
+      const fill = body.match(/(?:^|[;\s])background(?:-color)?:\s*var\((--nc-[\w-]+)\)/)?.[1];
+      if (!fg || !fill) continue;
+      const a = VEL[fg], b = VEL[fill];
+      assert.ok(a && b, `${file}: ${sel} uses unresolved ${fg}/${fill}`);
+      seen.push(sel);
+      assert.ok(ratio(a, b) >= 4.5, `${file}: "${sel}" ${fg} on ${fill} = ${ratio(a, b).toFixed(2)}:1`);
+    }
+  }
+  assert.ok(seen.length >= 3, `expected selected-state rules, got ${seen.length}`);
+});
+
+test("selected states: Vellum overrides exist and are not scoped to a removed attribute", () => {
+  assert.doesNotMatch(palettes, /\[data-nc-palette\]/);
+  for (const sel of ['.bd-views:not(.nav-local) button[aria-pressed="true"]', '.bd-views.nav-local button[aria-pressed="true"]',
+    '.bd-crumbs button[aria-current="step"]', '.bd-picker-chips button[aria-pressed="true"]',
+    '.bd-nav-model[aria-current="true"]', '.bd-cov-choice[aria-pressed="true"]', 'nav.tabs .nav-item.active a']) {
+    assert.ok(palettes.includes(sel), `Vellum override for ${sel}`);
+  }
+  // text on a transparent selected state sits on page / surface / raised / chrome
+  for (const bgv of ["--nc-bg", "--nc-surface", "--nc-raised", "--nc-chrome"]) {
+    for (const fgv of ["--nc-bone", "--nc-secondary"]) assert.ok(ratio(VEL[fgv], VEL[bgv]) >= 4.5, `${fgv} on ${bgv}`);
+  }
+});
+
+test("toast, notice and update notice meet WCAG AA in Vellum", () => {
   for (const [label, css, sel, bgSel] of SURFACES) {
     const fgVar = prop(rule(css, sel), "color");
     const bgVar = prop(rule(css, bgSel), "background");

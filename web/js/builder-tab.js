@@ -21,7 +21,7 @@
  * the buttons only ask for a new address.
  */
 
-import { enhanceSelects } from "./select.js";
+import { enhanceChoices } from "./choice.js";
 import { icon } from "./lucide.js";
 import { state, saveQueue } from "./state.js";
 import { $, escapeHtml, whenPointerFree } from "./util.js";
@@ -47,13 +47,13 @@ import { loadSample } from "./import.js";
 import { isFolded, setFolded, forgetFolds, openOnly } from "./builder-fold.js";
 import { ruleLines, openKey, headLine, damageTerm, STAT_TERMS } from "./builder/rulehelp.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
-import { campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
+import { stashHtml, campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
 import { bazaarChange, bazaarClick } from "./builder-bazaar.js";
 import { afterBattleHtml, afterBattleChange, afterBattleClick, syncRequired } from "./builder-afterbattle.js";
 
 const $pick   = $("bd-pick");
 const $body   = $("bd-body");
-const $draft  = $("bd-draft-slot");   // after every tab, so its bar sticks on the Roster too
+const $sum    = $("hdr-sum");         // the totals live in the header: the only bar that stays on screen
 const $newBtn = $("bd-new");
 /** The covenant picked on the first-visit screen, until the gathering starts. */
 let firstCov = null;
@@ -65,7 +65,18 @@ const $importBtn = $("bd-import");
 
 let hooks = {};
 let retypeNote = 0;       // obols the last type change took from the treasury
-let status = "";          // one line of feedback from the last action (HTML)
+let statusFn = null;      // one line of feedback from the last action: a function that gives its HTML in the current language
+let statusTimer = 0, statusView = "";
+const statusHtml = () => {
+  if (statusFn && statusView !== view) { statusFn = null; clearTimeout(statusTimer); }   // another view: it no longer applies
+  return statusFn ? statusFn() : "";
+};
+/** Show a line of feedback until the player leaves the view or ~8 s pass; null clears it. */
+function setStatus(fn) {
+  statusFn = fn; statusView = view;
+  clearTimeout(statusTimer);
+  if (fn) statusTimer = setTimeout(() => { statusFn = null; document.querySelectorAll(".bd-status").forEach(n => n.remove()); }, 8000);
+}
 let ownOpen = false;      // the gathering's own problems, listed under their count
 let summaryOpen = false;  // every warning listed, opened from the ledger
 /* Opening "After the battle" only shows the wizard. The sequence is written to
@@ -116,12 +127,12 @@ function undo() {
   const prev = popUndo(cur.id, store.get(cur.id));
   if (!prev) return;
   keep(prev);
-  status = esc(L("undone"));
+  setStatus(() => esc(L("undone")));
   renderBuilder();
 }
 
 function keep(g) {
-  status = "";   // "Changes saved", a copied link… no longer describe it
+  setStatus(null);   // "Changes saved", a copied link… no longer describe it
   // Back to exactly what is saved: no draft needed.
   if (same(g, store.get(g.id))) drafts.remove(g.id);
   else drafts.set(g);
@@ -151,7 +162,7 @@ const queuedHtml = (n) => `${esc(plural("cardsAddedN", n, lang()))} ` +
 
 export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRosterSkip, setRosterBoxes }) {
   hooks = { onChange, navigate, onRender, rosterInfo, setRosterSkip, setRosterBoxes };
-  $newBtn.addEventListener("click", () => { store.save(newGathering()); status = ""; goView("gathering"); renderBuilder(); });
+  $newBtn.addEventListener("click", () => { store.save(newGathering()); setStatus(null); goView("gathering"); renderBuilder(); });
   $dupBtn.addEventListener("click", () => {
     const g = working();
     if (!g) return;
@@ -163,7 +174,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
     if (!g || !await confirmDialog(plural("confirmDelete", (g.models || []).length, lang(), { name: g.name || L("untitled") }), { okLabel: fill(L("deleteNamed"), { name: g.name || L("untitled") }), danger: true }) || store.current()?.id !== g.id) return;
     // Confirm first; the toast's Undo is a second safety net that puts the gathering (and its draft) back.
     const saved = store.get(g.id), draft = drafts.get(g.id);
-    clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder();
+    clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); setStatus(null); renderBuilder();
     showToast(L("gatheringDeleted"), { action: L("undo"), onAction: () => {
       if (saved) store.save(saved);
       if (draft) drafts.set(draft);
@@ -199,7 +210,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   $pick.addEventListener("change", () => {
     const g = store.get($pick.value);
     if (g) store.save(g);   // saving makes it current; its draft, if any, stays
-    status = "";
+    setStatus(null);
     renderBuilder();
   });
   $body.addEventListener("change", onChange_);
@@ -216,7 +227,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   });
   initSheet();
   $body.addEventListener("click", onClick);
-  $draft.addEventListener("click", onClick);
+  $sum.addEventListener("click", onClick);
   // A die typed or a choice made (no redraw) can enable an Apply button.
   for (const t of ["input", "change"]) $body.addEventListener(t, () => syncRequired($body));
   // Folding sections remember whether they're open ("toggle" doesn't bubble).
@@ -255,7 +266,7 @@ function edit(fn, act = "") {
   keep(g);
   if (affinityNote?.length) showToast(describeAffinityChanges(affinityNote, catalog(), lang()), { action: L("undo"), onAction: undo });
   affinityNote = null;
-  if (retypeNote) status = esc(L("retypeCharged").replace("{n}", retypeNote));
+  if (retypeNote) setStatus(() => esc(L("retypeCharged").replace("{n}", retypeNote)));
   redraw();
 }
 let affinityNote = null;   // models whose keyword the last covenant change moved
@@ -455,7 +466,7 @@ function onClick(e) {
     case "start-first": {
       const g0 = newGathering();
       if (firstCov) { setCovenant(g0, firstCov); firstCov = null; }
-      store.save(g0); status = ""; openLeaderNext = true; goView("gathering"); renderBuilder(); return;
+      store.save(g0); setStatus(null); openLeaderNext = true; goView("gathering"); renderBuilder(); return;
     }
     case "load-sample": loadSample(); return;
     case "pl-reset":
@@ -501,10 +512,10 @@ function onClick(e) {
     case "import":  $importBtn.click(); return;
     case "open-queue": hooks.navigate?.("cards/queue"); return;
     case "undo":    undo(); return;
-    case "save":    { const before = store.get(g.id); store.save(drafts.get(g.id)); rebaseUndo(g.id, before, store.get(g.id)); }  drafts.remove(g.id); status = esc(L("saved")); renderBuilder(); return;
+    case "save":    { const before = store.get(g.id); store.save(drafts.get(g.id)); rebaseUndo(g.id, before, store.get(g.id)); }  drafts.remove(g.id); setStatus(() => esc(L("saved"))); renderBuilder(); return;
     case "discard":
       confirmDialog(L("confirmDiscardDraft"), { okLabel: L("discard"), danger: true }).then((ok) => {
-        if (ok && working()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); status = ""; renderBuilder(); }
+        if (ok && working()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); setStatus(null); renderBuilder(); }
       });
       return;
   }
@@ -616,6 +627,18 @@ function onClick(e) {
 let warnAt = -1;   // the warning the summary bar's button last went to
 function jumpToWarning(g) {
   const evw = evaluate(g, catalog());
+  // On the Gathering view, open every model with a problem, and the lists
+  // holding it, so the warning is on screen and can take focus.
+  if (view === "gathering") {
+    let opened = false;
+    g.models.forEach((m, i) => {
+      const ws = evw.models[i].warnings;
+      if (!ws.length) return;
+      if (isFolded(m.uid, "model")) { setFolded(m.uid, "model", false); opened = true; }
+      for (const w of ws) { const f = warnField(m, w); if (f && isFolded(m.uid, f)) { setFolded(m.uid, f, false); opened = true; } }
+    });
+    if (opened) renderBuilder();
+  }
   if (hiddenWarnings(evw) && !summaryOpen) { summaryOpen = true; renderBuilder(); }
   else if (!hiddenWarnings(evw) && evw.warnings.some(w => !w.model) && !ownOpen) { ownOpen = true; renderBuilder(); }
   const all = [...$body.querySelectorAll(".bd-warn li, .bd-sum-group ul li")];
@@ -679,12 +702,12 @@ function queueCards(g) {
     }
     saveQueue();
     hooks.onChange?.();
-    status = `${esc(plural("cardsRemovedN", q.cards.length, lang()))} <button type="button" class="link" data-act="open-queue">${esc(L("openQueue"))}</button>`;
+    setStatus(() => `${esc(plural("cardsRemovedN", q.cards.length, lang()))} <button type="button" class="link" data-act="open-queue">${esc(L("openQueue"))}</button>`);
   } else {
     state.queue.push(...q.missing);
     saveQueue();
     hooks.onChange?.();
-    status = queuedHtml(q.missing.length);
+    { const n = q.missing.length; setStatus(() => queuedHtml(n)); }
   }
   renderBuilder();
 }
@@ -693,10 +716,10 @@ function queueCards(g) {
 async function copyShare(g) {
   const url = await shareUrl(g, location.origin + location.pathname);
   const shown = `<input class="bd-link" readonly value="${esc(url)}">`;
-  status = shown;
+  setStatus(() => shown);
   renderBuilder();
   navigator.clipboard?.writeText(url).then(() => {
-    status = `${esc(L("shareCopied"))} ${shown}`;
+    setStatus(() => `${esc(L("shareCopied"))} ${shown}`);
     renderBuilder();
   }, () => {});
 }
@@ -705,10 +728,10 @@ function copyLink(g) {
   const url = linkUrl(g, catalog());
   // Always show the link too, in case the clipboard is unavailable.
   const shown = `<input class="bd-link" readonly value="${esc(url)}">`;
-  status = shown;
+  setStatus(() => shown);
   renderBuilder();
   navigator.clipboard?.writeText(url).then(() => {
-    status = `${esc(L("linkCopied"))} ${shown}`;
+    setStatus(() => `${esc(L("linkCopied"))} ${shown}`);
     renderBuilder();
   }, () => {});
 }
@@ -822,7 +845,7 @@ function draw() {
     `${dirty(x) ? ` (${esc(L("unsavedShort"))})` : ""}</option>`).join("");
 
   if (!g) {
-    $draft.innerHTML = "";
+    $sum.innerHTML = "";
     const covs = covenantChoicesHtml(firstCov, "first-cov");
     $body.innerHTML = `<div class="bd-empty"><h2 class="bd-first-title">${esc(L("newGathering"))}</h2>
       <p class="bd-cov-prompt" id="bd-cov-prompt">${esc(L("pickCovenantFirst"))}</p>
@@ -834,8 +857,9 @@ function draw() {
     return;
   }
   const ev = evaluate(g, catalog());
-  const bar = summaryBarHtml(g, ev);
-  const head = `${viewTabsHtml()}${gatheringHeadHtml(g, ev)}${summaryOpen && hiddenWarnings(ev) ? warningSummaryHtml(g, ev) : ""}`;
+  $sum.innerHTML = summaryBarHtml(g, ev);
+  const bar = draftHtml(g);
+  const head = `${gatheringHeadHtml(g, ev)}${viewTabsHtml()}${summaryOpen && hiddenWarnings(ev) ? warningSummaryHtml(g, ev) : ""}`;
   if (view === "roster") {
     $body.innerHTML = `${bar}<div class="bd-roster-head">${head}${rosterBarHtml(g)}</div>`;
   } else if (view === "play") {
@@ -849,11 +873,11 @@ function draw() {
         <div class="bd-main">
           ${campaignStarted(g) ? `<p class="bd-hint">${esc(L("campaignShop"))}</p>` : ""}
           ${g.models.length ? g.models.map((m, i) => modelHtml(g, m, ev.models[i], i)).join("") : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
+          ${stashHtml(g)}
         </div>
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
       </div>`;
   }
-  $draft.innerHTML = "";
   $body.querySelector(".bd-tools-slot")?.append($toolbar);
   watchModels();
   syncRequired($body);
@@ -866,23 +890,15 @@ function draw() {
     openLeaderNext = false;
     // Build the custom select now (idempotent); its first sync is queued as a
     // microtask, so a microtask queued after it runs once the trigger is shown.
-    enhanceSelects($body);
+    enhanceChoices($body);
     Promise.resolve().then(() => $body.querySelector('.nc-select-trigger[data-fid="add-model"]')?.click());
   }
   refreshPicker();
   drawSheet();
-  measureBar();
 }
-
-/* The summary bar wraps on a phone, so the jump row sticks under its real height. */
-function measureBar() {
-  const bar = document.querySelector(".bd-bar");
-  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 0}px`);
-}
-window.addEventListener("resize", measureBar);
 
 /**
- * The bar fixed to the bottom of the sheet (merged with the draft actions) in every view: the same
+ * The totals in the header (the one bar that stays on screen) in every view: the same
  * figures the header opens with (spend against the first build's budget, or
  * the treasury once the campaign has started), the model count and the
  * warning count. Only the warning count is a button. It has no live region:
@@ -899,14 +915,12 @@ function summaryBarHtml(g, ev) {
   const n = ev.warnings.length;
   return `
     <section class="bd-bar" aria-label="${esc(L("summary"))}">
-      ${draftHtml(g)}
       <div class="bd-bar-row">
         <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? `<strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
         <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
         ${n
           ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}"><span class="bd-bar-num">${icon("triangle-alert")}<b>${n}</b></span><span class="bd-bar-lbl">${esc(plural("problemsBar", n, lang()))}</span></button>`
           : `<span class="bd-bar-ok"><span class="bd-bar-num">${icon("check")}</span><span class="bd-bar-lbl">${esc(L("validBar"))}</span><span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}
-        <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
       </div>
     </section>`;
 }
@@ -938,7 +952,7 @@ function rosterBarHtml(g) {
         ${boxes}${cards}
         ${queueButtonHtml(g)}
         <span class="roster-slot" id="roster-slot"></span>
-        ${status ? `<div class="bd-status" role="status">${status}</div>` : ""}
+        ${statusHtml() ? `<div class="bd-status" role="status">${statusHtml()}</div>` : ""}
       </div>
     </div>`;
 }
@@ -978,7 +992,9 @@ const warnField = (m, w) => WARN_FIELD[w.code] || (w.item && ITEM_LISTS.find(l =
 /** How many warnings are not already beside what they are about: all of
  *  them away from the Gathering view's cards. Zero means the summary has
  *  nothing to add. */
-const hiddenWarnings = (ev) => (view === "gathering" ? 0 : ev.warnings.length);
+const hiddenWarnings = (ev) => (view === "gathering"
+  ? ev.models.reduce((n, e) => n + (isFolded(e.uid, "model") ? e.warnings.length : 0), 0)
+  : ev.warnings.length);
 
 /** The covenant buttons (T4): the first-visit form and the Edit gathering
  *  sheet are one control. `act` is the data-act each button carries. */
@@ -1028,7 +1044,7 @@ function gatheringHeadHtml(g, ev) {
       <span class="bd-tools-slot"></span><span class="bd-brk" aria-hidden="true"></span>
       <p class="bd-gsum">${esc(summary)}</p>${foldAll}
       ${warnings}
-      ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
+      ${statusHtml() && view !== "roster" ? `<div class="bd-status" role="status">${statusHtml()}</div>` : ""}
     </section>`;
 }
 
@@ -1094,7 +1110,7 @@ function drawSheet(force = false) {
       </div>
       <div class="bd-picker-choices"><button type="button" class="primary" data-act="sheet-close">${esc(L("done"))}</button></div>
     </div>`;
-  enhanceSelects(sheet);
+  enhanceChoices(sheet);
   if (fid) sheet.querySelector(`[data-fid="${CSS.escape(fid)}"]`)?.focus();
 }
 
@@ -1215,10 +1231,13 @@ function gotoModel(uid) {
 const target = (n) => (n == null ? "—" : `${n}+`);
 
 /** The five stats as ruled cells for the folded model row. */
+/** A stat strip label: the book prints "M" over the Move value (Spanish); the other four are written out. */
+const statLabel = (k) => L(k === "move" ? "moveShort" : k);
+
 function foldStatsHtml(e) {
   return [["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
     ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp]]
-    .map(([k, v]) => `<span class="bd-fold-stat"><i>${esc(L(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("");
+    .map(([k, v]) => `<span class="bd-fold-stat"><i>${esc(statLabel(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("");
 }
 
 /**
@@ -1260,7 +1279,7 @@ function modelHtml(g, m, e, idx) {
     ["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
     ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp],
     ...(leader ? [["mana", e.mana], ["spells", e.spellsAllowed]] : []),
-  ].map(([k, v]) => `<div class="bd-stat"><dt>${STAT_TERMS.includes(k) ? statTerm(m, k) : esc(L(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
+  ].map(([k, v]) => `<div class="bd-stat"><dt>${STAT_TERMS.includes(k) ? statTerm(m, k) : esc(statLabel(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
   const statBoxes = STAT_TERMS.filter(k => openRules.has(openKey(m.uid, "stat", k)))
     .map(k => `<p class="bd-term-box" id="bd-stat-${uid}-${k}">${esc(L("term" + k[0].toUpperCase() + k.slice(1)))}</p>`).join("");
 
@@ -1293,8 +1312,8 @@ function modelHtml(g, m, e, idx) {
     uid, sec: "model", folded, cls: "bd-model-fold",
     label: fill(L(folded ? "expandModel" : "collapseModel"), { name }),
     text: folded ? `<span class="bd-fold-name" data-len="${name.length > 20 ? "l" : name.length > 13 ? "m" : "s"}">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
-    summary: folded ? `<span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
-      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
+    summary: folded ? `<span class="bd-fold-strip"><span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
+      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span></span>${warnBadge(wn)}` : "",
   });
 
   return `
@@ -1367,7 +1386,7 @@ function damageHtml(m, key, row, rid) {
 function statTerm(m, k) {
   const uid = esc(m.uid), rk = openKey(m.uid, "stat", k), open = openRules.has(rk), name = L(k);
   return `<button type="button" class="bd-term bd-stat-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-stat-${k}" aria-expanded="${open}" ` +
-    `aria-controls="bd-stat-${uid}-${k}" aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(name)}</button>`;
+    `aria-controls="bd-stat-${uid}-${k}" aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(statLabel(k))}</button>`;
 }
 
 function chipsHtml(m, list, g) {
