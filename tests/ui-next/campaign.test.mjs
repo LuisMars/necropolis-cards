@@ -110,3 +110,19 @@ test("F30: ambitions are added by picker, at most four", async () => {
   assert.deepEqual(errs, []);
   await ctx.close();
 });
+
+test("F3: before a campaign starts, a compact list says what it unlocks", async () => {
+  const { page, ctx } = await open(390);
+  assert.equal(await page.locator(".cp-unlock li").count(), 5);
+  assert.equal(await page.locator(".btn.primary").count(), 1);
+  await ctx.close();
+});
+
+test("F4: at 1280 the started campaign fills both columns", async () => {
+  const { page, ctx } = await open();
+  await page.click('[data-act="cp-start"]');
+  await page.waitForSelector(".cp-cols");
+  const xs = await page.locator(".cp-cols > .sec").evaluateAll(els => [...new Set(els.map(e => Math.round(e.getBoundingClientRect().left)))]);
+  assert.equal(xs.length, 2, xs.join());
+  await ctx.close();
+});

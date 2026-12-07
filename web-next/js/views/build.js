@@ -16,7 +16,7 @@ import { store } from "../../../web/js/gatherings.js";
 import { clearUndo } from "../../../web/js/builder/undo.js";
 import { SAMPLE_JSON } from "../../../web/js/sample.js";
 import { fromAppJson } from "../../../web/js/builder/appjson.js";
-import { esc, icon, btn, ib, tabs, seg, ctl, pickBtn, stepper, field, note, stats, statLabel, statValue, openDialog, confirmBox, toast, openMenu } from "../ui.js";
+import { esc, icon, btn, ib, tabs, seg, ctl, pickBtn, stepper, field, note, leftHtml, stats, statLabel, statValue, openDialog, confirmBox, toast, openMenu } from "../ui.js";
 import { t, tn, lang } from "../words.js";
 import { S, cat, commit, render as rerender, go, working, undo, failText } from "../app.js";
 import { addModel, setCovenant, changeProfile, removeItem, pickerAdd, findModel, isLeaderKey, trial, baseline, GEAR, improvised } from "../edits.js";
@@ -174,7 +174,7 @@ function costLine(m, e) {
   for (const [list, lab] of [["weapons", "costWeapons"], ["armour", "costArmour"], ["equipment", "costEquipment"]])
     parts.push([L(lab), (m[list] || []).reduce((n, k) => n + price(k), 0)]);
   const used = parts.filter(([, n], i) => i === 0 || n);
-  return `<p class="costline">${esc(used.map(([a, n]) => `${a} ${n || L("free")}`).join(" + "))} = <b class="num">${e.cost}</b> ${esc(t("obols"))}</p>`;
+  return `${esc(used.map(([a, n]) => `${a} ${n || L("free")}`).join(" + "))} = <b class="num">${e.cost}</b> ${esc(t("obols"))}`;
 }
 
 function keywordControl(g, m, e) {
@@ -185,12 +185,18 @@ function keywordControl(g, m, e) {
     seg("m-aff", [{ value: "", label: t("noKeyword") }, ...allowed.map(a => ({ value: a, label: L(a) }))], m.affinity || "", { label: t("chooseKeyword", { model: modelName(m) }), args: { uid: m.uid } }) + `</div>`;
 }
 
-function card(g, m, e) {
+/** Obols left of the build budget (or the deployment limit once a campaign runs); negative when over. */
+const leftOf = (g, ev) => { const lim = campaignStarted(g) ? ev.deploymentLimit : ev.budget; return lim == null ? null : lim - ev.total; };
+
+function card(g, m, e, ev) {
   const uid = m.uid;
   const swRow = e.isSellsword ? rowOf(m.profile) : null;
   const lists = e.isSellsword
     ? `<section class="lst"><h3>${esc(L("armaments"))}</h3><p>${esc(String(pickField(swRow, "armaments", lang()) || ""))}</p></section>`
-    : LISTS.filter(l => l !== "spells" || e.isLeader).map(l => listBlock(g, m, e, l) + (l === "spells" && e.isLeader ? manaBlock(m, e) : "")).join("");
+    : "";
+  const block = (l) => listBlock(g, m, e, l) + (l === "spells" && e.isLeader ? manaBlock(m, e) : "");
+  const leftCol = e.isSellsword ? lists : ["traits", ...(e.isLeader ? ["spells"] : [])].map(block).join("");
+  const rightCol = e.isSellsword ? "" : ["weapons", "armour", "equipment"].map(block).join("");
   const treasures = (m.treasures || []).length
     ? `<section class="lst"><h3>${esc(L("treasures"))}<span class="cnt">${m.treasures.length}</span></h3><ul class="chips">${m.treasures.map(k =>
         `<li><span class="chip-h"><b>${esc(iname(k))}</b></span><span class="chip-r">${lines(k).map(esc).join(" ")}</span></li>`).join("")}</ul></section>` : "";
@@ -209,10 +215,12 @@ function card(g, m, e) {
         </div>
         ${keywordControl(g, m, e).includes("seg") ? keywordControl(g, m, e) : ""}
         ${stats(e.stats, { tap: { uid } })}
-        ${costLine(m, e)}
+        <p class="costline">${costLine(m, e)}</p>
+        <p>${leftHtml(leftOf(g, ev))}</p>
         ${probs(loose)}
+        <div class="lists">${leftCol}</div>
       </div>
-      <div class="lists">${lists}${treasures}</div>
+      <div class="lists">${rightCol}${treasures}</div>
     </div>
   </article>`;
 }
@@ -235,12 +243,14 @@ export function render(c) {
   const open = (uid) => S.open.has(uid);
   const rows = g.models.map((m) => {
     const e = ev.models.find(x => x.uid === m.uid);
-    return `<li class="${open(m.uid) ? "open" : ""}">${open(m.uid) ? card(g, m, e) : foldRow(m, e)}</li>`;
+    return `<li class="${open(m.uid) ? "open" : ""}">${open(m.uid) ? card(g, m, e, ev) : foldRow(m, e)}</li>`;
   }).join("");
   const hasLeader = g.models.some(m => isLeaderKey(m.profile));
   const anyOpen = g.models.some(m => open(m.uid));
-  const own = ev.warnings.filter(w => !w.model);
+  const own = ev.warnings.filter(w => !w.model && w.code !== "over-budget" && w.code !== "over-deployment");
+  const left0 = leftOf(g, ev);
   return gatheringHead(c) +
+    (left0 < 0 ? `<p class="over-row" role="status">${icon("triangle-alert")}<span>${esc(t("obolsOverBudget", { n: -left0 }))}</span></p>` : "") +
     (own.length ? `<div class="own">${probs(own)}</div>` : "") +
     (g.models.length ? `<ul class="models">${rows}</ul>` : `<div class="empty"><p class="muted">${esc(t("emptyList"))}</p></div>`) +
     `<div class="addrow">${btn("add-model", t(hasLeader ? "addModelBtn" : "addLeaderBtn"), { kind: "primary", ic: "plus", attrs: 'aria-haspopup="dialog"' })}` +
@@ -294,7 +304,7 @@ function previewOf(g, uid, apply) {
   const over = limit != null && tr.total > limit ? tr.total - limit : 0;
   const now = tr.ev.models.find(x => x.uid === uid) || (uid ? null : tr.ev.models.find(x => !ev0.models.some(y => y.uid === x.uid)));
   return {
-    delta: tr.delta, total: tr.total, totalWas: ev0.total, reason: tr.reason, over,
+    delta: tr.delta, total: tr.total, totalWas: ev0.total, reason: tr.reason, over, left: limit != null ? limit - tr.total : null,
     fresh: tr.fresh.map(w => describe(w, cat(), lang())), fixed: tr.fixed.map(w => describe(w, cat(), lang())),
     statsNow: now?.stats, statsWas: was?.stats,
   };

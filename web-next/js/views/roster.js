@@ -20,9 +20,13 @@ addWords({
   roPartLabel: ["Part of the roster", "Parte de la hoja"],
   paperLetter: ["Letter", "Carta"],
   paperA4:     ["A4", "A4"],
+  roFit:       ["Preview size", "Tamaño de la vista previa"],
+  roFitW:      ["Fit width", "Ajustar al ancho"],
+  ro100:       ["100%", "100%"],
   roPrintN:    ["Print {what}", "Imprimir {what}"],
 });
 
+let FIT = true;   // phone preview: whole page in the width, or 100% scrolling inside its box
 const PARTS = [["sheet", "gatherings/roster", "rosterSheet"], ["list", "gatherings/roster/list", "rosterList"], ["cards", "gatherings/roster/cards", "rosterCards"]];
 
 /** The Companion App JSON of the gathering on screen, as the old roster derived it. */
@@ -76,6 +80,7 @@ export function render(c) {
       lead: seg("ro-part", PARTS.map(([k, , l]) => ({ value: k, label: t(l) })), part, { label: t("roPartLabel"), cls: "ro-parts" }),
       tail: `<div class="ro-go">${btn("print", label, { kind: "primary", ic: "printer", disabled: !!reason })}</div>`,
     })}
+    ${part !== "cards" && models ? `<div class="ro-fit">${seg("ro-fit", [{ value: "fit", label: t("roFitW") }, { value: "100", label: t("ro100") }], FIT ? "fit" : "100", { label: t("roFit") })}</div>` : ""}
     ${part === "cards" && cards.length ? `<p class="ro-sum num">${esc(plural("sheetsN", sheets, lang()))} · ${esc(plural("cardsN", cards.length, lang()))}</p>` : ""}
     ${reason ? `<p class="muted ro-why">${esc(reason)}</p>` : ""}
   </div>`;
@@ -113,13 +118,15 @@ function fitPages() {
   const cs = getComputedStyle(h);
   const avail = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const page = (H.paper() === "letter" ? 215.9 : 210) * 96 / 25.4;
-  h.style.setProperty("--ro-zoom", String(Math.min(1, Math.max(0.2, avail / page)).toFixed(4)));
+  h.style.setProperty("--ro-zoom", FIT ? String(Math.min(1, Math.max(0.2, avail / page)).toFixed(4)) : "1");
+  h.dataset.roFit = FIT ? "fit" : "100";
 }
 let fitBound = false;
 if (typeof window !== "undefined" && !fitBound) { fitBound = true; window.addEventListener("resize", () => fitPages()); }
 
 export const actions = {
   "ro-part": (d) => go(PARTS.find(p => p[0] === d.value)?.[1] || "gatherings/roster"),
+  "ro-fit": (d) => { FIT = d.value === "fit"; redraw(); },
   "ro-paper": (d) => { H.setPaper(d.value); redraw(); },
 };
 export const inputs = {

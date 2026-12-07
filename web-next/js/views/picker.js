@@ -17,7 +17,7 @@
  *               (weapons, armour, spells…); the picker then offers Pin and "Compare (n)"
  */
 import { foldText } from "../../../web/js/util.js";
-import { esc, icon, ib, btn, ctl, seg, openDialog, stats, note, toast } from "../ui.js";
+import { esc, icon, ib, btn, ctl, seg, openDialog, stats, note, leftHtml, toast } from "../ui.js";
 import { t, lang } from "../words.js";
 import { togglePin, compareTable } from "../../../web/js/builder/compare.js";
 import { pickField } from "../../../web/js/i18n.js";
@@ -125,6 +125,7 @@ function drawPreview(d) {
   const why = r.blocked || fx.reason;
   let body = (fx.statsNow ? "" : nowHtml) + `<h3>${esc(r.name)}</h3>`;
   if (fx.total != null) body += `<p class="pk-tot"><span class="sc">${esc(t("totalNow"))}</span> ${fx.delta ? `<s class="num">${fx.totalWas}</s> ` : ""}<b class="num">${fx.total}</b> <span>${esc(t("obols"))}</span> <span class="muted">(${esc(signed(fx.delta || 0))})</span></p>`;
+  if (fx.left != null) body += `<p>${leftHtml(fx.left, "pk-left")}</p>`;
   if (fx.statsNow) body += stats(fx.statsNow, { old: fx.statsWas });
   if (fx.note) body += note(fx.note, "info");
   for (const w of fx.fresh || []) body += note(`${t("newProblems")}: ${w}`, "prob");

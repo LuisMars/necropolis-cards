@@ -341,3 +341,96 @@ test("picker (wide): the backdrop covers the header", async () => {
   assert.equal(top, "DIALOG");
   await page.context().close();
 });
+
+/** Push the sample gathering over its 300-obol build budget. */
+const goOver = (page) => page.evaluate(() => {
+  const { store, render } = window.NC;
+  const g = structuredClone(store.current());
+  for (let i = 0; i < 2; i++) for (const m of structuredClone(g.models)) g.models.push({ ...m, uid: `x${i}${m.uid}` });
+  store.save(g);
+  render();
+});
+
+test("open card (wide): traits and spells in the left column, gear on the right, name input sensible, obols left shown", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  const r = await page.evaluate(() => {
+    const left = document.querySelector(".mcard-id"), right = document.querySelector(".mcard-body > .lists");
+    const inp = document.querySelector(".mcard-h input");
+    return {
+      leftHas: ["traits", "spells"].every(l => !!left.querySelector(`[data-list="${l}"]`)),
+      leftGear: !!left.querySelector('[data-list="weapons"]'),
+      rightHas: ["weapons", "armour", "equipment"].every(l => !!right.querySelector(`[data-list="${l}"]`)),
+      inputW: inp.getBoundingClientRect().width, inputFs: parseFloat(getComputedStyle(inp).fontSize),
+      leftH: left.getBoundingClientRect().height, rightH: right.getBoundingClientRect().height,
+      leftObols: left.querySelector(".left-obols")?.textContent,
+    };
+  });
+  assert.ok(r.leftHas && r.rightHas && !r.leftGear, JSON.stringify(r));
+  assert.ok(r.inputW <= 400 && r.inputFs <= 22, `name input ${r.inputW}px ${r.inputFs}px`);
+  assert.ok(Math.abs(r.leftH - r.rightH) < 260, `columns ${r.leftH} vs ${r.rightH}`);
+  assert.match(r.leftObols, /\d+ obols left/);
+  await page.context().close();
+});
+
+test("over the limit: header total red, a problem row in Build, 'obols over' on the open card and in the picker preview", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await goOver(page);
+  assert.equal(await page.locator(".hdr-sum .tot.over").count(), 1);
+  assert.match(await page.locator(".over-row").textContent(), /Over the build limit by \d+ obols/);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".over-row")).color),
+    await page.evaluate(() => getComputedStyle(document.querySelector(".hdr-sum .tot.over b")).color));
+  await page.click(".fold >> nth=0");
+  assert.match(await page.locator(".mcard .left-obols.bad").textContent(), /\d+ obols over/);
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  await page.waitForSelector("#picker .opt");
+  await page.click("#picker .opt >> nth=0");
+  assert.match(await page.locator(".pk-prev .pk-left.bad").textContent(), /\d+ obols over/);
+  await page.context().close();
+});
+
+test("picker (phone): kind chips are one scrolling row; Add stays visible above the fold and below the list", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click(".fold >> nth=1");
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  await page.waitForSelector("#picker .opt");
+  await page.click("#picker .opt >> nth=0");
+  const r = await page.evaluate(async () => {
+    const seg = document.querySelector("#picker .pk-tools .seg");
+    const l = document.querySelector(".pk-list"); l.scrollTop = l.scrollHeight;
+    await new Promise(r => requestAnimationFrame(r));
+    const ok = document.querySelector('#picker [data-act="pk-ok"]').getBoundingClientRect();
+    const last = [...l.querySelectorAll(".opt")].pop().getBoundingClientRect();
+    return {
+      chips: seg ? getComputedStyle(seg).display + " " + getComputedStyle(seg).overflowX : null, segH: seg?.getBoundingClientRect().height,
+      okVisible: ok.top >= 0 && ok.bottom <= innerHeight && ok.height > 0, okTop: ok.top, lastBottom: last.bottom, sw: document.documentElement.scrollWidth,
+    };
+  });
+  assert.match(r.chips, /flex auto/);
+  assert.ok(r.segH < 72, `one chip row, ${r.segH}px`);
+  assert.ok(r.okVisible, `Add visible ${JSON.stringify(r)}`);
+  assert.ok(r.lastBottom <= r.okTop, "last row ends above the Add bar");
+  assert.ok(r.sw <= 390);
+  await page.context().close();
+});
+
+// (On a phone the dialog is the whole viewport.)
+for (const w of [1280]) test(`the backdrop covers the whole viewport on a tall page (${w})`, async () => {
+  const page = await open(browser, srv.base, { width: w });
+  await sample(page);
+  await goOver(page);
+  await page.click(".fold >> nth=0");
+  await page.evaluate(() => scrollTo(0, 400));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight * 1.5), "page is tall");
+  await page.click('[data-act="add-model"]');
+  await page.waitForSelector("#picker .opt");
+  // The bottom edge of the viewport is dimmed: a white page under the veil reads far below 200.
+  const { readPng } = await import("./png.mjs");
+  const png = readPng(await page.screenshot());
+  const px = (x, y) => { const i = (y * png.w + x) * png.bpp; return (png.px[i] + png.px[i + 1] + png.px[i + 2]) / 3; };
+  for (const y of [png.h - 3, Math.round(png.h * .8)]) assert.ok(px(3, y) < 140, `edge at y=${y} is ${px(3, y)}`);
+  await page.context().close();
+});

@@ -23,7 +23,7 @@ const SCREENS = {
 /** Per role: the set of computed frame and type styles seen. */
 const probe = () => [...document.querySelectorAll("button, a.btn, [role=radio]")].filter(el => el.getClientRects().length && document.activeElement !== el).map(el => {
   const cs = getComputedStyle(el);
-  const on = el.matches('[aria-checked="true"], [aria-expanded="true"].pl-chip, .now, .on');
+  const on = el.matches('[aria-checked="true"], [aria-expanded="true"].pl-rn, .now, .on');
   const role = el.matches("[role=radio]") ? "seg" : el.matches(".btn") ? "btn." + ["primary", "line", "quiet", "danger"].find(k => el.classList.contains(k))
     : el.matches(".fr") ? "fr:" + el.className.split(" ")[0] : null;
   if (!role) return null;

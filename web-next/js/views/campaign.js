@@ -29,6 +29,15 @@ import { ambitionsBody, ambitionActions } from "./campaign-ambitions.js";
 import { bazaarBody, scenarioBody, scenarioCount, bazaarActions, bazaarInputs, scenarioRows } from "./campaign-bazaar.js";
 import { openWizard, refreshWizard, wizardOpen, wizardActions, wizardInputs } from "./campaign-wizard.js";
 
+addWords({
+  cpUnlockH: ["A campaign unlocks", "Una campaña desbloquea"],
+  cpUnlock1: ["A treasury of obols and the Bazaar, where you buy and sell gear", "Una tesorería de óbolos y el Bazar, donde compras y vendes equipo"],
+  cpUnlock2: ["After-battle steps: maladies for the fallen, rewards for the victors", "Pasos tras la batalla: dolencias para los caídos y recompensas para los vencedores"],
+  cpUnlock3: ["Ambitions to chase, each with a reward when achieved", "Ambiciones que perseguir, cada una con su recompensa"],
+  cpUnlock4: ["Lair upgrades that grow your base", "Mejoras de la Guarida que hacen crecer tu base"],
+  cpUnlock5: ["A battle log and history of every game", "Un registro de batallas y la historia de cada partida"],
+});
+
 /* ---- transactions ("since the last battle") -------------------------------- */
 
 function txList(g, list) {
@@ -250,6 +259,7 @@ export function render(c) {
   if (!campaignStarted(g)) {
     const left = (ev.budget ?? 0) - ev.total;
     return head + `<section class="cp-start"><p class="lead">${esc(t("cpNotStarted", { n: left }))}</p>` +
+      `<h2 class="cp-sub">${esc(t("cpUnlockH"))}</h2><ul class="cp-unlock">${["cpUnlock1", "cpUnlock2", "cpUnlock3", "cpUnlock4", "cpUnlock5"].map(k => `<li>${icon("check")}<span>${esc(t(k))}</span></li>`).join("")}</ul>` +
       `<div class="row">${btn("cp-start", t("startCampaign"), { kind: "primary" })}${btn("cp-start-built", t("cpBuilt"), { kind: "line" })}</div></section>`;
   }
   const a = g.campaign.afterBattle;
@@ -270,7 +280,7 @@ export function render(c) {
     section("scenario", t("cpScnHead"), scenarioCount(g), scenarioBody(g)),
     section("history", t("cpHistHead"), "", historySection(g)),
   ].join("");
-  return head + wizard + `<div class="cp-cols"><div class="cp-col">${left}</div><div class="cp-col">${right}</div></div>`;
+  return head + wizard + `<div class="cp-cols">${left}${right}</div>`;
 }
 
 export function after(c) { if (wizardOpen()) refreshWizard(c); }

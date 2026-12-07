@@ -88,13 +88,37 @@ test("G4 mana dice: shared per keyword, kept by Next turn", async () => {
   await ctx.close();
 });
 
-test("G5 rule chips open on tap", async () => {
+test("G5 rules are a plain list that expands inline; no boxed chips", async () => {
   const { ctx, page } = await open();
-  const chip = () => card(page).locator(".pl-chip[data-act]").first();
-  assert.equal(await chip().getAttribute("aria-expanded"), "false");
-  await chip().click();
-  assert.equal(await chip().getAttribute("aria-expanded"), "true");
+  const row = () => card(page).locator(".pl-rn[data-act]").first();
+  assert.equal(await row().getAttribute("aria-expanded"), "false");
+  assert.equal(await row().evaluate(e => getComputedStyle(e).borderTopWidth), "0px");
+  await row().click();
+  assert.equal(await row().getAttribute("aria-expanded"), "true");
   assert.ok(await card(page).locator(".pl-rule").count() > 0);
+  await ctx.close();
+});
+
+test("G8 HP and AP appear once (steppers); every stepper cell is a visible 44 px frame", async () => {
+  const { ctx, page } = await open();
+  assert.equal(await card(page).locator(".stats i").allTextContents().then(a => a.filter(x => /^(HP|AP)$/.test(x)).length), 0);
+  const boxes = await card(page).locator(".step .ib, .step output").evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return [r.width, r.height, cs.borderTopWidth]; }));
+  assert.ok(boxes.length >= 6);
+  for (const [w, h, b] of boxes) { assert.ok(w >= 43.5 && h >= 43.5, `${w}x${h}`); assert.equal(b, "1px"); }
+  await ctx.close();
+});
+
+test("G9 thrown weapon profile shows inline (Wardart)", async () => {
+  const { ctx, page } = await open();
+  const all = await page.locator(".pl-wpn").allTextContents();
+  assert.ok(all.some(x => /Wardart/.test(x) && /Range/.test(x)), all.join("|"));
+  await ctx.close();
+});
+
+test("G10 at 1280 the cards fill two columns", async () => {
+  const { ctx, page } = await open();
+  const xs = await page.locator(".pl-card").evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().left)));
+  assert.ok(new Set(xs).size === 2, xs.join());
   await ctx.close();
 });
 

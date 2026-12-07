@@ -64,3 +64,23 @@ test("dark: the art shows its light-ink version; print media stays light", async
   assert.equal(paper, "#ffffff");
   await page.context().close();
 });
+
+test("dark art is a real cut-out: transparent corners and background, light ink, faded edges", async () => {
+  const page = await open(browser, srv.base, { hash: "", width: 390, seed: 'localStorage.setItem("necropolis-ui-theme-v1", "dark")' });
+  const r = await page.evaluate(async () => {
+    const img = document.querySelector(".first .art.bone");
+    await img.decode();
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0, solid = 0, lum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) clear++; if (d[i + 3] > 128) { solid++; lum += d[i]; n++; } }
+    return { cornerA: d[3], clear: clear / (d.length / 4), solid: solid / (d.length / 4), ink: n ? lum / n : 0, edge: [...Array(c.width).keys()].reduce((m, i) => Math.max(m, d[i * 4 + 3], d[((c.height - 1) * c.width + i) * 4 + 3]), 0) };
+  });
+  assert.equal(r.cornerA, 0, "corner is transparent");
+  assert.ok(r.clear > .4, `background transparent ${r.clear}`);
+  assert.ok(r.solid > .02, "ink has real alpha");
+  assert.ok(r.ink > 200, `ink is light ${r.ink}`);
+  assert.ok(r.edge < 40, `top and bottom edges fade out (${r.edge})`);
+  await page.context().close();
+});

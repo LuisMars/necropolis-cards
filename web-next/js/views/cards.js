@@ -5,7 +5,7 @@
  * sheets themselves are print.js's, drawn into the static #print-host.
  */
 import { esc, act, btn, ib, seg, check, field, note, stepper, toast, openDialog, confirmBox } from "../ui.js";
-import { t, addWords, lang } from "../words.js";
+import { t, tn, addWords, lang } from "../words.js";
 import { working, cat, go, render as redraw, route, ctx } from "../app.js";
 import { openPicker } from "./picker.js";
 import { printOptions, blocked as rosterBlocked } from "./roster.js";
@@ -42,6 +42,8 @@ addWords({
   cdPrev:       ["Previous page", "Página anterior"],
   cdNext:       ["Next page", "Página siguiente"],
   cdOpenQueue:  ["Open print queue ({n})", "Abrir la cola de impresión ({n})"],
+  cdPickHint:   ["Select cards to add them to the print queue.", "Elige cartas para añadirlas a la cola de impresión."],
+  cdSelected:   ["{n} card selected|{n} cards selected", "{n} carta elegida|{n} cartas elegidas"],
   cdNeedLine:   ["need {n}", "falta {n}|faltan {n}"],
 });
 
@@ -66,7 +68,7 @@ export function render(c) { return c.route.view === "queue" ? queueView(c) : lib
 
 /* ---- Library ----------------------------------------------------------------- */
 
-const LIB = { q: "", cat: "all", page: 0, refocus: null };
+const LIB = { q: "", cat: "all", page: 0, refocus: null, sel: new Set() };
 const PER_PAGE = 20;
 const artCache = new Map();
 
@@ -83,16 +85,14 @@ function libRows() {
   return out;
 }
 
-function tileCtl(it) {
-  const { key, i, row } = it;
-  const n = queuedCount(key, row.name), own = printedCount(key, row.name);
-  const nm = nameOf(row);
-  const a = { k: key, i };
-  const need = Math.max(0, n - own);
-  return `<div class="cd-row"><span class="cd-l${n ? "" : " vh"}">${esc(t("cdInQueue"))}</span>` +
-    (n ? stepper("cd-q", n, { label: `${nm}: ${t("cdInQueue")}`, args: a }) : btn("cd-add", t("cdAdd"), { kind: "line", ic: "plus", args: a, attrs: `aria-label="${esc(`${t("cdAdd")}: ${nm}`)}"` })) +
-    `</div><div class="cd-row"><span class="cd-l">${esc(t("cdOwned"))}</span>${stepper("cd-own", own, { label: `${nm}: ${t("cdOwned")}`, args: a })}</div>` +
-    (n ? `<p class="cd-need${need ? "" : " done"}">${esc(need ? plural("cdNeedLine", need, lang()) : plural("libAllPrinted", n, lang()))}</p>` : "");
+const selKey = (k, i) => `${k}|${i}`;
+/** Small badges under a tile name: copies in the queue and copies owned. */
+function tileMeta(it) {
+  const n = queuedCount(it.key, it.row.name), own = printedCount(it.key, it.row.name);
+  const bits = [];
+  if (n) bits.push(`<span class="cd-bd">${esc(t("cdInQueue"))} ${n}</span>`);
+  if (own) bits.push(`<span class="cd-bd">${esc(t("cdOwned"))} ${own}</span>`);
+  return bits.join("");
 }
 
 function gridHtml(rows) {
@@ -105,9 +105,19 @@ function gridHtml(rows) {
   }).join("");
 }
 function tile(it) {
-  return (`<li class="cd-tile" data-k="${esc(it.key)}" data-i="${it.i}">` +
-    `<div class="cd-art" data-k="${esc(it.key)}" data-i="${it.i}" role="img" aria-label="${esc(nameOf(it.row))}"></div>` +
-    `<div class="cd-ctl">${tileCtl(it)}</div></li>`);
+  const on = LIB.sel.has(selKey(it.key, it.i));
+  const nm = nameOf(it.row);
+  return `<li class="cd-tile" data-k="${esc(it.key)}" data-i="${it.i}">` +
+    `<button type="button" class="cd-pick fr${on ? " on" : ""}" ${act("cd-sel", { k: it.key, i: it.i })} aria-pressed="${on}" aria-label="${esc(nm)}">` +
+    `<span class="cd-art" data-k="${esc(it.key)}" data-i="${it.i}" aria-hidden="true"><span class="cd-ph"><b>${esc(nm)}</b><small>${esc(catTitle(it.key))}</small></span></span>` +
+    `<span class="cd-cap"><span class="cd-nm">${esc(nm)}</span>${tileMeta(it)}</span></button></li>`;
+}
+
+function selectBar() {
+  const n = LIB.sel.size;
+  if (!n) return `<div class="cd-sel" id="cd-selbar"><p class="muted">${esc(t("cdPickHint"))}</p></div>`;
+  return `<div class="cd-sel" id="cd-selbar"><p class="num" aria-live="polite">${esc(tn("cdSelected", n))}</p>
+    <div class="cd-bar-go">${btn("cd-addsel", t("cdAdd"), { kind: "primary", ic: "plus" })}${btn("cd-clearsel", t("clear"), { kind: "line" })}</div></div>`;
 }
 
 function libraryView(c) {
@@ -123,9 +133,9 @@ function libraryView(c) {
       <div class="cd-catwrap"><p class="cd-lbl">${esc(t("cdCategory"))}</p>${btn("cd-cat", cname, { kind: "line", ic: "chevrons-up-down", attrs: 'aria-haspopup="dialog"' })}</div>
     </div>
     <div class="cd-bar"><p class="cd-count num" aria-live="polite">${esc(plural("libCount", all.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}</p>
-      <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: "primary", ic: "printer" }) : ""}
+      <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: LIB.sel.size ? "line" : "primary", ic: "printer" }) : ""}
       ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "line", ic: "plus", disabled: !all.length })}</div></div>
-    <ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages)}`;
+    <ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages)}${selectBar()}`;
 }
 
 function pager(pages) {
@@ -135,7 +145,7 @@ function pager(pages) {
     ${btn("cd-pg", t("cdNext"), { kind: "line", args: { by: 1 }, disabled: LIB.page >= pages - 1 })}</nav>`;
 }
 
-let artIO = null;
+let artIO = null, artTimer = 0;
 function artHtml(k, i) {
   const key = `${k}|${i}|${lang()}`;
   let h = artCache.get(key);
@@ -148,13 +158,24 @@ function fillArt(el) {
   artIO?.unobserve(el);
   el.innerHTML = artHtml(el.dataset.k, +el.dataset.i);
 }
+/** Near-viewport tiles first (observer), then the rest of the page in small idle batches, so a
+ *  full-page capture or a fast scroll never meets an empty tile. body[data-lib-ready] says all are drawn. */
 function lazyArt() {
-  artIO?.disconnect();
+  artIO?.disconnect(); clearTimeout(artTimer);
+  delete document.body.dataset.libReady;
   artIO = new IntersectionObserver((es) => es.forEach(e => e.isIntersecting && fillArt(e.target)), { rootMargin: "700px 0px" });
-  document.querySelectorAll("#cd-grid .cd-art").forEach(el => {
+  const all = [...document.querySelectorAll("#cd-grid .cd-art")];
+  const rest = [];
+  for (const el of all) {
     const r = el.getBoundingClientRect();
-    if (r.top < innerHeight + 700 && r.bottom > -700) fillArt(el); else artIO.observe(el);
-  });
+    if (artCache.has(`${el.dataset.k}|${el.dataset.i}|${lang()}`) || r.top < innerHeight + 700 && r.bottom > -700) fillArt(el); else { artIO.observe(el); rest.push(el); }
+  }
+  const step = () => {
+    const next = rest.splice(0, 3);
+    next.forEach(fillArt);
+    if (rest.length) artTimer = setTimeout(step, 30); else document.body.dataset.libReady = "1";
+  };
+  if (rest.length) artTimer = setTimeout(step, 60); else document.body.dataset.libReady = "1";
 }
 
 /** After a tile's control changed: draw again, then put focus back on that tile if it was lost. */
@@ -210,7 +231,7 @@ export function after(c) {
   if (c.route.view === "library") {
     H.showPart(""); lazyArt(); bindSearch();
     const f = LIB.refocus; LIB.refocus = null;
-    if (f && (!document.activeElement || document.activeElement === document.body)) document.querySelector(`.cd-tile[data-k="${CSS.escape(f.k)}"][data-i="${f.i}"] .cd-ctl button`)?.focus({ preventScroll: true });
+    if (f && (!document.activeElement || document.activeElement === document.body)) document.querySelector(`.cd-tile[data-k="${CSS.escape(f.k)}"][data-i="${f.i}"] .cd-pick`)?.focus({ preventScroll: true });
     return;
   }
   H.syncChrome();
@@ -293,8 +314,6 @@ export function queueState(g = working()) {
 
 /* ---- actions ---------------------------------------------------------------------- */
 
-const tileArgs = (d) => ({ k: d.k, row: cats()[d.k].rows[+d.i], i: +d.i });
-
 export const actions = {
   "cd-view": (d) => go(d.value === "queue" ? "cards/queue" : "cards"),
   "cd-lib": () => go("cards"),
@@ -309,14 +328,18 @@ export const actions = {
     }
     openPicker({ title: t("cdCategory"), rows, confirmLabel: (r) => t("cdShow", { name: r.name }), onConfirm: (v) => { LIB.cat = v; LIB.page = 0; redraw(); } }, el);
   },
-  "cd-add": (d) => { const { k, row, i } = tileArgs(d); state.queue.push({ key: k, row, override: null }); saveQueue(); touch(k, i); },
-  "cd-q": (d) => {
-    const { k, row, i } = tileArgs(d);
-    if (+d.by > 0) state.queue.push({ key: k, row, override: null });
-    else for (let j = state.queue.length - 1; j >= 0; j--) { const q = state.queue[j]; if (q.key === k && (q.row?.name || "") === (row.name || "")) { state.queue.splice(j, 1); break; } }
-    saveQueue(); touch(k, i);
+  "cd-sel": (d) => { const k = selKey(d.k, d.i); if (!LIB.sel.delete(k)) LIB.sel.add(k); touch(d.k, +d.i); },
+  "cd-clearsel": () => { LIB.sel.clear(); redraw(); },
+  "cd-addsel": () => {
+    const picks = [...LIB.sel].map(x => { const [k, i] = x.split("|"); const row = cats()[k]?.rows[+i]; return row && { key: k, row, override: null }; }).filter(Boolean);
+    if (!picks.length) return;
+    const before = snap();
+    state.queue.push(...picks);
+    saveQueue();
+    LIB.sel.clear();
+    toast(plural("cardsAddedN", picks.length, lang()), { action: t("undo"), onAction: restoreQueue(before) });
+    redraw();
   },
-  "cd-own": (d) => { const { k, row, i } = tileArgs(d); addPrinted(k, row.name, +d.by); touch(k, i); },
   "cd-all": () => {
     const rows = libRows();
     if (!rows.length) return;

@@ -109,3 +109,19 @@ test("settings and import fit 390 without sideways scroll", async () => {
   }
   await ctx.close();
 });
+
+test("settings sheet at 390: the body scrolls to the very end (Version and Check for updates reachable)", async () => {
+  const { ctx, page } = await open({ width: 390, height: 844 });
+  await press(page, "settings");
+  await page.waitForSelector("#dlg-settings");
+  const r = await page.evaluate(async () => {
+    const b = document.querySelector("#dlg-settings .dlg-body");
+    b.scrollTop = b.scrollHeight;
+    await new Promise(r => requestAnimationFrame(r));
+    const last = [...b.querySelectorAll("button, a, p, dd, span")].filter(e => e.getClientRects().length).pop().getBoundingClientRect();
+    const d = document.getElementById("dlg-settings").getBoundingClientRect();
+    return { scrolls: b.scrollHeight > b.clientHeight, lastBottom: last.bottom, dlgBottom: d.bottom, h: innerHeight, check: !!b.querySelector('[data-act="st-update"], [data-act="st-check"]') };
+  });
+  assert.ok(r.lastBottom <= r.dlgBottom && r.dlgBottom <= r.h + 1, JSON.stringify(r));
+  await ctx.close();
+});

@@ -230,3 +230,9 @@ export function closeMenu(refocus = false) {
   m.remove();
   return true;
 }
+
+/** "45 obols left", or "15 obols over" in red with an icon. */
+export function leftHtml(left, cls = "left-obols") {
+  if (left == null) return "";
+  return left < 0 ? `<span class="${cls} bad">${icon("triangle-alert")}${esc(t("obolsOverN", { n: -left }))}</span>` : `<span class="${cls}">${esc(t("obolsLeftN", { n: left }))}</span>`;
+}

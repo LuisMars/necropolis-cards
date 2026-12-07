@@ -26,8 +26,9 @@ before(async () => {
   const p = await open(browser, next.base, { hash: "gatherings" });
   await sample(p);
   await p.evaluate(() => NC.go("cards"));
-  await p.waitForSelector('[data-act="cd-add"]');
-  for (let i = 0; i < 3; i++) await p.click('[data-act="cd-add"] >> nth=0');
+  await p.waitForSelector('[data-act="cd-sel"]');
+  for (let i = 0; i < 3; i++) await p.click(`[data-act="cd-sel"] >> nth=${i}`);
+  await p.click('[data-act="cd-addsel"]');
   store = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => /gatherings|queue|drafts/.test(k))));
   await p.context().close();
 });

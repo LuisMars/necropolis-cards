@@ -18,13 +18,17 @@ test("I1/I2/I4: Library lists cards, search filters, Add works by keyboard, head
   await p.fill(".cd-tools input", "lich");
   await p.waitForFunction((t) => !/^195 /.test(document.querySelector(".cd-count")?.textContent), null);
   assert.match(await p.textContent(".cd-count"), /^\d+ cards?/);
-  const add = p.locator('[data-act="cd-add"]').first();
-  await add.focus();
+  const pick = p.locator('[data-act="cd-sel"]').first();
+  await pick.focus();
   await p.keyboard.press("Enter");
+  assert.equal(await p.locator('[data-act="cd-sel"][aria-pressed="true"]').count(), 1);
+  assert.match(await p.textContent("#cd-selbar"), /1 card selected/);
+  assert.equal(await count(p), 0);
+  await p.click('[data-act="cd-addsel"]');
   assert.equal(await count(p), 1);
   assert.match(await p.textContent(".hdr .l1 a[aria-current]").catch(() => "") || "", /Cards|Cartas/);
   assert.equal(await p.locator(".hdr .count").first().textContent(), "(1)");
-  assert.ok((await p.locator('[data-act="cd-q"]').count()) === 2, "queue stepper replaces Add");
+  assert.equal(await p.locator('.cd-tile .cd-bd', { hasText: /in queue/i }).count(), 1, "queue badge on the tile");
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
@@ -45,9 +49,11 @@ test("I4/I5: seg is 44 px, empty queue says what belongs and offers the Library;
 test("queue: copies, owned, edit text, remove, mark printed, clear is confirmed and undoable", async () => {
   const p = await open(browser, srv.base, { hash: "cards" });
   await p.waitForSelector(".cd-tile");
-  await p.click('[data-act="cd-add"] >> nth=0');
-  await p.click('[data-act="cd-q"][data-by="1"] >> nth=0');   // a second copy of the first card
-  await p.click('[data-act="cd-add"] >> nth=0');              // and the next card
+  await p.click('[data-act="cd-sel"] >> nth=0');
+  await p.click('[data-act="cd-sel"] >> nth=1');
+  await p.click('[data-act="cd-addsel"]');
+  await p.click('[data-act="cd-sel"] >> nth=1');   // a second copy of the second card
+  await p.click('[data-act="cd-addsel"]');
   assert.equal(await count(p), 3);
   await p.click('.cd-views [data-value="queue"]');
   await p.waitForSelector(".cd-qrow");
@@ -142,7 +148,10 @@ test("fix round: phone Library is paged (height <= 6000), no category label per 
   assert.equal(await p.locator("main button.primary").count(), 0, "no queue: no filled button");
   await p.click('.cd-pager [data-by="1"]');
   await p.waitForFunction(() => /Page 2 of/.test(document.querySelector(".cd-pager")?.textContent));
-  await p.click('[data-act="cd-add"]');
+  assert.equal(await p.locator("main button.primary").count(), 0, "nothing selected, still none");
+  await p.click('[data-act="cd-sel"] >> nth=0');
+  assert.equal(await p.locator("main button.primary").count(), 1, "selection: Add to queue is the one primary");
+  await p.click('[data-act="cd-addsel"]');
   await p.waitForSelector('[data-act="cd-lq"]');
   assert.equal(await p.locator("main button.primary").count(), 1);
   await p.waitForSelector(".cd-art svg");
@@ -162,6 +171,36 @@ test("fix round: phone Roster preview fits the viewport; one Print on the page",
   assert.ok(w.r <= w.vw + 1 && w.l >= -1, JSON.stringify(w));
   assert.ok(w.sw <= w.vw);
   assert.equal(await p.locator('[data-act="print"]:visible').count(), 1);
+  assert.equal(await p.locator("main button.primary").count(), 1);
+  await p.context().close();
+});
+
+test("Library: every tile has a name placeholder or art, libReady is set, no blank tiles in a full-page view", async () => {
+  const p = await open(browser, srv.base, { hash: "cards", width: 390 });
+  await p.waitForSelector(".cd-tile");
+  assert.ok(await p.locator(".cd-art:not([data-done]) .cd-ph b").count() + await p.locator(".cd-art[data-done] svg").count() >= 20);
+  await p.waitForFunction(() => document.body.dataset.libReady === "1");
+  assert.equal(await p.locator(".cd-art:not([data-done])").count(), 0, "all drawn once ready");
+  assert.equal(await p.locator(".cd-art svg").count(), await p.locator(".cd-tile").count());
+  await p.click('[data-act="cd-sel"] >> nth=0');
+  await p.click('[data-act="cd-clearsel"]');
+  assert.equal(await p.locator('[aria-pressed="true"]').count(), 0);
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test("Roster on a phone: Fit width | 100% toggle; 100% scrolls inside its own box only", async () => {
+  const p = await open(browser, srv.base, { hash: "gatherings", width: 390 });
+  await sample(p);
+  await p.evaluate(() => NC.go("gatherings/roster"));
+  await p.waitForSelector(".wb-page");
+  const z = () => p.evaluate(() => getComputedStyle(document.getElementById("print-host")).getPropertyValue("--ro-zoom"));
+  assert.ok(+(await z()) < 0.6);
+  await p.click('[data-act="ro-fit"][data-value="100"]');
+  await p.waitForFunction(() => document.getElementById("print-host").dataset.roFit === "100");
+  assert.equal(+(await z()), 1);
+  const m = await p.evaluate(() => { const b = document.getElementById("wb-pages"); return { box: b.scrollWidth > b.clientWidth, page: document.documentElement.scrollWidth <= document.documentElement.clientWidth }; });
+  assert.equal(m.page, true, "page does not scroll sideways");
   assert.equal(await p.locator("main button.primary").count(), 1);
   await p.context().close();
 });

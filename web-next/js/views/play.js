@@ -14,7 +14,7 @@ import { keyword, label, itemName } from "../../../web/js/builder/messages.js";
 import { openKey, ruleLines } from "../../../web/js/builder/rulehelp.js";
 import * as P from "../../../web/js/builder/play.js";
 import { loadPlay, playAction, slotsOf, keepAwake, canUndoPlay, undoPlay, RABBLE } from "../../../web/js/builder-play.js";
-import { esc, icon, btn, ctl, ib, check, stepper, note, stats, confirmBox, toast } from "../ui.js";
+import { esc, icon, btn, ctl, ib, check, stepper, note, STATS, statLabel, statValue, confirmBox, toast } from "../ui.js";
 import { t, tn, addWords, lang } from "../words.js";
 import { S, cat, render as rerender, working, ctx, undo as undoGathering } from "../app.js";
 import { gatheringHead, lines } from "./build.js";
@@ -96,21 +96,20 @@ function chipsOf(m) {
 function rulesBlock(m) {
   const chips = chipsOf(m);
   if (!chips.length) return "";
-  const open = chips.filter(c => c.lines.length && openRules.has(c.rk));
-  return `<div class="pl-gear"><ul class="pl-chips">` + chips.map(c => {
-    if (!c.lines.length) return `<li><span class="pl-chip plain">${esc(c.name)}</span></li>`;
+  return `<ul class="pl-rules" aria-label="${esc(t("plRules"))}">` + chips.map(c => {
+    if (!c.lines.length) return `<li><span class="pl-rn plain">${esc(c.name)}</span></li>`;
     const on = openRules.has(c.rk);
-    return `<li>${ctl("pl-rule", `<span>${esc(c.name)}</span>${icon(on ? "chevron-up" : "chevron-down")}`, { cls: "pl-chip fr", args: { rk: c.rk },
-      attrs: `aria-expanded="${on}" aria-label="${esc(t(on ? "plHideRule" : "plShowRule", { name: c.name }))}"` })}</li>`;
-  }).join("") + `</ul>` +
-    open.map(c => `<div class="pl-rule"><b>${esc(c.name)}</b>${c.lines.map(x => `<p>${esc(x)}</p>`).join("")}</div>`).join("") + `</div>`;
+    return `<li>${ctl("pl-rule", `<span>${esc(c.name)}</span>${icon(on ? "chevron-up" : "chevron-down")}`, { cls: "pl-rn", args: { rk: c.rk },
+      attrs: `aria-expanded="${on}" aria-label="${esc(t(on ? "plHideRule" : "plShowRule", { name: c.name }))}"` })}` +
+      (on ? `<div class="pl-rule">${c.lines.map(x => `<p>${esc(x)}</p>`).join("")}</div>` : "") + `</li>`;
+  }).join("") + `</ul>`;
 }
 
 /** Weapon profile lines ("Range 6 ″ · Attacks 1 · Damage 2") shown inline, one per weapon. */
 function weaponLines(m) {
-  return (m.weapons || []).map(k => {
+  return [...(m.weapons || []), ...(m.equipment || []), ...(m.treasures || [])].map(k => {
     const row = cat().row(k);
-    if (!row || row.damage == null) return "";
+    if (!row || row.damage == null || (row.range == null && row.attacks == null)) return "";
     const nums = ruleLines(row, lang(), L)[0];
     return nums ? `<li><b>${esc(iname(k))}</b><span>${esc(nums.replace(/\s*—\s*/g, ": "))}</span></li>` : "";
   }).filter(Boolean);
@@ -132,7 +131,7 @@ function card(c, { m, i }, s, slot, many) {
     <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}</h3>${dead ? `<span class="pl-tag">${esc(L("playShattered"))}</span>` : ""}${mk.act ? `<span class="pl-tag ok">${icon("check")}${esc(L("playActivated"))}</span>` : ""}
       <p class="pl-sub">${esc([many ? t("plFigureOf", { n: slot + 1, m: many }) : "", ...kws].filter(Boolean).join(" · "))}</p></div>
       ${check("pl-act", L("playActivated"), !!mk.act, { args: { uid: id } })}</div>
-    ${stats(st, { cls: "big" })}
+    <div class="stats big pl-stats" role="group">${["move", "violence", "ranged"].map(k => `<span><i>${esc(statLabel(k))}</i><b>${esc(statValue(k, st[k]))}</b></span>`).join("")}</div>
     <div class="pl-ctl">
       <div class="pl-one"><span class="pl-l">${esc(L("playHp"))}<small>${esc(t("plHpOf", { n: hpMax }))}</small></span>
         ${stepper("pl-hp", hpLeft, { label: `${L("playHp")}: ${who}`, min: 0, max: hpMax, args: { uid: id } })}</div>
