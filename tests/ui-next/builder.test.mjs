@@ -473,3 +473,22 @@ test("Settings is a full-height sheet on a phone", async () => {
   assert.ok(b.height >= 844 - 2 || b.height >= (await page.evaluate(() => innerHeight)) - 2, `sheet ${b.height}`);
   await page.context().close();
 });
+
+test("phone picker is a sheet: a dimmed band of the page shows above it (painted pixels)", async () => {
+  const { readPng } = await import("./png.mjs");
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  await page.waitForSelector("#picker .opt");
+  await page.mouse.move(0, 0);
+  const top = await page.evaluate(() => document.getElementById("picker").getBoundingClientRect().top);
+  assert.ok(top >= 40 && top <= 80, `sheet top ${top}`);
+  // What is painted in the band: the page under the scrim, darker than the paper it covers.
+  const img = readPng(await page.screenshot({ clip: { x: 0, y: 0, width: 390, height: Math.floor(top) - 2 } }));
+  let sum = 0;
+  for (let i = 0; i < img.px.length; i += img.bpp) sum += (img.px[i] + img.px[i + 1] + img.px[i + 2]) / 3;
+  const mean = sum / (img.px.length / img.bpp);
+  assert.ok(mean < 170, `band mean luminance ${mean.toFixed(0)} (an undimmed white header would be ~240)`);
+  await page.context().close();
+});
