@@ -2207,7 +2207,7 @@
   html .bd-model:has(.bd-model-fold.folded) .bd-model-head{align-items:center;gap:var(--s3)}
   html .bd-model-fold.folded{flex-wrap:nowrap;gap:0 var(--s3)}
   html .bd-model-fold.folded .bd-fold-text{flex:1 1 0;order:0;flex-wrap:nowrap}
-  html .bd-model-fold.folded .bd-fold-name{overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  html .bd-model-fold.folded .bd-fold-name{min-width:0}
   html .bd-model-fold.folded .bd-fold-type{white-space:nowrap}
   html .bd-model-fold.folded .bd-fold-warn{order:1}
   html .bd-model-fold.folded .bd-fold-strip{order:2;flex:0 0 26rem;margin:var(--s1) 0}
@@ -2217,5 +2217,5 @@
  * longest), so no stat label is clipped in either language. */
 @media screen and (max-width:860px){
   html .bd-fold-strip{grid-template-columns:.8fr .55fr 1.15fr 1.35fr .8fr minmax(4.25rem,auto)}
-  html .bd-fold-strip .bd-fold-stat i{font-size:10px;letter-spacing:0;padding:0 1px}
+  html .bd-fold-strip .bd-fold-stat i{font:normal 700 10px/1 'Alegreya SC',Georgia,serif;letter-spacing:0;padding:0 1px}
 }
