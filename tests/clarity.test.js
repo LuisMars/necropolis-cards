@@ -221,6 +221,6 @@ test("Epitaph: one button size, so buttons in a row line up", () => {
 });
 test("Epitaph: plaques are drawn by background layers, never by border-radius or shadows", () => {
   const css = read("../web/design-v5.css");
-  assert.match(css, /--ep-b:1\.5px;--ep-b-strong:2\.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px/);
+  assert.match(css, /--ep-w:1.5px;--ep-w1:1px;--ep-b:var\(--ep-w\);--ep-b-strong:2\.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px/);
   assert.match(css, /linear-gradient\(to bottom right,transparent calc\(50% - \.4px\),var\(--ep-line\)/);
 });

@@ -1489,7 +1489,7 @@
  * To add a component: put its selector in the defaults and in the plaque list
  * below, or give the element the class `ep-plaque`. */
 @media screen {
-  :root{--ep-b:1.5px;--ep-b-strong:2.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px;--ep-c-tab:10px}
+  :root{--ep-w:1.5px;--ep-w1:1px;--ep-b:var(--ep-w);--ep-b-strong:2.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px;--ep-c-tab:10px}
 
   /* Defaults (no specificity, so any rule may override them). Every plaque sets
      all four, so a chip inside a card never inherits the card's corner. */
@@ -1497,23 +1497,23 @@
     button.primary,button.secondary,header.app button.print-btn,
     #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,
     .nc-toast,.nc-update){
-    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
   }
   :where(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
     .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
     header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
-    --ep-line:var(--nc-line);--ep-face:var(--nc-control-bg);--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+    --ep-line:var(--nc-line);--ep-face:var(--nc-control-bg);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
   }
   :where(.bd-tag,.bd-choice,.wb-chip,.bd-picker-chips button){
-    --ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
+    --ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:var(--ep-w1);--ep-c:var(--ep-c-chip);
   }
   :where(.nc-toast,.nc-update){--ep-face:var(--nc-surface)}
-  :where(#bd-body .bd-model,.bd-bar){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card)}
-  :where(.bd-stats,.bd-fold-strip,.bd-play-stats){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-chip)}
-  :where(.bd-affinity-option span){--ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip)}
-  :where(.bd-cov-choice){--ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
+  :where(#bd-body .bd-model,.bd-bar){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card)}
+  :where(.bd-stats,.bd-fold-strip,.bd-play-stats){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip)}
+  :where(.bd-affinity-option span){--ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:var(--ep-w1);--ep-c:var(--ep-c-chip)}
+  :where(.bd-cov-choice){--ep-line:var(--nc-line);--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl)}
 
   /* The plaque. */
   html :is(.ep-plaque,
@@ -1818,7 +1818,7 @@
  * underline on hover and focus. Same 44 px height as the text buttons beside them. */
 @media screen {
   :where(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin){
-    --ep-line:transparent;--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+    --ep-line:transparent;--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
   }
   html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin){
     display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
@@ -1891,8 +1891,8 @@
  * is struck through and tagged. Rule chips are ink words, underlined, between tone
  * hairlines. Scoped to .bd-play-*. */
 @media screen {
-  :where(.bd-play-row,.bd-play-mana,dialog.bd-play-dialog){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card)}
-  :where(button.bd-play-set){--ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
+  :where(.bd-play-row,.bd-play-mana,dialog.bd-play-dialog){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card)}
+  :where(button.bd-play-set){--ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl)}
   html :is(.bd-play-row,.bd-play-mana){padding:var(--s4);gap:var(--s3);margin:0}
   html .bd-play-mana{margin:0 0 var(--s3)}
   html .bd-play-row.done{opacity:1}
@@ -1959,7 +1959,7 @@
 @media screen {
   :where(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard,.bd-campaign .bd-fielded){
-    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
   }
   :where(.bd-campaign .bd-upgrade,.bd-campaign .bd-fielded){--ep-line:var(--nc-line);--ep-c:var(--ep-c-ctl)}
   :where(.bd-campaign > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
@@ -2058,15 +2058,15 @@
 @media screen {
   /* Defaults (zero specificity). */
   :where(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small){
-    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
   }
   :where(.lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button){
-    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
   }
   :where(.lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge){
-    --ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
+    --ep-line:var(--nc-line);--ep-face:transparent;--ep-b:var(--ep-w1);--ep-c:var(--ep-c-chip);
   }
-  :where(.queue-item button){--ep-line:transparent;--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
+  :where(.queue-item button){--ep-line:transparent;--ep-face:transparent;--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl)}
 
   html :is(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small,
     .lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button,
@@ -2146,7 +2146,7 @@
   html .bd-picker-list{border-color:var(--nc-line-soft)}
   @media (min-width:861px){
     html :is(dialog.bd-picker:not(.bd-picker-small)){
-      --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+      --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
       border:0 !important;border-radius:0 !important;box-shadow:none !important;
       background:
       linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
@@ -2182,7 +2182,7 @@
  * Same plaque as the cards: cut corners drawn as a background, no border, no shadow. */
 @media screen {
   html :is(.bd-menu-panel,.bd-share-menu,.lib-more-panel,.nc-select-pop){
-    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
     border:0 !important;border-radius:0 !important;box-shadow:none !important;padding-block:var(--ep-c);
     background:
       linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
@@ -2196,4 +2196,226 @@
       linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
       linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
   }
+}
+
+/* ==== Epitaph: controls, counts and callouts (EPITAPH.md, section 2c) ================
+ * Native checkboxes and radios are drawn as cut-corner boxes (still real inputs: keyboard,
+ * a11y, forms). Counts are ink figures in a small cut-corner tag. Notes and problems share
+ * one callout family. Text is nudged by font metrics so it looks centred in its 44px control. */
+@media screen {
+  :root{scrollbar-width:thin;scrollbar-color:var(--nc-line) var(--nc-surface)}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+  /* Checkbox and radio: 22px cut-corner box, ink mark. */
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x){
+    -webkit-appearance:none;appearance:none;box-sizing:border-box;flex:none;margin:0;
+    width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border:0;border-radius:0;
+    accent-color:auto;cursor:pointer;vertical-align:middle;
+    --ep-line:var(--nc-line);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:4px;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html body input[type=checkbox]:checked:not(.bd-affinity-option input,#_x){
+    --ep-line:var(--nc-bone);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11.5 9.5 15.5 16.5 6.5' fill='none' stroke='%23111' stroke-width='2.5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E") center/22px 22px no-repeat,
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html body input[type=radio]:checked:not(.bd-affinity-option input,#_x){
+    --ep-line:var(--nc-bone);
+    background:
+      linear-gradient(var(--nc-bone) 0 0) center/10px 10px no-repeat,
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x):is(:hover,:focus-visible){--ep-b:var(--ep-b-strong);--ep-line:var(--nc-bone)}
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x):focus-visible{outline:2px solid var(--nc-bone);outline-offset:2px}
+  html body :is(input[type=checkbox],input[type=radio]):not(.bd-affinity-option input,#_x):disabled{--ep-line:var(--nc-line-soft);cursor:default;opacity:.7}
+  /* The label around one is the 44px target; the box sits centred at its left. */
+  html body :is(label.bd-check,.wb-paper,.print-toolbar label,.lib-more-panel label,.settings-body label:has(> input[type=checkbox])){
+    display:flex;align-items:center;gap:var(--s3);min-height:44px;
+  }
+
+  /* Optical centring. Alegreya SC small capitals ride about half a pixel high; Alegreya
+     figures about half a pixel low; lowercase in fields about a pixel low. Nudge by padding. */
+  html :is(button.primary,button.secondary,button.danger,button.quiet,#bd-body .bd-add-btn,.bd-bar-play,
+    .lib-tile .add,.lib-tile .printed-toggle,.nc-select-trigger,.lib-more > summary,.bd-views button,nav.tabs a.nav-dest){
+    padding-top:calc(var(--ep-pt,0px) + 1px);
+  }
+  html :is(#bd-body input[type=text],#bd-body input[type=search],#bd-body input[type=date],.bd-toolbar input,
+    .lib-toolbar input[type=text],.lib-toolbar input[type=search],.nc-select-trigger){
+    padding-top:calc(var(--s2) - .5px);padding-bottom:calc(var(--s2) + 1px);
+  }
+  html :is(#bd-body input[type=number],input.bd-die,.nc-dialog-input){padding-top:var(--s2);padding-bottom:calc(var(--s2) + 1px);text-align:center}
+  html :is(.printed-n,.in-queue,.queue-n,.bd-mana-n,nav.tabs a.nav-count > span,.badge){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:1px;
+    font-family:'Alegreya',Georgia,serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums;line-height:1;
+  }
+  html ::placeholder{color:var(--nc-muted);opacity:1}
+
+  /* Callouts: one family. Info = ink line, problem = rubric line, good = success line.
+     A chip-corner plaque, even padding, a square marker (info "i", problem "!"). */
+  :where(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.bd-picker-note.callout,.ep-callout){
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+  }
+  :where(.bd-warn,.bd-sum,.bd-notice,.ep-callout.problem){
+    --ep-line:var(--nc-error);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+  }
+  :where(.ep-callout.good){--ep-line:var(--nc-success)}
+  html :is(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.ep-callout,.bd-warn,.bd-sum,.bd-notice){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;color:var(--nc-bone);
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  html :is(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.ep-callout){
+    display:block;position:relative;box-sizing:border-box;margin:var(--s3) 0;
+    padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 26px);
+    font-size:var(--fs-s);line-height:1.4;
+  }
+  html :is(.print-check,.bd-term-box,.bd-deploy-note,.bd-owed,.nc-sync-note,.ep-callout)::before{
+    content:"i";position:absolute;left:var(--s3);top:var(--s3);box-sizing:border-box;width:18px;height:18px;
+    display:flex;align-items:center;justify-content:center;padding-bottom:1px;
+    border:1.5px solid var(--nc-bone);color:var(--nc-bone);background:var(--nc-surface);
+    font:700 12px/1 'Alegreya SC',Georgia,serif;
+  }
+  html .ep-callout.problem::before{content:"!";border-color:var(--nc-error);color:var(--nc-error)}
+  html .ep-callout.good::before{content:"\2713";border-color:var(--nc-success);color:var(--nc-success)}
+  html :is(.print-check,.bd-term-box,.ep-callout) b{display:block;font-family:'Alegreya SC',Georgia,serif;letter-spacing:.03em}
+  html .bd-term-box[hidden]{display:none}
+  html .bd-term-box{margin:var(--s2) 0;padding-block:var(--s2)}
+  html .bd-term-box::before{top:var(--s2)}
+
+  /* Problems: the panel, its rows, the jump list. */
+  html .bd-warn{padding:var(--s1) var(--s1)}
+  html .bd-warn li{border:0;padding:var(--s2) var(--s3)}
+  html .bd-warn li + li{border-top:1px solid var(--nc-line-soft)}
+  html :is(.bd-warn li,.bd-notice) > .nc-icon{color:var(--nc-error)}
+  html .bd-notice{padding:var(--s3) var(--s4)}
+  html :is(.bd-warn-toggle,.bd-ghead .bd-ledger-warn .bd-warn-toggle) > .nc-icon,
+  html .bd-ghead .bd-ledger-warn .bd-warn-toggle .nc-icon{color:var(--nc-error)}
+  html .bd-sum{margin:var(--s2) 0 var(--s4);padding:var(--s2) var(--s4);list-style:none;display:flex;flex-direction:column}
+  html .bd-sum .bd-sum-group{padding:var(--s2) 0;margin:0;border:0}
+  html .bd-sum .bd-sum-group + .bd-sum-group{border-top:1px solid var(--nc-line-soft);padding-top:var(--s2)}
+  html .bd-sum h4{margin:0;font:700 var(--fs-s)/1.3 'Alegreya SC',Georgia,serif;letter-spacing:.04em;color:var(--nc-secondary)}
+  html .bd-sum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+  html .bd-sum li{margin:0;padding:0}
+  html .bd-sum li button{
+    display:flex;align-items:center;gap:var(--s3);width:100%;min-height:44px;margin:0;padding:0 var(--s1);
+    background:none;border:0;border-radius:0;box-shadow:none;text-align:left;cursor:pointer;
+    font:400 var(--fs-s)/1.35 'Alegreya',Georgia,serif;color:var(--nc-bone);text-decoration:none;
+  }
+  html .bd-sum li button::before{content:"";flex:none;width:7px;height:7px;background:var(--nc-error)}
+  html .bd-sum li button:is(:hover,:focus-visible){text-decoration:underline;text-decoration-color:var(--nc-error);text-underline-offset:3px}
+  html .bd-sum li button:focus-visible{outline:2px solid var(--nc-bone);outline-offset:-2px}
+
+  /* Toast and update notice: a callout with a rule, quiet action. */
+  html :is(.nc-toast,.nc-update){padding-left:var(--s4)}
+}
+
+/* Segmented choice (replaces a select): <fieldset class="ep-segment"><label><input type="radio"><span>Word</span></label>...
+ * The radio stays a real input (arrow keys, forms), visually hidden; the chosen span has an ink line and bold words. */
+@media screen {
+  html .ep-segment{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;border:0;min-inline-size:0}
+  html .ep-segment > label{position:relative;display:inline-flex}
+  html .ep-segment input[type=radio]{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;opacity:0;margin:0;cursor:pointer;background:none !important;outline:0 !important}
+  html .ep-segment > label > span{
+    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:1px var(--s4) 0;
+    font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);
+    border:0;background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat;
+  }
+  html .ep-segment input:checked + span{--ep-line:var(--nc-bone);color:var(--nc-bone)}
+  html .ep-segment label:hover > span{--ep-line:var(--nc-line)}
+  html .ep-segment input:focus-visible + span{outline:2px solid var(--nc-bone);outline-offset:2px}
+}
+
+/* ==== Epitaph: the local switch (Sheet / List / Cards, Library / Print queue) =========
+ * One cut-corner plaque holding 44px cells divided by stone rules. The chosen cell has a wash
+ * face, bold ink words and a 3px ink bar under the words (not black on black, not a pill).
+ * It sits below the view tabs in weight: stone lines at rest, same Alegreya SC size as buttons. */
+@media screen {
+  html:root .bd-views.nav-local{
+    --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-chip);
+    display:inline-flex;align-items:stretch;gap:0;box-sizing:border-box;padding:2px;border:0;border-radius:0;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat;
+  }
+  html:root:root .bd-views.nav-local button{
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:1 1 auto;
+    min-height:44px;min-width:44px;margin:0;padding:1px var(--s4) 0;border:0;border-radius:0;
+    font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary);
+    background:transparent;text-decoration:none;box-shadow:none;
+  }
+  html:root:root .bd-views.nav-local button + button{border-left:1px solid var(--nc-line-soft)}
+  html:root:root .bd-views.nav-local button + button::before{content:none}
+  html:root:root .bd-views.nav-local button[aria-pressed="true"]{
+    color:var(--nc-bone);text-decoration:none;
+    background:linear-gradient(var(--nc-bone) 0 0) bottom/100% 3px no-repeat,var(--nc-raised);
+  }
+  html:root:root .bd-views.nav-local button[aria-pressed="true"] + button,
+  html:root:root .bd-views.nav-local button + button[aria-pressed="true"]{border-left-color:transparent}
+  html:root:root .bd-views.nav-local button:not([aria-pressed="true"]):hover{background:var(--nc-hover);color:var(--nc-bone)}
+  html:root:root .bd-views.nav-local button:focus-visible{outline:2px solid var(--nc-bone);outline-offset:-2px}
+  @media (max-width:860px){html:root .bd-views.nav-local{display:flex;width:100%}}
+}
+
+@media screen {
+  html .roster-strip .print-check,html .print-toolbar.print-check{margin:0;padding:var(--s2) var(--s4) var(--s2) calc(var(--s4) + 26px);color:var(--nc-bone)}
+  html .roster-strip .print-check::before,html .print-toolbar.print-check::before{top:50%;margin-top:-9px}
+  html .roster-strip .print-check b,html .print-toolbar.print-check b{display:inline;margin-right:var(--s2)}
 }

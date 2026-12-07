@@ -39,6 +39,21 @@ import { observeSelects }     from "./select.js";
 import { icon }               from "./lucide.js";
 import { initSwipe }          from "./swipe.js";
 
+// Cut-corner frames draw their lines as background bars. A bar that is not a
+// whole number of device pixels renders thinner on one side (fractional widths,
+// 125% zoom), so the line weights are snapped to whole device pixels here.
+function snapFrameLines() {
+  const dpr = window.devicePixelRatio || 1;
+  const px = (css) => `${Math.max(1, Math.round(css * dpr)) / dpr}px`;
+  const st = document.documentElement.style;
+  st.setProperty("--ep-w", px(1.5));
+  st.setProperty("--ep-w1", px(1));
+  st.setProperty("--ep-b-strong", px(2.5));
+}
+snapFrameLines();
+window.addEventListener("resize", snapFrameLines);
+
+
 const L = (k) => label(k, state.lang || "en");
 
 /* ---- routes ------------------------------------------------------------------ */
