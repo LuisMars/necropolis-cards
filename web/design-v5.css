@@ -2259,7 +2259,7 @@
 
   /* Optical centring. Alegreya SC small capitals ride about half a pixel high; Alegreya
      figures about half a pixel low; lowercase in fields about a pixel low. Nudge by padding. */
-  html :is(button.primary,button.secondary,button.danger,button.quiet,#bd-body .bd-add-btn,.bd-bar-play,
+  html :is(button.primary,button.secondary,button.danger,button.quiet,#bd-body .bd-add-btn,
     .lib-tile .add,.lib-tile .printed-toggle,.nc-select-trigger,.lib-more > summary,.bd-views button,nav.tabs a.nav-dest){
     padding-top:calc(var(--ep-pt,0px) + 1px);
   }
