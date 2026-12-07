@@ -2168,7 +2168,7 @@
   /* left:50% halves the room a shrink-to-fit box gets: size to the words, capped to the screen. */
   html :is(.nc-toast,.nc-update){width:max-content;max-width:calc(100vw - 2 * var(--s4))}
   /* Both at once: the toast rides above the update notice. */
-  html:has(.nc-update:not([hidden])) .nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px + 76px)}
+  html:has(.nc-update:not([hidden])) .nc-toast{bottom:calc(16px + 76px)}
 }
 
 /* ==== Epitaph: popovers (model menu, share menu, more menu, select list) ============
