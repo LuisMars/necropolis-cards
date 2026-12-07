@@ -19,7 +19,7 @@ const W = {
   roster:         ["Roster", "Hoja"],
   viewsLabel:     ["Gathering views", "Vistas del Séquito"],
   mainNav:        ["Main", "Principal"],
-  deployedOfLimit:["deployed / limit", "desplegado / límite"],
+  deployedOfLimit:["deployed", "desplegado"],
   treasuryUnit:   ["treasury", "tesorería"],
   statTermTitle:  ["{stat}", "{stat}"],
   statBase:       ["Base", "Base"],
