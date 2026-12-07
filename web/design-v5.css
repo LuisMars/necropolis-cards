@@ -1867,3 +1867,10 @@
   /* `hidden` always wins over the one-size button rule. */
   html :is(button,summary,a)[hidden]{display:none !important}
 }
+
+/* Paper on the desk (screen only): a white page or sheet reads as a physical
+ * object on the darker desk band, with an ink hairline edge and no shadow. */
+@media screen{
+  .sheet,.wb-page,.cl-page{box-shadow:none;outline:1px solid var(--nc-line);outline-offset:0}
+  .sheets-wrap .sheet:last-child,.wb-pages .wb-page:last-child{margin-bottom:0}
+}
