@@ -31,3 +31,4 @@ web/sw.js
 
 # Dev tooling (package.json: Playwright for the UI tests)
 node_modules/
+web-next/sw.js

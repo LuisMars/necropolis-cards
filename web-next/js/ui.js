@@ -9,6 +9,7 @@
 import { escapeHtml as esc } from "../../web/js/util.js";
 import { icon } from "./icons.js";
 import { t, lang } from "./words.js";
+import { initSwipe } from "../../web/js/swipe.js";
 
 export { esc, icon };
 
@@ -96,19 +97,27 @@ export function statValue(k, v) {
   return String(v);
 }
 
-/** The stat strip. `old` (same shape) strikes changed values. */
-export function stats(s, { old = null, cls = "" } = {}) {
+/**
+ * The stat strip. `old` (same shape) strikes changed values. With `tap`
+ * (args for the action "stat-term") every cell is a button that opens the
+ * stat's term box; never use it inside another button.
+ */
+export function stats(s, { old = null, cls = "", tap = null } = {}) {
   return `<div class="stats ${cls}" role="group" aria-label="${esc(t("statsChange"))}">` + STATS.map(k => {
     const v = statValue(k, s?.[k]);
     const o = old ? statValue(k, old[k]) : v;
     const changed = old && o !== v;
-    return `<span${changed ? ' class="chg"' : ""}><i>${esc(statLabel(k))}</i><b>${changed ? `<s>${esc(o)}</s>` : ""}${esc(v)}</b></span>`;
+    const inner = `<i>${esc(statLabel(k))}</i><b>${changed ? `<s>${esc(o)}</s>` : ""}${esc(v)}</b>`;
+    return tap
+      ? `<button type="button" class="cell fr${changed ? " chg" : ""}" ${act("stat-term", { ...tap, stat: k })} aria-haspopup="dialog">${inner}</button>`
+      : `<span${changed ? ' class="chg"' : ""}>${inner}</span>`;
   }).join("") + `</div>`;
 }
 
 /* ---- dialogs -------------------------------------------------------------- */
 
 let openers = [];
+let swipeOn = false;
 /**
  * Open a dialog. `body` and `foot` are HTML. Returns the <dialog>; it is
  * removed on close and focus goes back to the opener.
@@ -138,6 +147,7 @@ export function openDialog({ id, title, body, foot = "", cls = "", onClose, open
   });
   d.showModal();
   d.querySelector(`#${id}-t`).focus();
+  if (!swipeOn) { swipeOn = true; initSwipe(document); }   // swipe down closes any open dialog
   return d;
 }
 export const closeDialog = (id, value = "") => document.getElementById(id)?.close(value);
@@ -154,6 +164,7 @@ export function confirmBox(text, { ok, danger = false, title } = {}) {
       onClose: () => resolve(yes),
     });
     d.querySelector('[data-act="confirm-yes"]').addEventListener("click", () => { yes = true; d.close("ok"); });
+    if (danger) d.querySelector(".dlg-foot [data-act='dlg-close']")?.focus();   // a destructive question starts on Cancel
   });
 }
 

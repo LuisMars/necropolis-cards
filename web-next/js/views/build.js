@@ -16,7 +16,7 @@ import { store } from "../../../web/js/gatherings.js";
 import { clearUndo } from "../../../web/js/builder/undo.js";
 import { SAMPLE_JSON } from "../../../web/js/sample.js";
 import { fromAppJson } from "../../../web/js/builder/appjson.js";
-import { esc, icon, btn, ib, tabs, seg, stepper, field, note, stats, openDialog, confirmBox, toast, openMenu } from "../ui.js";
+import { esc, icon, btn, ib, tabs, seg, stepper, field, note, stats, statLabel, statValue, openDialog, confirmBox, toast, openMenu } from "../ui.js";
 import { t, tn, lang } from "../words.js";
 import { S, cat, commit, render as rerender, go, working, undo, failText } from "../app.js";
 import { addModel, setCovenant, changeProfile, removeItem, pickerAdd, findModel, isLeaderKey, trial, GEAR, improvised } from "../edits.js";
@@ -124,9 +124,11 @@ function chips(g, m, list) {
     const leaderTrait = list === "traits" && cat().covenant(g.covenant)?.leader_trait === k && isLeaderKey(m.profile);
     const cost = ["weapons", "armour", "equipment"].includes(list) ? (n ? t("obolsN", { n }) : L("free")) : "";
     const lns = lines(k);
+    const lone = list === "weapons" && improvised(k) && items.length === 1;
+    const lockWhy = locked || lone ? t("lockedWeapon") : leaderTrait ? t("lockedLeaderTrait") : "";
     return `<li><span class="chip-h"><b>${esc(iname(k))}</b>${cost ? `<span class="cost">${esc(cost)}</span>` : ""}</span>` +
       (lns.length ? `<span class="chip-r">${lns.map(esc).join(" ")}</span>` : "") +
-      (locked || leaderTrait || (list === "weapons" && improvised(k) && items.length === 1) ? "" :
+      (lockWhy ? `<span class="chip-lock">${icon("lock")}<span>${esc(lockWhy)}</span></span>` :
         ib("m-del", "x", t("removeItem", { item: iname(k) }), { args: { uid: m.uid, list, i } })) + `</li>`;
   }).join("") + `</ul>`;
 }
@@ -189,7 +191,7 @@ function card(g, m, e) {
           ${keywordControl(g, m, e).includes("seg") ? "" : keywordControl(g, m, e)}
         </div>
         ${keywordControl(g, m, e).includes("seg") ? keywordControl(g, m, e) : ""}
-        ${stats(e.stats)}
+        ${stats(e.stats, { tap: { uid } })}
         ${costLine(m, e)}
         ${probs(loose)}
       </div>
@@ -301,6 +303,7 @@ function pickItem(uid, list, opener) {
   openPicker({
     title: t("addTo", { what: t(ADD[list][1]), model: modelName(m) }),
     rows, kinds: list === "traits" || list === "weapons" || list === "spells" || list === "equipment" ? kinds : [],
+    compare: list === "traits" || list === "equipment" ? null : (r) => (r.value.startsWith("stash|") ? null : r.value.split("|")[1]),
     preview: (v) => previewOf(working(), uid, (copy) => pickerAdd(copy, uid, v)),
     confirmLabel: (r, fx) => fx.reason ? t("addAnyway") : t("confirmAdd", { name: r.name }),
     onConfirm: (v) => commit((copy) => pickerAdd(copy, uid, v)),
@@ -354,6 +357,38 @@ function pickModel(opener) {
       }
     },
   }, opener);
+}
+
+/* ---- stat term box -------------------------------------------------------- */
+
+const TERM = { ap: "termAp", move: "termMove", violence: "termViolence", ranged: "termRanged", hp: "termHp" };
+/** Who or what a stat change comes from, in words. */
+function sourceLabel(src) {
+  switch (src.type) {
+    case "affinity": return `${L(src.key)} (${L("affinity")})`;
+    case "manual": return src.note || L("manualEntry");
+    case "malady": { const def = (cat().rules.maladies || []).find(x => x.key === src.key); return def ? pickField(def, "name", lang()) : src.key; }
+    case "trait": case "lair": case "ambition": return iname(src.key);
+    default: return src.key ? (cat().row(src.key) ? iname(src.key) : src.key) : src.type;
+  }
+}
+const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
+
+function statTerm(uid, stat, opener) {
+  const g = working();
+  const e = evaluate(g, cat()).models.find(x => x.uid === uid);
+  const m = findModel(g, uid);
+  if (!e || !m) return;
+  const srcs = e.sources?.[stat] || [];
+  const base = statValue(stat, e.base?.[stat]);
+  openDialog({
+    id: "dlg-term", title: statLabel(stat), cls: "small", opener,
+    body: `<p>${esc(L(TERM[stat]))}</p><dl class="term-src"><div><dt>${esc(t("statBase"))}</dt><dd class="num">${esc(base)}</dd></div>` +
+      srcs.map(x => `<div><dt>${esc(sourceLabel(x))}</dt><dd class="num">${esc(signed(x.amount))}</dd></div>`).join("") +
+      `<div class="tot-row"><dt>${esc(L("total"))}</dt><dd class="num">${esc(statValue(stat, e.stats[stat]))}</dd></div></dl>` +
+      (srcs.length ? "" : `<p class="muted">${esc(t("statNoSources"))}</p>`),
+    foot: btn("dlg-close", L("done"), { kind: "primary", args: { dlg: "dlg-term" } }),
+  });
 }
 
 /* ---- dialogs -------------------------------------------------------------- */
@@ -465,10 +500,13 @@ export const actions = {
     const m = findModel(g, d.uid);
     m.mana = { ...m.mana, [d.aff]: Math.min(9, Math.max(0, (Number(m.mana?.[d.aff]) || 0) + Number(d.by))) };
   }, { act: "m-mana" }),
-  "m-del": (d) => {
+  "m-del": async (d) => {
     const g = working();
     const m = findModel(g, d.uid);
     const key = m[d.list][Number(d.i)];
+    // Once the campaign has started, traits cannot be taken back (p. 17): ask first, naming it.
+    if (d.list === "traits" && campaignStarted(g) &&
+        !(await confirmBox(`${iname(key)}. ${L("removeTraitNote")}`, { ok: L("removeAnyway"), danger: true, title: t("removeTraitTitle", { item: iname(key) }) }))) return;
     commit((copy) => removeItem(copy, d.uid, d.list, d.i));
     toast(t("removeItem", { item: iname(key) }), { action: t("undo"), onAction: undo });
   },
@@ -546,8 +584,10 @@ export const actions = {
     store.save(g);
     S.newForm = false; S.nf = null; S.open.clear();
     go("gatherings");
-    pickModel(document.querySelector('[data-act="add-model"]') || el);
+    // Nothing opens by itself: the list shows, with "Add your leader" ready to press.
+    document.querySelector('[data-act="add-model"]')?.focus();
   },
+  "stat-term": (d, el) => statTerm(d.uid, d.stat, el),
   sample: () => {
     const { gathering: sample } = fromAppJson(JSON.parse(SAMPLE_JSON), cat());
     sample.name ||= t("sampleName");

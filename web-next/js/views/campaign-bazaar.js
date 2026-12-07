@@ -14,14 +14,14 @@ import { t, lang } from "../words.js";
 import { cat, working, render } from "../app.js";
 import { openPicker } from "./picker.js";
 import {
-  iname, rowOf, catRows, fieldOf, rules, obolsText, modelTitle, isSellsword, catTitle, cc, undoToast, CP,
+  iname, rowOf, catRows, fieldOf, rules, plain, obolsText, modelTitle, isSellsword, catTitle, cc, undoToast, CP,
   previewOf, pickRecipient,
 } from "./campaign-common.js";
 
 const bz = () => cat().rules.bazaar || {};
 const locText = (key) => {
   const loc = (bz().locations || []).find(l => l.key === key);
-  return loc ? String(pickField(loc, "effect", lang()) || "") : "";
+  return loc ? plain(pickField(loc, "effect", lang()) || "") : "";
 };
 const GEAR = [["weapons", ["melee-weapons", "ranged-weapons", "colossal-weapons"]], ["armour", ["armours"]], ["equipment", ["miscellaneous-equipment", "thrown-weapons"]]];
 
@@ -175,7 +175,7 @@ function pickRecruit(opener) {
     return {
       value: k, name: iname(k), cost: p, costText: obolsText(p), group: catTitle("minions"),
       meta: [pickField(r, "keyword", lang()), pickField(r, "base", lang())].filter(Boolean).join(", "),
-      rules: String(pickField(r, "special_rules", lang()) || "").trim(),
+      rules: plain(String(pickField(r, "special_rules", lang()) || "").trim()),
       blocked: code ? covenantReason(code, cat().covenant(g.covenant), cat(), lang()) : "",
     };
   });

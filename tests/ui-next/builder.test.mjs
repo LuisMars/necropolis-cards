@@ -112,3 +112,165 @@ test("Spanish: header and stat labels use the book terms", async () => {
   assert.match(await page.locator(".tabs").textContent(), /Construir.*Campaña.*Jugar/);
   await page.context().close();
 });
+
+/* ---- fix round 1 ---------------------------------------------------------- */
+
+test("picker compare: pin three weapons, side-by-side table, Use per column, one Back", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  assert.equal(await page.locator("[data-pk-compare]:visible").count(), 0, "no Compare with fewer than two pins");
+  let pinned = 0;
+  for (let i = 0; i < 3; i++) {
+    await page.locator(".opt:not(.brk)").nth(i + 1).click();
+    await page.click("[data-pk-pin]");
+    pinned++;
+  }
+  assert.equal(pinned, 3);
+  assert.match(await page.locator("[data-pk-compare]").textContent(), /Compare \(3\)/);
+  // a fourth pin is refused
+  await page.locator(".opt:not(:has(.pinned))").first().click();
+  await page.click("[data-pk-pin]");
+  assert.match(await page.locator("[data-pk-compare]").textContent(), /Compare \(3\)/);
+  await page.click("[data-pk-compare]");
+  assert.equal(await page.locator(".cmp-table thead th").count(), 3);
+  assert.equal(await page.locator('[data-act="pk-use"]').count(), 3);
+  assert.equal(await page.locator('[data-act="pk-back"]').count(), 1);
+  assert.match(await page.locator(".cmp-table tbody th").first().textContent(), /Cost/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.click('[data-act="pk-back"]');
+  assert.equal(await page.locator(".pk-list").isVisible(), true);
+  await page.click("[data-pk-compare]");
+  const total0 = await total(page);
+  await page.locator('[data-act="pk-use"]').nth(1).click();
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator("#picker").count(), 0, "Use adds and closes");
+  assert.notEqual(await total(page), total0);
+  await page.context().close();
+});
+
+test("stat cells on the open card open a term box with base and sources", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  assert.equal(await page.locator(".mcard .stats button.cell").count(), 5);
+  assert.equal(await page.locator(".fold .stats button").count(), 0, "no buttons inside folded rows");
+  await page.click('.mcard .stats button.cell[data-stat="hp"]');
+  const box = page.locator("#dlg-term");
+  assert.match(await box.textContent(), /damage a model can take/i);
+  assert.match(await box.locator(".term-src").textContent(), /Base/);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator("#dlg-term").count(), 0);
+  await page.context().close();
+});
+
+test("Add your leader on the New gathering form opens nothing and focuses the button", async () => {
+  const page = await open(browser, srv.base, { hash: "" });
+  await page.click('[data-act="nf-start"]');
+  await page.waitForSelector('[data-act="add-model"]');
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset?.act), "add-model");
+  await page.context().close();
+});
+
+test("swipe down closes a dialog; a destructive confirm starts on Cancel", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click('[data-act="gatherings"]');
+  assert.equal(await page.locator("#dlg-g").count(), 1);
+  await page.evaluate(() => {
+    const d = document.getElementById("dlg-g"), el = d.querySelector(".dlg-head h2");
+    const mk = (type, y) => new TouchEvent(type, { bubbles: true, cancelable: true,
+      touches: type === "touchend" ? [] : [new Touch({ identifier: 1, target: el, clientX: 100, clientY: y })],
+      changedTouches: [new Touch({ identifier: 1, target: el, clientX: 100, clientY: y })] });
+    el.dispatchEvent(mk("touchstart", 100)); el.dispatchEvent(mk("touchend", 260));
+  });
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator("#dlg-g").count(), 0, "swipe closed it");
+  await page.click('[data-act="gatherings"]');
+  await page.click('[data-act="g-del"]');
+  assert.equal(await page.evaluate(() => document.activeElement?.closest("#dlg-confirm") && document.activeElement.dataset.act), "dlg-close");
+  await page.context().close();
+});
+
+test("header: one stable live region; its node survives a render", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.evaluate(() => { window.__live = document.getElementById("hdr-live"); });
+  assert.equal(await page.locator("#hdr [aria-live]").count(), 0);
+  await page.click(".fold >> nth=0");
+  assert.equal(await page.evaluate(() => window.__live === document.getElementById("hdr-live") && window.__live.isConnected), true);
+  assert.match(await page.locator("#hdr-live").textContent(), /\d+/);
+  await page.context().close();
+});
+
+test("language change removes an open toast and closes open dialogs", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  await page.locator('[data-act="m-del"]').first().click();   // "Remove …" toast with Undo
+  await page.waitForSelector(".toast");
+  await page.click('[data-act="menu"]');
+  await page.click('[data-act="lang"]');
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator(".toast").count(), 0);
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), "es");
+  await page.context().close();
+});
+
+test("Spanish folded rows at 390: stat labels never break inside a word, rows <= 88 px", async () => {
+  const page = await open(browser, srv.base, { width: 390, lang: "es" });
+  await sample(page);
+  const r = await page.evaluate(() => {
+    const out = { rows: Math.max(...[...document.querySelectorAll(".fold")].map(f => f.getBoundingClientRect().height)), broken: [] };
+    for (const i of document.querySelectorAll(".fold .stats i")) {
+      const range = document.createRange(); range.selectNodeContents(i);
+      const lines = new Set([...range.getClientRects()].map(x => Math.round(x.top)));
+      const words = i.textContent.trim().split(/\s+/).length;
+      if (lines.size > words) out.broken.push(i.textContent);
+      if (i.scrollWidth > i.parentElement.clientWidth + 1) out.broken.push("overflow:" + i.textContent);
+    }
+    return out;
+  });
+  assert.ok(r.rows <= 88, `row ${r.rows}px`);
+  assert.deepEqual(r.broken, []);
+  await page.context().close();
+});
+
+test("locked items show a lock and a reason", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  const n = await page.locator(".chip-lock").count();
+  if (n) assert.match(await page.locator(".chip-lock").first().textContent(), /Locked:/);
+  await page.context().close();
+});
+
+test("campaign: header shows treasury; removing a trait asks first, naming it; locked trait has a lock", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.evaluate(() => { location.hash = "gatherings/campaign"; });
+  await page.click('[data-act="cp-start"]');
+  await page.evaluate(() => { location.hash = "gatherings"; });
+  await page.waitForSelector(".fold");
+  const hdr = await page.locator(".hdr-sum").textContent();
+  assert.match(hdr, /treasury/i);
+  assert.match(hdr, /deployed \/ limit/);
+  await page.click(".fold >> nth=0");
+  const del = page.locator('[data-act="m-del"][data-list="traits"]').first();
+  const n = await del.count();
+  if (n) {
+    await del.click();
+    await page.waitForSelector("#dlg-confirm");
+    assert.match(await page.locator("#dlg-confirm").textContent(), /cannot be removed|p\. 17/);
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.act), "dlg-close", "focus on Cancel");
+    await page.click('#dlg-confirm .dlg-foot [data-act="dlg-close"]');
+    await page.waitForTimeout(150);
+    assert.ok(await page.locator('[data-act="m-del"][data-list="traits"]').count() >= n, "cancel keeps the trait");
+  }
+  assert.match(await page.locator(".chip-lock").first().textContent(), /Locked:/);
+  await page.context().close();
+});

@@ -6,7 +6,7 @@
  */
 import { state, loadQueue, loadPrinted, loadLang, saveLang, loadWarband } from "../../web/js/state.js";
 import { loadBundle } from "../../web/js/data.js";
-import { loadFonts } from "../../web/js/fonts.js";
+import { loadFonts } from "./fonts.js";
 import { store, drafts } from "../../web/js/gatherings.js";
 import { evaluate, applyForcedAffinities, lockMana } from "../../web/js/builder/rules.js";
 import { ensureCampaign } from "../../web/js/builder/campaign.js";
@@ -148,9 +148,26 @@ export function ctx() {
 }
 
 let rendering = false;
+let shownLang = null;
+/** One stable live region for the header summary: its node is never replaced, only its text. */
+function announce(text) {
+  let el = document.getElementById("hdr-live");
+  if (!el) {
+    el = document.createElement("p");
+    el.id = "hdr-live"; el.className = "vh"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+    document.body.append(el);
+  }
+  if (el.textContent !== text) el.textContent = text;
+}
 export function render() {
   if (!S.ready || rendering) return;
   rendering = true;
+  // A language change: a toast in the old language goes, and so do dialogs drawn in it (Settings redraws itself).
+  if (shownLang && shownLang !== lang()) {
+    hideToast();
+    document.querySelectorAll("dialog[open]:not(#dlg-settings)").forEach(d => d.close("cancel"));
+  }
+  shownLang = lang();
   const active = document.activeElement;
   const fk = active?.dataset?.fk;
   const sel = active && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
@@ -159,6 +176,7 @@ export function render() {
   document.documentElement.lang = c.lang;
   document.body.dataset.view = r.view;
   document.getElementById("hdr").innerHTML = header(c);
+  announce((document.querySelector("#hdr .hdr-sum")?.innerText || "").replace(/\s*\n+\s*/g, " ").trim());
   const probs = document.getElementById("probs");
   probs.hidden = !(S.probs && c.ev?.warnings.length);
   probs.innerHTML = probs.hidden ? "" : probsPanel(c);
@@ -196,7 +214,11 @@ function wire() {
     if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
     if (el.matches("input, textarea")) return;
     const fn = A[el.dataset.act];
-    if (fn) { e.preventDefault(); fn(el.dataset, el, e); }
+    if (fn) {
+      e.preventDefault(); fn(el.dataset, el, e);
+      // A choice made in the phone menu leaves the menu behind (it must not stay open under the next sheet).
+      if (el.closest("#dlg-menu") && el.dataset.act !== "dlg-close") document.getElementById("dlg-menu")?.close("ok");
+    }
   });
   document.addEventListener("change", (e) => {
     const el = e.target.closest("[data-act]");

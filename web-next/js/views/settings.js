@@ -23,8 +23,8 @@ export { shareLink, companionLink, exportJson, backupJson, importSharedHash, imp
 
 addWords({
   stLanguage:      ["Language", "Idioma"],
-  stImportIntro:   ["Paste a Companion App JSON export, a Companion App link, a share link or a backup of a gathering made here, or choose a file. It is saved as a new gathering; nothing you have is changed.",
-                    "Pega una exportación JSON de la Companion App, un enlace de la Companion App, un enlace para compartir o una copia de un Séquito hecha aquí, o elige un archivo. Se guarda como un Séquito nuevo; lo que ya tienes no cambia."],
+  stImportIntro:   ["Paste a Companion App export or link, a share link or a backup made here, or choose a file. It is saved as a new gathering and nothing else changes.",
+                    "Pega una exportación o enlace de la Companion App, un enlace para compartir o una copia hecha aquí, o elige un archivo. Se guarda como un Séquito nuevo y nada más cambia."],
   stImportBox:     ["JSON or link", "JSON o enlace"],
   stImportPh:      ["Paste here", "Pega aquí"],
   stImportGo:      ["Import", "Importar"],

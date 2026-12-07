@@ -37,7 +37,6 @@ addWords({
   cdRemoved:    ["Removed {name}", "Quitada {name}"],
   cdAlready:    ["Every card of this gathering is already in the queue.", "Todas las cartas de este Séquito ya están en la cola."],
   cdQueueLeft:  ["Removed {n} cards from the queue", "Quitadas {n} cartas de la cola"],
-  cdOptions:    ["Print options", "Opciones de impresión"],
   cdLibView:    ["Cards view", "Vista de cartas"],
   cdNeedLine:   ["need {n}", "falta {n}|faltan {n}"],
 });

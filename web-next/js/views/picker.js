@@ -13,12 +13,17 @@
  *   preview(value) → { delta, total, totalWas, reason, fresh[], fixed[], statsNow, statsWas, note } (lazy, cached)
  *   confirmLabel(row, fx) → string
  *   onConfirm(value)
+ *   compare     optional (row) → catalogue key for rows that can be pinned (up to 3) and set side by side
+ *               (weapons, armour, spells…); the picker then offers Pin and "Compare (n)"
  */
 import { foldText } from "../../../web/js/util.js";
-import { esc, icon, ib, btn, openDialog, stats, note } from "../ui.js";
+import { esc, icon, ib, btn, openDialog, stats, note, toast } from "../ui.js";
 import { t, lang } from "../words.js";
+import { togglePin, compareTable } from "../../../web/js/builder/compare.js";
+import { pickField } from "../../../web/js/i18n.js";
+import { state } from "../../../web/js/state.js";
 
-let P = null;   // the open picker: { spec, q, kind, sel, fx: Map }
+let P = null;   // the open picker: { spec, q, kind, sel, fx: Map, pins: [], view: "list" | "compare" }
 
 const coll = () => new Intl.Collator(lang(), { sensitivity: "base" });
 const signed = (d) => d > 0 ? t("plusObols", { n: d }) : d < 0 ? t("minusObols", { n: -d }) : t("noCost");
@@ -40,7 +45,7 @@ function visibleRows() {
 function rowHtml(r, why, brk = !!why) {
   const id = `pk-${btoa(unescape(encodeURIComponent(r.value))).replace(/[^\w]/g, "")}`;
   return `<button type="button" role="option" class="opt${brk ? " brk" : ""}" id="${id}" data-pk="${esc(r.value)}" aria-selected="${P.sel === r.value}"${why ? ` aria-describedby="${id}-w"` : ""}>` +
-    `<span class="on">${esc(r.name)}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
+    `<span class="on">${esc(r.name)}${P.pins.includes(r.value) ? `<span class="cur pinned">${icon("pin")}${esc(t("pinned"))}</span>` : ""}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
     `<span class="oc num">${esc(r.costText ?? "")}</span>` +
     (r.meta ? `<span class="om">${esc(r.meta)}</span>` : "") +
     (r.rules ? `<span class="or">${esc(r.rules)}</span>` : "") +
@@ -94,12 +99,55 @@ function drawPreview(d) {
   for (const w of fx.fixed || []) body += note(`${t("fixes")}: ${w}`, "info");
   if (r.rules && matchMedia("(min-width: 861px)").matches) body += `<p>${esc(r.rules)}</p>`;
   const label = P.spec.confirmLabel ? P.spec.confirmLabel(r, fx) : (why ? t("addAnyway") : t("confirmAdd", { name: r.name }));
+  const pinnable = P.spec.compare && P.spec.compare(r);
+  const on = P.pins.includes(r.value);
   box.innerHTML = `<div class="pk-prev-in" aria-live="polite">${body}</div>` +
-    `<div class="pk-bar">${btn("pk-ok", label, { kind: "primary", disabled: !!r.blocked || r.current })}</div>`;
+    `<div class="pk-bar">${btn("pk-ok", label, { kind: "primary", disabled: !!r.blocked || r.current })}` +
+    (pinnable ? `<button type="button" class="btn line fr" data-pk-pin="${esc(r.value)}" aria-pressed="${on}">${icon("pin")}<span>${esc(on ? t("unpin") : t("pinHere"))}</span></button>` : "") + `</div>`;
+}
+
+/** The "Compare (n)" button in the tools row: only with two or more pinned. */
+function drawCmpButton(d) {
+  const b = d.querySelector("[data-pk-compare]");
+  b.hidden = P.pins.length < 2;
+  b.querySelector("span").textContent = t("compareBtn", { n: P.pins.length });
+}
+
+function drawCompare(d) {
+  const entries = P.pins.map(v => {
+    const r = P.spec.rows.find(x => x.value === v);
+    const key = P.spec.compare(r);
+    return { value: v, key, row: state.catalog.row(key), price: r.costText || t("free"), fx: fxOf(v) };
+  });
+  const tb = compareTable(entries, lang());
+  const head = tb.cols.map(c => `<th scope="col"><span class="cmp-name">${esc(c.name)}</span>` +
+    btn("pk-use", t("compareUse"), { kind: "line", args: { v: c.value } }) +
+    btn("pk-unpin", t("unpin"), { kind: "quiet", args: { v: c.value } }) + `</th>`).join("");
+  const body = tb.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) => `<td${r.breaks?.[i] ? ' class="brk"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+  d.querySelector(".pk-cmp").innerHTML = `<div class="cmp-bar">${btn("pk-back", t("compareBack"), { kind: "line", ic: "chevron-left" })}<h3 id="cmp-t" tabindex="-1">${esc(t("compareTitle"))}</h3></div>` +
+    `<div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="cmp-t"><table class="cmp-table" style="--cols:${tb.cols.length}"><thead><tr><td></td>${head}</tr></thead>` +
+    `<tbody>${body}</tbody></table></div>`;
+}
+
+function showCompare(d, on) {
+  P.view = on ? "compare" : "list";
+  d.classList.toggle("comparing", on);
+  d.querySelector(".pk-cmp").hidden = !on;
+  d.querySelector(".pk-tools").hidden = on;
+  d.querySelector(".pk-main").hidden = on;
+  if (on) { drawCompare(d); d.querySelector("#cmp-t")?.focus(); }
+  else (d.querySelector("[data-pk-compare]:not([hidden])") || d.querySelector("#pk-q"))?.focus();
+}
+
+function confirmValue(d, v) {
+  const fn = P.spec.onConfirm;
+  // After the dialog has handed focus back, so the change can move focus on.
+  d.addEventListener("close", () => setTimeout(() => fn(v)), { once: true });
+  d.close("ok");
 }
 
 export function openPicker(spec, opener) {
-  P = { spec, q: "", kind: null, sel: spec.rows.find(r => r.current)?.value ?? null, fx: new Map() };
+  P = { spec, q: "", kind: null, sel: spec.rows.find(r => r.current)?.value ?? null, fx: new Map(), pins: [], view: "list" };
   const kinds = spec.kinds?.length > 1 ? `<div class="seg auto" role="radiogroup" aria-label="${esc(t("kind"))}">` +
     [{ value: "", label: t("all") }, ...spec.kinds].map(k => `<button type="button" role="radio" class="fr" data-kind="${esc(k.value)}" aria-checked="${!k.value}"><b>${esc(k.label)}</b></button>`).join("") + `</div>` : "";
   const d = openDialog({
@@ -110,19 +158,35 @@ export function openPicker(spec, opener) {
   // The picker lays out its own body: tools, list and preview side by side.
   d.querySelector(".dlg-body").outerHTML = `<div class="pk-tools">
       <div class="fld search"><label class="vh" for="pk-q">${esc(t("searchPh"))}</label><span class="box fr">${icon("search")}<input id="pk-q" type="search" placeholder="${esc(t("searchPh"))}" autocomplete="off"></span></div>
-      ${kinds}<p class="pk-count" aria-live="polite"></p></div>
-    <div class="pk-main"><div class="pk-list" role="listbox" aria-label="${esc(spec.title)}"></div><aside class="pk-prev"></aside></div>`;
+      ${kinds}<p class="pk-count" aria-live="polite"></p>${spec.compare ? btn("pk-compare", "", { kind: "line", attrs: "data-pk-compare hidden" }).replace('data-act="pk-compare"', "data-pk-compare") : ""}</div>
+    <div class="pk-main"><div class="pk-list" role="listbox" aria-label="${esc(spec.title)}"></div><aside class="pk-prev"></aside></div>
+    <section class="pk-cmp" hidden aria-label="${esc(t("compareTitle"))}"></section>`;
   d.querySelector("#pk-q").addEventListener("input", (e) => { P.q = e.target.value; drawList(d); });
   d.addEventListener("click", (e) => {
+    const pin = e.target.closest("[data-pk-pin]");
+    if (pin) {
+      const r = togglePin(P.pins, pin.dataset.pkPin);
+      P.pins = r.pins;
+      if (r.full) toast(t("pinMax"));
+      drawList(d); drawCmpButton(d);
+      d.querySelector("[data-pk-pin]")?.focus();
+      return;
+    }
+    if (e.target.closest("[data-pk-compare]")) { showCompare(d, true); return; }
+    const act = e.target.closest("[data-act]")?.dataset;
+    if (act?.act === "pk-back") { showCompare(d, false); return; }
+    if (act?.act === "pk-unpin") {
+      P.pins = P.pins.filter(v => v !== act.v);
+      if (P.pins.length < 2) { drawList(d); drawCmpButton(d); showCompare(d, false); } else { drawList(d); drawCmpButton(d); drawCompare(d); d.querySelector(".cmp-table .btn")?.focus(); }
+      return;
+    }
+    if (act?.act === "pk-use") { confirmValue(d, act.v); return; }
     const o = e.target.closest(".opt");
     if (o) { P.sel = o.dataset.pk; d.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-selected", String(x === o))); drawPreview(d); return; }
     const k = e.target.closest("[data-kind]");
     if (k) { P.kind = k.dataset.kind || null; d.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-checked", String(x === k))); drawList(d); return; }
     if (e.target.closest('[data-act="pk-ok"]')) {
-      const v = P.sel; const fn = P.spec.onConfirm;
-      // After the dialog has handed focus back, so the change can move focus on.
-      d.addEventListener("close", () => setTimeout(() => fn(v)), { once: true });
-      d.close("ok");
+      confirmValue(d, P.sel);
     }
   });
   d.addEventListener("dblclick", (e) => { const o = e.target.closest(".opt:not(.brk)"); if (o) d.querySelector('[data-act="pk-ok"]:not([disabled])')?.click(); });
@@ -135,5 +199,6 @@ export function openPicker(spec, opener) {
     n.focus(); n.click();
   });
   drawList(d);
+  if (spec.compare) drawCmpButton(d);
   return d;
 }

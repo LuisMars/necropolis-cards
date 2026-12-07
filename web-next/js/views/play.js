@@ -18,15 +18,15 @@ import { esc, icon, btn, ib, check, stepper, note, stats, confirmBox, toast } fr
 import { t, tn, addWords, lang } from "../words.js";
 import { S, cat, render as rerender, working, ctx, undo as undoGathering } from "../app.js";
 import { gatheringHead, lines } from "./build.js";
+import { plain } from "./campaign-common.js";
 
 addWords({
   plTurn:        ["Turn {n}", "Turno {n}"],
   plFigures:     ["{n} of {total} figures activated", "{n} de {total} figuras activadas"],
   plFiguresShort:["{n} of {total} figures", "{n} de {total} figuras"],
   plManaLeft:    ["Mana dice", "Dados de maná"],
-  plNoMana:      ["no mana dice", "sin dados de maná"],
-  plResetAsk:    ["Start a new game? The turn goes back to 1, every model returns to full HP and AP, nobody is activated and the mana dice return to the leader's split. Your gathering is not changed.",
-                  "¿Empezar una partida nueva? El turno vuelve a 1, cada miniatura recupera todos sus HP y PA, nadie está activada y los dados de maná vuelven al reparto del líder. Tu Séquito no cambia."],
+  plResetAsk:    ["Start a new game? The turn goes back to 1, all models return to full HP and AP, and the mana dice reset. Your gathering is not changed.",
+                  "¿Empezar una partida nueva? El turno vuelve a 1, todas las miniaturas recuperan HP y PA y los dados de maná se reinician. Tu Séquito no cambia."],
   plResetTitle:  ["Reset game", "Reiniciar partida"],
   plFigureOf:    ["Figure {n} of {m}", "Figura {n} de {m}"],
   plReserveHead: ["In reserve ({n})", "En reserva ({n})"],
@@ -86,9 +86,9 @@ function chipsOf(m) {
     ["equipment", [...(m.equipment || []), ...(m.treasures || [])]], ["traits", m.traits || []],
   ];
   const out = [];
-  for (const [list, keys] of groups) for (const k of keys) out.push({ rk: openKey(m.uid, list, k), name: iname(k), lines: lines(k) });
+  for (const [list, keys] of groups) for (const k of keys) out.push({ rk: openKey(m.uid, list, k), name: iname(k), lines: lines(k).map(plain) });
   const own = String(pickField(cat().row(m.profile) || {}, "special_rules", lang()) || "").trim();
-  const ownLines = own && own !== "—" && own !== "-" ? own.split(/\n+/).filter(Boolean) : [];
+  const ownLines = own && own !== "—" && own !== "-" ? own.split(/\n+/).filter(Boolean).map(plain) : [];
   if (ownLines.length) out.push({ rk: openKey(m.uid, "play-own", m.profile), name: t("plRules"), lines: ownLines });
   return out;
 }
@@ -152,7 +152,7 @@ export function render(c) {
   const loose = leaderI >= 0 ? P.unassignedMana(c.ev.models[leaderI]?.mana, Object.values(lm).reduce((n, v) => n + (Number(v) || 0), 0)) : 0;
   return head_ + `<section class="pl" aria-label="${esc(t("play"))}">
     <div class="pl-bar">
-      <div class="pl-turn"><b>${esc(t("plTurn", { n: s.turn }))}</b><span role="status">${esc(t("plFigures", { n: done, total: uids.length }))}</span></div>
+      <p class="vh" role="status">${esc(t("plTurn", { n: s.turn }))}: ${esc(t("plFigures", { n: done, total: uids.length }))}</p>
       <div class="pl-bar-act">${btn("pl-next", L("playNext"), { kind: "primary", ic: "chevron-right" })}${btn("pl-reset", t("plResetTitle"), { kind: "quiet", disabled: P.isFresh(s) })}</div>
     </div>
     ${mana.length ? `<div class="pl-mana" role="group" aria-label="${esc(L("playMana"))}"><h2>${esc(L("playMana"))}</h2>` +

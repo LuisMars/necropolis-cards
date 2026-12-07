@@ -20,10 +20,12 @@ export function totals(c) {
   const limit = camp ? ev.deploymentLimit : ev.budget;
   const over = limit != null && ev.total > limit;
   const left = limit != null ? limit - ev.total : null;
-  const sub = left == null ? t("obols") : over ? t("obolsOver", { n: -left }) : camp ? t("obols") : t("obolsLeft", { n: left });
+  const sub = left == null ? t("obols") : over ? t("obolsOver", { n: -left }) : camp ? t("deployedOfLimit") : t("obolsLeft", { n: left });
   const n = ev.warnings.length;
   return `<div class="tot${over ? " over" : ""}"><b class="num">${ev.total}${limit != null ? ` <span class="muted">/ ${limit}</span>` : ""}</b><small>${esc(sub)}</small></div>` +
-    `<div class="tot"><b class="num">${g.models.length}</b><small>${esc(tn("modelsN", g.models.length).replace(/^\d+\s*/, ""))}</small></div>` +
+    `${camp
+      ? `<div class="tot"><b class="num">${g.treasury ?? 0}<span class="vh"> ${esc(t("obols"))}</span></b><small>${esc(t("treasuryUnit"))}</small></div>`
+      : ""}<div class="tot${camp ? " wide-only" : ""}"><b class="num">${g.models.length}</b><small>${esc(tn("modelsN", g.models.length).replace(/^\d+\s*/, ""))}</small></div>` +
     (n
       ? `<button type="button" class="probs-btn bad" data-act="probs" data-fk="probs" aria-expanded="${c.S.probs}" aria-controls="probs">${icon("triangle-alert")}<span class="tot"><b class="num">${n}</b><span class="lbl">${esc(tn("problemsN", n).replace(/^\d+\s*/, ""))}</span></span></button>`
       : `<span class="probs-btn ok">${icon("circle-check")}<span class="lbl">${esc(t("valid"))}</span></span>`);
@@ -44,7 +46,7 @@ export function header(c) {
     <a class="brand" href="#gatherings" aria-label="${esc(t("brand"))}"><span class="short" aria-hidden="true">N</span><span class="long">${esc(t("brand"))}</span></a>
     <nav class="l1" aria-label="${esc(t("mainNav"))}">${l1.map(([h, l, cur, x]) =>
       `<a href="${h}"${cur ? ' aria-current="page"' : ""} data-fk="l1:${h}">${esc(l)}${x}</a>`).join("")}</nav>
-    <div class="hdr-sum" aria-live="polite">${sum}</div>
+    <div class="hdr-sum">${sum}</div>
     <div class="hdr-tools">
       ${r.dest === "gatherings" && c.g ? ib("undo", "undo-2", t("undo"), { disabled: !undoable(), show: matchMedia("(min-width: 861px)").matches }) : ""}
       <span class="wide-only">${btn("print", t("print"), { kind: "quiet", ic: "printer" })}</span>

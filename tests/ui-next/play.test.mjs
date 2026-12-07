@@ -49,7 +49,7 @@ test("G2 HP and AP steppers clamp; Activated toggles; shattered in words", async
   for (let i = 0; i < 16; i++) await dec(page, 0).click();
   assert.match(await card(page).textContent(), /Shattered/);
   await card(page).locator(".chk input").check();
-  assert.match(await page.locator(".pl-turn span").textContent(), /1 of 3 figures activated/);
+  assert.match(await page.locator(".pl [role=status]").textContent(), /1 of 3 figures activated/);
   await ctx.close();
 });
 
@@ -59,12 +59,12 @@ test("G3 Next turn restores AP, clears Activated, keeps HP; G7 undo and reset", 
   await dec(page, 1).click();
   await card(page).locator(".chk input").check();
   await page.click('[data-act="pl-next"]');
-  assert.match(await page.locator(".pl-turn b").textContent(), /Turn 2/);
+  assert.match(await page.locator(".pl [role=status]").textContent(), /Turn 2/);
   assert.match(await val(card(page).locator(".step").nth(1)), /^2/);
   assert.match(await val(card(page).locator(".step").nth(0)), /^16/);
   assert.equal(await card(page).locator(".chk input").isChecked(), false);
   await page.click('#hdr [data-act="undo"]');
-  assert.match(await page.locator(".pl-turn b").textContent(), /Turn 1/);
+  assert.match(await page.locator(".pl [role=status]").textContent(), /Turn 1/);
   await page.keyboard.press("Control+z");
   assert.equal(await card(page).locator(".chk input").isChecked(), false);
   await page.click('[data-act="pl-reset"]');
@@ -72,6 +72,7 @@ test("G3 Next turn restores AP, clears Activated, keeps HP; G7 undo and reset", 
   assert.match(await val(card(page).locator(".step").nth(0)), /^16/);
   await page.click('[data-act="pl-reset"]');
   await page.click('[data-act="confirm-yes"]');
+  await page.waitForTimeout(300);
   assert.match(await val(card(page).locator(".step").nth(0)), /^17/);
   await ctx.close();
 });

@@ -47,14 +47,12 @@ addWords({
   cpTHolder:      ["Carried by {name}", "Lleva {name}"],
   cpStashHolder:  ["In the stash", "En el almacén"],
   cpGearStash:    ["Gear stash", "Almacén de equipo"],
-  cpMoveTo:       ["Move {name}", "Mover {name}"],
   cpMoveBtn:      ["Move to…", "Mover a…"],
   cpMoveTitle:    ["Move {name} to", "Mover {name} a"],
   cpMoveConfirm:  ["Move to {name}", "Mover a {name}"],
   cpGiveConfirm:  ["Give to {name}", "Dar a {name}"],
   cpGiveTitle:    ["Give {name} to", "Dar {name} a"],
   cpRemoveT:      ["Remove {name}", "Quitar {name}"],
-  cpSellFor:      ["Sell for {n} obols", "Vender por {n} óbolos"],
   cpSellRow:      ["Sell +{n}", "Vender +{n}"],
   cpAddTreasure:  ["Add a treasure", "Añadir un tesoro"],
   cpAddTreasureT: ["Add a treasure", "Añadir un tesoro"],
@@ -66,7 +64,6 @@ addWords({
   cpFromTable:    ["Choose from the table", "Elegir de la tabla"],
   cpTake:         ["Take {name}", "Tomar {name}"],
   cpTableTitle:   ["Treasure table: {kind}", "Tabla de tesoros: {kind}"],
-  cpOwed:         ["{n} greater treasure owed by your ambitions", "{n} tesoro mayor que te deben tus ambiciones"],
   cpOwedPl:       ["1 greater treasure owed by your ambitions|{n} greater treasures owed by your ambitions", "1 tesoro mayor que te deben tus ambiciones|{n} tesoros mayores que te deben tus ambiciones"],
   cpAmbHead:      ["Ambitions", "Ambiciones"],
   cpAmbCount:     ["{a} of 4 active, {c} completed", "{a} de 4 activas, {c} completadas"],
@@ -99,7 +96,6 @@ addWords({
   cpSellNote:     ["Selling gear for half its price and the gear stash are app conventions, not rulebook rules. Treasures sell for 10 (minor) or 50 (greater) obols.",
                    "Vender equipo por la mitad de su precio y el almacén de equipo son convenciones de la app, no reglas del libro. Los tesoros se venden por 10 (menores) o 50 (mayores) óbolos."],
   cpNothingSell:  ["Nothing to sell.", "Nada que vender."],
-  cpTreasureWord: ["Treasure", "Tesoro"],
   cpSoulRemove:   ["Remove for {n} obols", "Quitar por {n} óbolos"],
   cpTombRoll:     ["Roll a minor treasure", "Tirar un tesoro menor"],
   cpTombPay:      ["Pay {n} obols and take it", "Pagar {n} óbolos y quedártelo"],
@@ -159,15 +155,16 @@ addWords({
   cpFieldDate:    ["Date", "Fecha"],
   cpFieldObols:   ["Obols gained", "Óbolos ganados"],
   cpFieldNotes:   ["Notes", "Notas"],
-  cpCleared:      ["not chosen", "sin elegir"],
 });
 
 export const iname = (k) => itemName(cat(), k, lang());
 export const modelTitle = (m) => (m.name ? `${m.name} (${iname(m.profile)})` : iname(m.profile));
 export const rowOf = (k) => cat().row(k) || {};
 export const catRows = (c) => (cat().bundle.categories[c]?.rows || []).map(r => [`${c}/${slug(r.name)}`, r]);
-export const fieldOf = (k, f) => { const v = String(pickField(rowOf(k), f, lang()) ?? "").trim(); return v === "—" || v === "-" ? "" : v; };
-export const rules = (k) => ruleLines(rowOf(k), lang(), (x) => t(x)).join(" ");
+/** Rule text from the data without em dashes ("Grants the action — Chant" reads "Grants the action: Chant"). */
+export const plain = (s) => String(s ?? "").replace(/\s+[—–]\s+/g, ": ");
+export const fieldOf = (k, f) => { const v = String(pickField(rowOf(k), f, lang()) ?? "").trim(); return v === "—" || v === "-" ? "" : plain(v); };
+export const rules = (k) => plain(ruleLines(rowOf(k), lang(), (x) => t(x)).join(" "));
 export const obolsText = (n) => (n ? t("obolsN", { n }) : t("free"));
 export const isSellsword = (m) => String(m.profile).startsWith("sellswords/");
 export const isLeader = (m) => String(m.profile).startsWith("leaders/");

@@ -16,7 +16,7 @@ import { esc, icon, btn, seg, check, field, note, openDialog, confirmBox, toast 
 import { t, tn, lang, addWords } from "../words.js";
 import { cat, working, render } from "../app.js";
 import { openPicker } from "./picker.js";
-import { iname, modelTitle, catRows, fieldOf, cc, pendingBlock, deployNote, askDeployment, isLeader } from "./campaign-common.js";
+import { plain, iname, modelTitle, catRows, fieldOf, cc, pendingBlock, deployNote, askDeployment, isLeader } from "./campaign-common.js";
 import { ambitionsBody } from "./campaign-ambitions.js";
 import { scenarioRows } from "./campaign-bazaar.js";
 
@@ -25,7 +25,8 @@ addWords({
   wzStepOf:      ["Step {n} of 6: {name}", "Paso {n} de 6: {name}"],
   wzSteps:       ["Steps", "Pasos"],
   wzGoto:        ["Go to step {n}: {name}", "Ir al paso {n}: {name}"],
-  wzTreasuryNow: ["Treasury {n} obols, {add} added in this sequence", "Tesorería {n} óbolos, {add} añadidos en esta secuencia"],
+  wzTreasuryNow: ["Treasury {n} obols. {add} obols added so far.", "Tesorería {n} óbolos. {add} óbolos añadidos hasta ahora."],
+  wzTreasuryNone:["Treasury {n} obols. No obols added yet.", "Tesorería {n} óbolos. Aún no se añadió ningún óbolo."],
   wzBegin:       ["Start with Maladies", "Empezar por las Dolencias"],
   wzBack:        ["Back", "Atrás"],
   wzNext:        ["Next: {name}", "Siguiente: {name}"],
@@ -38,7 +39,6 @@ addWords({
   wzRollApply:   ["Roll and apply", "Tirar y aplicar"],
   wzTypeDie:     ["Or type the die you rolled", "O escribe el dado que sacaste"],
   wzApplyTyped:  ["Apply typed dice", "Aplicar los dados escritos"],
-  wzDie:         ["d10", "d10"],
   wzDieN:        ["Die {n} (1 to 10)", "Dado {n} (1 a 10)"],
   wzEnv:         ["Environment", "Entorno"],
   wzMission:     ["Mission", "Misión"],
@@ -57,13 +57,11 @@ addWords({
   wzIncomeGot:   ["{name}: +{n} obols", "{name}: +{n} óbolos"],
   wzPurlMove:    ["Second die only if the first is at or under Move {n}", "Segundo dado solo si el primero es igual o menor que el Movimiento {n}"],
   wzRollApplyFor:["Roll and apply for {name}", "Tirar y aplicar para {name}"],
-  wzApplyFor:    ["Apply typed dice for {name}", "Aplicar los dados escritos para {name}"],
   wzHintMinor:   ["Add minor ambitions to pursue and tick progress made in the battle.", "Añade ambiciones menores y marca el progreso hecho en la batalla."],
   wzHintAmb:     ["Complete ambitions that reached their goal and take the rewards.", "Completa las ambiciones que alcanzaron su meta y toma las recompensas."],
   wzHintTotal:   ["Every fifth completed ambition earns a greater treasure.", "Cada quinta ambición completada da un tesoro mayor."],
   wzCompleted:   ["{n} ambitions completed in total", "{n} ambiciones completadas en total"],
   wzNoneOwed:    ["No greater treasure is owed.", "No se te debe ningún tesoro mayor."],
-  wzShattered:   ["The leader was Shattered", "El líder fue Destrozado"],
   wzResult:      ["Result", "Resultado"],
   wzChooseFor:   ["Choose {what}", "Elegir {what}"],
   wzRewardsGone: ["The rewards for the old result came back out. Apply them again.", "Las recompensas del resultado anterior se descontaron. Aplícalas otra vez."],
@@ -105,7 +103,7 @@ function battleStep(g, a) {
       ${pickBtn("wz-pick", t("wzOmen"), b.omen ? iname(b.omen) : "", { part: "dread-omens" })}
     </div>
     <div class="fld"><span class="lbl">${esc(t("wzResult"))}</span>${seg("wz-result", res, b.result, { label: t("wzResult") })}</div>
-    ${check("wz-shattered", t("wzShattered"), !!b.leaderShattered)}
+    ${check("wz-shattered", t("leaderShattered"), !!b.leaderShattered)}
     ${field("wz-notes", t("cpFieldNotes"), b.notes || "")}
     ${deployNote(g)}</div>`;
 }
@@ -120,7 +118,7 @@ function maladiesStep(g, a) {
   if (done) {
     const def = maladyFor(cat(), done.roll);
     return `${head("maladies")}${doneLine(`${t("wzApplied")}: ${done.roll}, ${pickField(def, "name", lang())}${done.stat ? ` (${t(done.stat)})` : ""}`)}` +
-      `<p>${esc(pickField(def, "effect", lang()))}</p>${hp}`;
+      `<p>${esc(plain(pickField(def, "effect", lang())))}</p>${hp}`;
   }
   const def = a.maladyRoll ? maladyFor(cat(), a.maladyRoll) : null;
   const leader = g.models.find(isLeader);
@@ -133,7 +131,7 @@ function maladiesStep(g, a) {
     choice = minor.length ? `<div class="fld"><span class="lbl">${esc(t("opponentPicks"))}</span>` +
       seg("wz-tre", minor.map(([n, k]) => ({ value: String(n), label: iname(k) })), W.tre ?? "", { label: t("wzPickTreasure"), cls: "auto" }) + `</div>` : `<p>${esc(t("noMinorOnLeader"))}</p>`;
   }
-  const rolled = def ? `<p><b>${esc(t("wzRolled", { n: a.maladyRoll, name: pickField(def, "name", lang()) }))}</b> <span class="muted">${esc(pickField(def, "effect", lang()))}</span></p>` : "";
+  const rolled = def ? `<p><b>${esc(t("wzRolled", { n: a.maladyRoll, name: pickField(def, "name", lang()) }))}</b> <span class="muted">${esc(plain(pickField(def, "effect", lang())))}</span></p>` : "";
   const needStat = def?.stat_by && !W.stat;
   return `${head("maladies")}${rolled}${choice}` +
     (def ? `<div class="row">${btn("wz-mal-apply", t("wzApplyMalady", { name: pickField(def, "name", lang()) }), { kind: "primary", disabled: !!needStat })}</div>`
@@ -194,7 +192,7 @@ function draw(g) {
     `<li><button type="button" class="fr${step === n ? " now" : n < step ? " past" : ""}" data-act="wz-goto" data-n="${n}" data-fk="wz-goto:${n}"${step === n ? ' aria-current="step"' : ""}` +
     ` aria-label="${esc(t("wzGoto", { n: n + 1, name: stepName(n, ss) }))}">${n + 1}</button></li>`).join("") + `</ol>`;
   const body = `<p class="cp-stepline" role="status" aria-live="polite">${esc(t("wzStepOf", { n: step + 1, name: stepName(step, ss) }))}</p>` +
-    `<p class="muted">${esc(t("wzTreasuryNow", { n: Number(g.treasury) || 0, add: `+${a.obols}` }))}</p>` + crumbs +
+    `<p class="muted">${esc(Number(a.obols) ? t("wzTreasuryNow", { n: Number(g.treasury) || 0, add: Number(a.obols) }) : t("wzTreasuryNone", { n: Number(g.treasury) || 0 }))}</p>` + crumbs +
     `<div class="cp-step">${BODIES[step](g, a)}</div>`;
   const ok = applied(g, a, step);
   const last = step === 5;

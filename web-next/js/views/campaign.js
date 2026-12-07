@@ -17,12 +17,12 @@ import { covenantAllows } from "../../../web/js/builder/rules.js";
 import { pickField } from "../../../web/js/i18n.js";
 import { covenantReason, plural } from "../../../web/js/builder/messages.js";
 import { esc, icon, btn, ib, check, field, note, stepper } from "../ui.js";
-import { t, tn, lang } from "../words.js";
+import { t, tn, lang, addWords } from "../words.js";
 import { cat, working, render as rerender } from "../app.js";
 import { gatheringHead } from "./build.js";
 import { openPicker } from "./picker.js";
 import {
-  CP, section, iname, modelTitle, rowOf, catRows, fieldOf, rules, obolsText, isSellsword, isLeader, catTitle, cc, undoToast,
+  CP, section, iname, modelTitle, rowOf, catRows, fieldOf, rules, plain, obolsText, isSellsword, isLeader, catTitle, cc, undoToast,
   pendingBlock, pendingActions, askDeployment, deployNote, openForm, redrawForm, formActions, formInputs, previewOf, pickRecipient,
 } from "./campaign-common.js";
 import { ambitionsBody, ambitionActions } from "./campaign-ambitions.js";
@@ -40,7 +40,7 @@ function txList(g, list) {
       : pickField((cat().rules.maladies || []).find(y => y.key === x.item) || {}, "name", lang()) || x.item) : "";
     const n = Number(x.obols) || 0;
     return `<li><span>${esc(t(`tx-${x.type}`))}</span><span class="cp-tx-what">${esc(what || x.note || "")}${m ? ` <small>${esc(modelTitle(m))}</small>` : ""}</span>` +
-      `<b class="num">${esc(n > 0 ? `+${n}` : n || "0")}</b></li>`;
+      `<b class="num">${esc(n > 0 ? `+${t("obolsN", { n })}` : n < 0 ? `-${t("obolsN", { n: -n })}` : t("free"))}</b></li>`;
   }).join("")}</ul>`;
 }
 
@@ -50,13 +50,14 @@ function treasurySection(g, ev) {
   const lm = lairMods(g, cat());
   const base = g.deploymentLimit ?? cat().rules.gathering?.deployment_limit ?? 350;
   const free = freeSellsword(g);
+  const anyDep = ev.models.some(e => e.isSellsword);
   const rows = g.models.map((m, i) => {
     const e = ev.models[i];
     const sw = e.isSellsword;
     const dep = sw ? Number(cat().row(m.profile)?.deploy_obols) || 0 : 0;
     const on = (m.status || "active") === "active";
     return `<li class="cp-dep">${check("cp-field", t("cpFieldCheck", { name: modelTitle(m) }), on, { args: { uid: m.uid } }).replace(`<span>${esc(t("cpFieldCheck", { name: modelTitle(m) }))}</span>`, `<span>${esc(modelTitle(m))}${sw ? ` <i class="cp-tag">${esc(t("sellsword"))}</i>` : ""}</span>`)}` +
-      `<span class="num">${esc(obolsText(e.cost))}</span><span class="num">${esc(sw ? obolsText(dep) : t("cpNone"))}</span></li>`;
+      `<span class="num">${esc(obolsText(e.cost))}</span>${anyDep ? `<span class="num">${esc(sw ? obolsText(dep) : t("free"))}</span>` : ""}</li>`;
   }).join("");
   const over = ev.fielded > ev.deploymentLimit;
   const fresh = free && !g.campaign.freeRabbleUsed;
@@ -68,7 +69,7 @@ function treasurySection(g, ev) {
     <p class="cp-fielded${over ? " bad" : ""}">${over ? icon("triangle-alert") : ""}<b class="num">${esc(t("cpDeployed", { n: ev.fielded, max: ev.deploymentLimit }))}</b></p>
     ${check("cp-opp", t("oppHigher"), !!g.campaign.opponentHigher)}
     ${free ? `<p class="muted">${esc(t("freeSellsword"))}</p>` : ""}
-    <div class="cp-deps"><div class="cp-dep head" aria-hidden="true"><span>${esc(t("cpColModel"))}</span><span>${esc(t("cpColCost"))}</span><span>${esc(t("cpColDeploy"))}</span></div>
+    <div class="cp-deps${anyDep ? "" : " one"}"><div class="cp-dep head" aria-hidden="true"><span>${esc(t("cpColModel"))}</span><span>${esc(t("cpColCost"))}</span>${anyDep ? `<span>${esc(t("cpColDeploy"))}</span>` : ""}</div>
       <ul>${rows}</ul></div>
     <div class="row">${btn("cp-hire", t("cpHireBtn"), { kind: "line", ic: "user-plus", attrs: 'aria-haspopup="dialog"' })}` +
     (fresh ? btn("cp-rabble", t("cpRabbleBtn"), { kind: "line" }) : "") + `</div>` +
@@ -225,6 +226,8 @@ function logForm(opener) {
   }, opener);
 }
 
+addWords({ cpNoInactive: ["No ambition has progress that is waiting.", "Ninguna ambición tiene progreso pendiente."] });
+
 /* ---- History ------------------------------------------------------------------------------- */
 
 function historySection(g) {
@@ -237,7 +240,7 @@ function historySection(g) {
     .map(([k, n]) => `<li><div class="cp-row-main"><b>${esc(iname(k))}</b><span class="muted num">${n} / ${Number(rowOf(k).goal) || 1}</span></div>` +
       `<div class="cp-row-act">${btn("cp-amb-activate", t("makeActive"), { kind: "line", args: { key: k }, attrs: `aria-label="${esc(t("cpMakeActive", { name: iname(k) }))}"` })}</div></li>`).join("");
   return `<h3 class="cp-sub">${esc(t("cpMaladiesH"))}</h3>${mal ? `<ul class="cp-plain">${mal}</ul>` : `<p class="muted">${esc(t("cpNoMaladies"))}</p>`}` +
-    `<h3 class="cp-sub">${esc(t("cpInactiveH"))}</h3>${inactive ? `<ul class="cp-rows">${inactive}</ul>` : `<p class="muted">${esc(t("cpNone"))}</p>`}`;
+    `<h3 class="cp-sub">${esc(t("cpInactiveH"))}</h3>${inactive ? `<ul class="cp-rows">${inactive}</ul>` : `<p class="muted">${esc(t("cpNoInactive"))}</p>`}`;
 }
 
 /* ---- the screen ------------------------------------------------------------------------------- */
@@ -257,7 +260,7 @@ export function render(c) {
   const treasuresCount = (g.stash.length + g.models.reduce((n, m) => n + (m.treasures || []).length, 0)) || "";
   const changes = ev.models.reduce((n, e) => n + Object.values(e.sources || {}).flat().filter(x => ["ambition", "malady", "manual"].includes(x.type)).length, 0);
   const left = [
-    section("treasury", t("cpTreasuryHead"), `${Number(g.treasury) || 0} ${t("obols")}`, treasurySection(g, ev)),
+    section("treasury", t("cpTreasuryHead"), "", treasurySection(g, ev)),
     section("treasures", t("cpTreasuresHead"), treasuresCount ? String(treasuresCount) : "", treasuresSection(g)),
     section("ambitions", t("cpAmbHead"), `${g.ambitions.active.length} / 4`, ambitionsBody(g)),
   ].join("");
@@ -290,7 +293,7 @@ export const actions = {
       const code = covenantAllows(g, k, cat());
       return {
         value: k, name: iname(k), cost: Number(r.obols) || 0, costText: obolsText(Number(r.obols) || 0), group: catTitle("sellswords"),
-        meta: t("cpHireMeta", { n: Number(r.deploy_obols) || 0 }), rules: String(pickField(r, "special_rules", lang()) || "").trim(),
+        meta: t("cpHireMeta", { n: Number(r.deploy_obols) || 0 }), rules: plain(String(pickField(r, "special_rules", lang()) || "").trim()),
         blocked: code ? covenantReason(code, cat().covenant(g.covenant), cat(), lang()) : "",
       };
     });

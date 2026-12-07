@@ -42,11 +42,11 @@ function cardList(data) {
 export const paperChoices = () => [{ value: "a4", label: t("paperA4") }, { value: "letter", label: t("paperLetter") }];
 
 /** Paper, Save ink and "Before you print": shared with the queue. */
-export function printOptions({ extra = "" } = {}) {
+export function printOptions({ extra = "", lead = "", tail = "" } = {}) {
   const p = H.paper();
-  return `<div class="ro-opts">
-    <div class="ro-paper"><p class="ro-lbl">${esc(t("paperLabel"))}</p>${seg("ro-paper", paperChoices(), p, { label: t("paperLabel") })}</div>
-    <div class="ro-checks">${check("ro-ink", t("inkShort"), H.ink())}${extra}</div>
+  return `<div class="ro-opts">${lead}
+    <div class="ro-paper"><p class="ro-lbl vh">${esc(t("paperLabel"))}</p>${seg("ro-paper", paperChoices(), p, { label: t("paperLabel") })}</div>
+    <div class="ro-checks">${check("ro-ink", t("inkShort"), H.ink())}${extra}</div>${tail}
   </div>` + note(`<b>${esc(t("checkTitle"))}</b> ${esc(t("checkText", { paper: p === "letter" ? t("paperLetter") : t("paperA4") }))}`, "info", { html: true, id: "ro-check" });
 }
 
@@ -71,10 +71,13 @@ export function render(c) {
   const label = part === "cards" ? t("roPrintN", { what: plural("printCardsN", cards.length, lang()) }) : t("rosterPrint");
   const extra = part === "sheet" ? check("ro-boxes", t("trackBoxes"), H.boxesOn()) : part === "cards" ? check("ro-skip", t("skipOwned"), H.skip()) : "";
   return gatheringHead(c) + `<div class="ro">
-    ${seg("ro-part", PARTS.map(([k, , l]) => ({ value: k, label: t(l) })), part, { label: t("roPartLabel"), cls: "ro-parts" })}
-    ${printOptions({ extra })}
+    ${printOptions({
+      extra,
+      lead: seg("ro-part", PARTS.map(([k, , l]) => ({ value: k, label: t(l) })), part, { label: t("roPartLabel"), cls: "ro-parts" }),
+      tail: `<div class="ro-go">${btn("print", label, { kind: "primary", ic: "printer", disabled: !!reason })}</div>`,
+    })}
     ${part === "cards" && cards.length ? `<p class="ro-sum num">${esc(plural("sheetsN", sheets, lang()))} · ${esc(plural("cardsN", cards.length, lang()))}</p>` : ""}
-    <div class="ro-go">${btn("print", label, { kind: "primary", ic: "printer", disabled: !!reason })}${reason ? `<p class="muted">${esc(reason)}</p>` : ""}</div>
+    ${reason ? `<p class="muted ro-why">${esc(reason)}</p>` : ""}
   </div>`;
 }
 
