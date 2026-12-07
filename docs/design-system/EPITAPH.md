@@ -67,7 +67,7 @@ New components join by adding their selector to the plaque list in the Epitaph l
 
 ### Stat cells and the open tab (straight shapes only)
 
-- **Stat cell**: each stat is a small plaque with the chip corner and a soft line (`--nc-line-soft`), label (Alegreya SC) over value (Alegreya bold), centred, in equal columns (CLARITY-RULES L8).
+- **Stat strip** (open card `.bd-stats`, folded row `.bd-fold-strip`, Play `.bd-play-stats`): one cut-corner plaque (ink line, chip corner) clipped to its corners. An ink band of small-caps labels (white on ink, 18.9:1) runs over bold lining figures; cells are divided by a stone rule in the band and a tone hairline below, like the printed card's stat row and Sword Weirdos' ruled strip. Equal columns (CLARITY-RULES L8); a leader's 7 stats are 4 + 3 with the last cell doubled. The label band is a heading, not a fill for state or action.
 - **Section tab, open**: a tab plaque with only its two top corners cut (`--ep-c-tab`), a 1.5px ink line on left, top and right, open at the bottom, standing on the header's 1.5px ink rule.
 - **View tab, open**: an ink cut-corner cell (`--ep-c-ctl`) with plaque-white bold words. It is a state, not an action, so it does not count against the one filled action (owner, 2026-12-07: a rule over the word was not enough).
 
@@ -85,7 +85,9 @@ There are no rounded corners in the app. `tests/clarity.test.js` (D2) keeps reje
 | Danger | `button.danger`, `.secondary.danger` | error-red line and words. Filled red only as the confirm button of a destructive dialog. |
 | Disabled | `:disabled`, `[aria-disabled="true"]` | soft line, disabled words, no face. |
 
-All buttons are at least 44px high (`--nc-target`). Labels are Alegreya SC, sentence case.
+**Buttons in a row** (owner, 2026-12-07): every text button, whatever its weight, is the same box: 44px high (`--nc-target`), `0 var(--s4)` padding, Alegreya SC 700 at `--fs-s`, line height 1.2, words centred on one baseline. Icon-only buttons are 44 x 44. The Epitaph layer owns these properties (`!important`), so buttons that share a row (the gathering head, the band, dialog footers, the roster strip, the picker foot, Play, Campaign) always line up. `tests/clarity.test.js` checks the rule exists.
+
+**Icon buttons** (the open card's fold chevron, the ⋯ menus, a row's remove ✕, close, pin): a 44px square plaque whose line is invisible at rest. Hover shows a stone line and ink icon; an open menu or a pinned row shows an ink line; disabled is the grey disabled colour; focus is the 2px ring. **Text toggles** (a list heading, Expand all, Settings) are quiet words: no box, underline on hover. **Steppers** (mana − / +): small secondary plaques; the end that cannot move goes soft.
 
 ### Fields
 
@@ -110,7 +112,7 @@ Contents (the models list beside the cards) stay a left rule with a thick left m
 ### Cards and folded rows
 
 - **Model card** (`section.bd-model`, open): a plaque with the card corner, ink line, plaque face. The head is centred: the fold toggle on the left, the menu on the right, the **name centred between two short rules** (blackletter), the type and keyword under it, the cost centred under those. Then the row of stat cells, then the lists, each with a centred Alegreya SC heading between two short soft rules.
-- **Folded row** (`section.bd-model` with `.bd-model-fold.folded`): a plaque with the card corner, one line: chevron, name (blackletter), type, the five stats as small ruled cells, cost (bold figure and "obols"), problem count. At most 88px high (L6). Hover: the line thickens.
+- **Folded row** (`section.bd-model` with `.bd-model-fold.folded`), the showpiece: a plaque with the card corner. Line 1: chevron, name (blackletter), type, problem count, ⋯ menu. Line 2: the stat strip with the five stats and a cost cell (bold figure and "obols") behind an ink rule, in fixed columns, so the strips line up as a table down the list. 88px high (L6). Hover: the line thickens.
 - **Panels** (`.bd-panel`, `.bd-upgrade`, `.bd-play-row`, `.lib-tile`): plaques with a `--nc-line` line (later phases).
 
 ### Dialogs and sheets
@@ -128,6 +130,18 @@ Contents (the models list beside the cards) stay a left rule with a thick left m
 ### The gathering head
 
 Name in blackletter, left-aligned on wide screens; the summary line in `--nc-secondary`; Edit gathering is a secondary plaque. A single soft rule under the head (no double rules).
+
+## 2b. Layout (after Sword Weirdos)
+
+The owner asked for Sword Weirdos' page structure (`sword-weirdos/builder/design/css/app.css`, CLARITY-RULES L1 to L11), dressed in Epitaph.
+
+- **Sheet**: the Builder is one sheet, at most 72rem wide and centred, with tone side rules and `--s6` side padding from 861px; one structural breakpoint at 860px.
+- **Header**: wide, brand, the section tabs on the rule, Settings and Print (icon and words). Phone: one 52px line, brand, the two section tabs, and two 44px icon buttons (Settings, Print); Print's words stay for screen readers.
+- **Head**: the gathering name (blackletter, `--fs-title`) with Edit gathering, New gathering and ⋯, all one button size; the summary line; then the view tabs. First model at 214px at 1280 (L5 ≤ 260).
+- **Models** (wide): folded rows in two equal columns; the open model spans the sheet as a card (name, type, cost, stat strip) in a 23rem column at the left and its lists at the right. No side rail: the rows are the list. Add a model follows the rows. Phone: one column; the jump row returns only while a model is open.
+- **Totals band**: a plaque fixed to the foot of the sheet, as wide as the sheet.
+
+**Campaign, Play and Roster should follow the same layout**: the same sheet and head; content in the sheet's two columns on wide screens (Campaign: ledger and treasury left, stash and next battle right; Play: models as stat-strip rows in two columns with their controls under the strip; Roster: the control strip, then the page preview across the sheet); one column on a phone; the totals band at the foot. Their rows reuse the folded-row plaque and the stat strip.
 
 ## 3. Do and don't
 
