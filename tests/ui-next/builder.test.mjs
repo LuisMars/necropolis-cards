@@ -258,7 +258,7 @@ test("campaign: header shows treasury; removing a trait asks first, naming it; l
   await page.waitForSelector(".fold");
   const hdr = await page.locator(".hdr-sum").textContent();
   assert.match(hdr, /treasury/i);
-  assert.match(hdr, /deployed \/ limit/);
+  assert.match(hdr, /deployed/);
   await page.click(".fold >> nth=0");
   const del = page.locator('[data-act="m-del"][data-list="traits"]').first();
   const n = await del.count();

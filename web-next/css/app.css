@@ -348,13 +348,19 @@ dialog.dlg::backdrop { background: var(--veil); }
 .fold .stats b { font-size: var(--fs-m); }
 .fold .stats i { font-size: .72rem; }
 /* Spanish labels ("Violencia", "A Distancia") are longer: a smaller step, and a break only at the space. */
-html[lang="es"] .fold .stats i { font-size: .62rem; letter-spacing: -.01em; }
+html[lang="es"] .fold .stats i { font-size: .7rem; letter-spacing: -.01em; }
 html[lang="es"] .fold .stats > span { padding: 0 1px; }
 .fold .cost { grid-area: cost; align-self: center; text-align: right; border-left: 1px solid var(--hair); padding-left: var(--s2); }
 .fold .cost b { display: block; font: 700 var(--fs-l)/1.1 var(--f-text); }
 .fold .cost small { font: 400 var(--fs-xs)/1 var(--f-sc); color: var(--ink-2); }
 .fold .tag { font: 400 var(--fs-xs)/1 var(--f-sc); color: var(--ink-2); border: 1px solid var(--hair); padding: 2px 4px 1px; }
 
+@media (max-width: 860px) {
+  /* Phone: the cost sits on the name line so the five stat cells get the full width. */
+  .fold { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name cost" "stats stats"; }
+  .fold .cost { border-left: 0; padding-left: 0; align-self: baseline; display: flex; align-items: baseline; gap: var(--s1); }
+  .fold .cost b { display: inline; font-size: var(--fs-b); }
+}
 /* The open model: a framed card spanning the list. */
 .mcard { --c: var(--cut-l); padding: var(--s3) var(--s4) var(--s4); }
 .mcard-h { display: flex; align-items: flex-start; gap: var(--s2); }

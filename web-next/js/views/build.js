@@ -28,7 +28,8 @@ const modelName = (m) => m.name || iname(m.profile);
 const rowOf = (k) => cat().row(k) || {};
 /** A row's rule lines, with the unit on ranges ("Range 6″"). */
 export function lines(k) {
-  const out = ruleLines(rowOf(k), lang(), L);
+  // Rule text from the cards: no em dashes on screen (": " reads the same).
+  const out = ruleLines(rowOf(k), lang(), L).map(x => x.replace(/\s*—\s*/g, ": "));
   if (out.length) out[0] = out[0].replace(new RegExp(`(${L("range")}) (\\d+)(?!″)`), "$1 $2″");
   return out;
 }
@@ -156,7 +157,7 @@ function costLine(m, e) {
   for (const [list, lab] of [["weapons", "costWeapons"], ["armour", "costArmour"], ["equipment", "costEquipment"]])
     parts.push([L(lab), (m[list] || []).reduce((n, k) => n + price(k), 0)]);
   const used = parts.filter(([, n], i) => i === 0 || n);
-  return `<p class="costline">${esc(used.map(([a, n]) => `${a} ${n}`).join(" + "))} = <b class="num">${e.cost}</b> ${esc(t("obols"))}</p>`;
+  return `<p class="costline">${esc(used.map(([a, n]) => `${a} ${n || L("free")}`).join(" + "))} = <b class="num">${e.cost}</b> ${esc(t("obols"))}</p>`;
 }
 
 function keywordControl(g, m, e) {

@@ -172,7 +172,7 @@ export function confirmBox(text, { ok, danger = false, title } = {}) {
 
 let toastTimer = 0;
 /** One line at the bottom; optional Undo. Replaces any earlier toast. */
-export function toast(text, { action, onAction, ms = 7000 } = {}) {
+export function toast(text, { action, onAction, ms = 10000 } = {}) {
   document.querySelector(".toast")?.remove();
   clearTimeout(toastTimer);
   const el = document.createElement("div");
