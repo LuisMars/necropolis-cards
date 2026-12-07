@@ -109,8 +109,16 @@ export function freshWarnings(before, after) {
  * Try `apply(copy)` on a copy of `g`. Returns { g, ev, delta, total, fresh,
  * fixed, reason, error } — the first new problem as a sentence in `reason`.
  */
+let memo = { sig: "", ev: null };
+/** evaluate(g), kept for the next call on the same gathering (a picker asks once per row). */
+export function baseline(g) {
+  const sig = JSON.stringify(g);
+  if (memo.sig !== sig) memo = { sig, ev: evaluate(g, cat()) };
+  return memo.ev;
+}
+
 export function trial(g, apply, uid = null) {
-  const ev0 = evaluate(g, cat());
+  const ev0 = baseline(g);
   const copy = structuredClone(g);
   try { apply(copy); } catch (err) { return { error: err, reason: err.message || "", delta: 0, total: ev0.total, fresh: [], fixed: [] }; }
   const ev = evaluate(copy, cat());

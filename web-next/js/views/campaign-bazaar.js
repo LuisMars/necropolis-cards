@@ -9,7 +9,7 @@ import {
 } from "../../../web/js/builder/campaign.js";
 import { maladiesOf } from "../../../web/js/builder/ledger.js";
 import { covenantReason } from "../../../web/js/builder/messages.js";
-import { esc, btn, ib, seg, check, note } from "../ui.js";
+import { esc, btn, ib, seg, pickBtn, check, note } from "../ui.js";
 import { t, lang } from "../words.js";
 import { cat, working, render } from "../app.js";
 import { openPicker } from "./picker.js";
@@ -37,7 +37,7 @@ function buyTab(g) {
   const m = buyer(g);
   if (!m) return `<p class="muted">${esc(t("sellswordFixed"))}</p>`;
   return `<p class="muted">${esc(locText("markets"))}</p>` +
-    `<button type="button" class="pickbtn fr" data-act="cp-buy-for" data-fk="cp-buy-for" aria-haspopup="dialog"><small>${esc(t("cpBuyFor"))}</small><b>${esc(modelTitle(m))}</b></button>` +
+    pickBtn("cp-buy-for", t("cpBuyFor"), modelTitle(m)) +
     `<div class="row">${btn("cp-buy", t("cpBuyBtn"), { kind: "line", ic: "shopping-bag", attrs: 'aria-haspopup="dialog"' })}</div>`;
 }
 

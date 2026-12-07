@@ -12,10 +12,10 @@ import {
 } from "../../../web/js/builder/campaign.js";
 import { itemName, fill } from "../../../web/js/builder/messages.js";
 import { ruleLines } from "../../../web/js/builder/rulehelp.js";
-import { esc, icon, btn, ib, note, openDialog, closeDialog, toast } from "../ui.js";
+import { esc, icon, btn, ctl, ib, note, openDialog, closeDialog, toast } from "../ui.js";
 import { t, tn, lang, addWords } from "../words.js";
 import { cat, commit, working, undo, failText } from "../app.js";
-import { trial } from "../edits.js";
+import { trial, baseline } from "../edits.js";
 import { describe } from "../../../web/js/builder/messages.js";
 import { openPicker } from "./picker.js";
 
@@ -30,7 +30,6 @@ addWords({
   cpTreasuryF:    ["Treasury", "Tesorería"],
   cpDeployBase:   ["Deployment limit base", "Base del límite de despliegue"],
   cpLairBonus:    ["+{n} from lair upgrades and ambitions", "+{n} de mejoras de Guarida y ambiciones"],
-  cpDeployed:     ["{n} of {max} obols deployed", "{n} de {max} óbolos desplegados"],
   cpColModel:     ["Model", "Miniatura"],
   cpColCost:      ["Cost", "Coste"],
   cpColDeploy:    ["Deploy cost", "Coste de despliegue"],
@@ -189,8 +188,8 @@ export const CP = {
 export function section(id, title, count, body) {
   const open = !CP.shut.has(id);
   return `<section class="sec cp-sec" id="cp-${id}"><header>` +
-    `<h2><button type="button" class="cp-fold" data-act="cp-fold" data-id="${id}" data-fk="cp-fold:${id}" aria-expanded="${open}" aria-controls="cp-${id}-b" ` +
-    `aria-label="${esc(t(open ? "cpFoldShut" : "cpFoldOpen", { name: title }))}">${icon(open ? "chevron-down" : "chevron-right")}<span>${esc(title)}</span></button></h2>` +
+    `<h2>${ctl("cp-fold", `${icon(open ? "chevron-down" : "chevron-right")}<span>${esc(title)}</span>`, { cls: "cp-fold", args: { id },
+      attrs: `aria-expanded="${open}" aria-controls="cp-${id}-b" aria-label="${esc(t(open ? "cpFoldShut" : "cpFoldOpen", { name: title }))}"` })}</h2>` +
     `${count ? `<span class="cnt">${esc(count)}</span>` : ""}</header>` +
     `<div class="cp-body" id="cp-${id}-b"${open ? "" : " hidden"}>${body}</div></section>`;
 }
@@ -198,7 +197,7 @@ export function section(id, title, count, body) {
 /* ---- what a change would do (for pickers) ---------------------------------- */
 
 export function previewOf(g, uid, apply) {
-  const ev0 = evaluate(g, cat());
+  const ev0 = baseline(g);
   const tr = trial(g, apply, uid);
   if (tr.error) return { reason: failText(tr.error), total: ev0.total, totalWas: ev0.total, delta: 0 };
   const was = ev0.models.find(x => x.uid === uid);

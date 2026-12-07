@@ -36,6 +36,17 @@ export function ib(name, ic, label, { args, attrs = "", disabled = false, cls = 
     `${icon(ic)}${show ? `<span>${esc(label)}</span>` : ""}</button>`;
 }
 
+/** Any other control: a real button with a class, optional action and raw attributes. inner is HTML. */
+export function ctl(name, inner, { cls = "", args, attrs = "", role = "" } = {}) {
+  return `<button type="button"${role ? ` role="${role}"` : ""} class="${cls}" ${act(name, args)} ${attrs}>${inner}</button>`;
+}
+
+/** The two-line picker button: small label over a bold value (opens a dialog). */
+export function pickBtn(name, label, value, { args, disabled = false, ic = "" } = {}) {
+  return ctl(name, `<small>${esc(label)}</small><b>${esc(value)}${ic ? icon(ic) : ""}</b>`,
+    { cls: "pickbtn fr", args, attrs: `aria-haspopup="dialog"${disabled ? " disabled" : ""}` });
+}
+
 /** Tabs that navigate: [{href, label, current}]. */
 export function tabs(items, { label, cls = "" } = {}) {
   return `<nav class="tabs ${cls}" aria-label="${esc(label || "")}">` + items.map(it =>
@@ -122,7 +133,7 @@ let swipeOn = false;
  * Open a dialog. `body` and `foot` are HTML. Returns the <dialog>; it is
  * removed on close and focus goes back to the opener.
  */
-export function openDialog({ id, title, body, foot = "", cls = "", onClose, opener = document.activeElement, label }) {
+export function openDialog({ id, title, body, foot = "", cls = "", onClose, opener = document.activeElement, label, setup }) {
   document.getElementById(id)?.remove();
   const d = document.createElement("dialog");
   d.id = id;
@@ -145,6 +156,7 @@ export function openDialog({ id, title, body, foot = "", cls = "", onClose, open
     const r = d.getBoundingClientRect();
     if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close("cancel");
   });
+  setup?.(d);   // fill the dialog before it is shown
   d.showModal();
   d.querySelector(`#${id}-t`).focus();
   if (!swipeOn) { swipeOn = true; initSwipe(document); }   // swipe down closes any open dialog

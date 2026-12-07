@@ -16,7 +16,7 @@ import { maladiesOf } from "../../../web/js/builder/ledger.js";
 import { covenantAllows } from "../../../web/js/builder/rules.js";
 import { pickField } from "../../../web/js/i18n.js";
 import { covenantReason, plural } from "../../../web/js/builder/messages.js";
-import { esc, icon, btn, ib, check, field, note, stepper } from "../ui.js";
+import { esc, icon, btn, ib, seg, pickBtn, check, field, note, stepper } from "../ui.js";
 import { t, tn, lang, addWords } from "../words.js";
 import { cat, working, render as rerender } from "../app.js";
 import { gatheringHead } from "./build.js";
@@ -59,14 +59,12 @@ function treasurySection(g, ev) {
     return `<li class="cp-dep">${check("cp-field", t("cpFieldCheck", { name: modelTitle(m) }), on, { args: { uid: m.uid } }).replace(`<span>${esc(t("cpFieldCheck", { name: modelTitle(m) }))}</span>`, `<span>${esc(modelTitle(m))}${sw ? ` <i class="cp-tag">${esc(t("sellsword"))}</i>` : ""}</span>`)}` +
       `<span class="num">${esc(obolsText(e.cost))}</span>${anyDep ? `<span class="num">${esc(sw ? obolsText(dep) : t("free"))}</span>` : ""}</li>`;
   }).join("");
-  const over = ev.fielded > ev.deploymentLimit;
   const fresh = free && !g.campaign.freeRabbleUsed;
   return `<div class="cp-two">
       ${field("cp-treasury", t("cpTreasuryF"), Number(g.treasury) || 0, { type: "text", unit: t("obols"), attrs: 'inputmode="numeric"' })}
       ${field("cp-base", t("cpDeployBase"), base, { type: "text", unit: t("obols"), attrs: 'inputmode="numeric"' })}
     </div>
     ${lm.deployment ? `<p class="muted">${esc(t("cpLairBonus", { n: lm.deployment }))}</p>` : ""}
-    <p class="cp-fielded${over ? " bad" : ""}">${over ? icon("triangle-alert") : ""}<b class="num">${esc(t("cpDeployed", { n: ev.fielded, max: ev.deploymentLimit }))}</b></p>
     ${check("cp-opp", t("oppHigher"), !!g.campaign.opponentHigher)}
     ${free ? `<p class="muted">${esc(t("freeSellsword"))}</p>` : ""}
     <div class="cp-deps${anyDep ? "" : " one"}"><div class="cp-dep head" aria-hidden="true"><span>${esc(t("cpColModel"))}</span><span>${esc(t("cpColCost"))}</span>${anyDep ? `<span>${esc(t("cpColDeploy"))}</span>` : ""}</div>
@@ -167,9 +165,9 @@ function changeForm(opener) {
     v: { uid: first?.uid || "", stat: "hp", amount: 1, note: "" },
     draw: (v) => {
       const m = g.models.find(x => x.uid === v.uid);
-      return `<button type="button" class="pickbtn fr" data-act="cpf-pick" data-key="uid" data-fk="cpf-pick:uid" aria-haspopup="dialog"><small>${esc(t("cpChangeModel"))}</small><b>${esc(m ? modelTitle(m) : t("cpChooseModel"))}${icon("chevron-right")}</b></button>` +
+      return pickBtn("cpf-pick", t("cpChangeModel"), m ? modelTitle(m) : t("cpChooseModel"), { args: { key: "uid" }, ic: "chevron-right" }) +
         `<div class="fld"><span class="lbl">${esc(t("cpChangeStat"))}</span>` +
-        `<div class="seg auto" role="radiogroup" aria-label="${esc(t("cpChangeStat"))}">${STAT_OPTS.map(s => `<button type="button" role="radio" class="fr" aria-checked="${v.stat === s}" data-act="cpf-set" data-key="stat" data-value="${s}" data-fk="cpf-set:stat:${s}"><b>${esc(t(s))}</b></button>`).join("")}</div></div>` +
+        seg("cpf-set", STAT_OPTS.map(s => ({ value: s, label: t(s) })), v.stat, { label: t("cpChangeStat"), args: { key: "stat" }, cls: "auto" }) + `</div>` +
         `<div class="fld"><span class="lbl">${esc(t("cpChangeAmount"))}</span>${stepper("cpf-step", v.amount, { label: t("cpChangeAmount"), min: -9, max: 9, args: { key: "amount", min: -9, max: 9 } })}</div>` +
         field("cpf-text", t("cpChangeWhy"), v.note, { args: { key: "note" }, ph: t("cpChangeWhyPh") });
     },
@@ -204,8 +202,8 @@ function logForm(opener) {
     title: t("cpLogTitle"), okLabel: t("cpLogSave"),
     v: { date: today(), environment: null, mission: null, omen: null, result: "win", obols: "0", notes: "" },
     draw: (v) => `${field("cpf-text", t("cpFieldDate"), v.date, { args: { key: "date" }, type: "date" })}
-      <div class="cp-three">${Object.keys(pickers).map(k => `<button type="button" class="pickbtn fr" data-act="cpf-pick" data-key="${k}" data-fk="cpf-pick:${k}" aria-haspopup="dialog"><small>${esc(t(lab[k]))}</small><b>${esc(v[k] ? iname(v[k]) : t("cpNone"))}</b></button>`).join("")}</div>
-      <div class="fld"><span class="lbl">${esc(t("result"))}</span><div class="seg" data-n="3" role="radiogroup" aria-label="${esc(t("result"))}">${["win", "loss", "draw"].map(r => `<button type="button" role="radio" class="fr" aria-checked="${v.result === r}" data-act="cpf-set" data-key="result" data-value="${r}" data-fk="cpf-set:result:${r}"><b>${esc(t(r))}</b></button>`).join("")}</div></div>
+      <div class="cp-three">${Object.keys(pickers).map(k => pickBtn("cpf-pick", t(lab[k]), v[k] ? iname(v[k]) : t("cpNone"), { args: { key: k } })).join("")}</div>
+      <div class="fld"><span class="lbl">${esc(t("result"))}</span>${seg("cpf-set", ["win", "loss", "draw"].map(r => ({ value: r, label: t(r) })), v.result, { label: t("result"), args: { key: "result" } })}</div>
       ${field("cpf-text", t("cpFieldObols"), v.obols, { args: { key: "obols" }, unit: t("obols"), attrs: 'inputmode="numeric"' })}
       ${field("cpf-text", t("cpFieldNotes"), v.notes, { args: { key: "notes" } })}${deployNote(working())}`,
     valid: () => true,

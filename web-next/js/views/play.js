@@ -14,7 +14,7 @@ import { keyword, label, itemName } from "../../../web/js/builder/messages.js";
 import { openKey } from "../../../web/js/builder/rulehelp.js";
 import * as P from "../../../web/js/builder/play.js";
 import { loadPlay, playAction, slotsOf, keepAwake, canUndoPlay, undoPlay, RABBLE } from "../../../web/js/builder-play.js";
-import { esc, icon, btn, ib, check, stepper, note, stats, confirmBox, toast } from "../ui.js";
+import { esc, icon, btn, ctl, ib, check, stepper, note, stats, confirmBox, toast } from "../ui.js";
 import { t, tn, addWords, lang } from "../words.js";
 import { S, cat, render as rerender, working, ctx, undo as undoGathering } from "../app.js";
 import { gatheringHead, lines } from "./build.js";
@@ -100,8 +100,8 @@ function rulesBlock(m) {
   return `<div class="pl-gear"><ul class="pl-chips">` + chips.map(c => {
     if (!c.lines.length) return `<li><span class="pl-chip plain">${esc(c.name)}</span></li>`;
     const on = openRules.has(c.rk);
-    return `<li><button type="button" class="pl-chip fr" data-act="pl-rule" data-rk="${esc(c.rk)}" data-fk="pl-rule:${esc(c.rk)}" aria-expanded="${on}" ` +
-      `aria-label="${esc(t(on ? "plHideRule" : "plShowRule", { name: c.name }))}"><span>${esc(c.name)}</span>${icon(on ? "chevron-up" : "chevron-down")}</button></li>`;
+    return `<li>${ctl("pl-rule", `<span>${esc(c.name)}</span>${icon(on ? "chevron-up" : "chevron-down")}`, { cls: "pl-chip fr", args: { rk: c.rk },
+      attrs: `aria-expanded="${on}" aria-label="${esc(t(on ? "plHideRule" : "plShowRule", { name: c.name }))}"` })}</li>`;
   }).join("") + `</ul>` +
     open.map(c => `<div class="pl-rule"><b>${esc(c.name)}</b>${c.lines.map(x => `<p>${esc(x)}</p>`).join("")}</div>`).join("") + `</div>`;
 }
@@ -160,7 +160,7 @@ export function render(c) {
       (loose ? note(t("plManaLoose")) : "") + `</div>` : ""}
     ${hasRabble ? `<p class="pl-sub">${esc(t("plRabble"))}</p>` : ""}
     <ul class="pl-list">${cardsOf(c, table, s)}</ul>
-    ${reserve.length ? `<div class="pl-res"><button type="button" class="pl-fold fr" data-act="pl-reserve" data-fk="pl-reserve" aria-expanded="${reserveOpen}">${icon(reserveOpen ? "chevron-up" : "chevron-down")}<span>${esc(t("plReserveHead", { n: reserve.length }))}</span></button>` +
+    ${reserve.length ? `<div class="pl-res">${ctl("pl-reserve", `${icon(reserveOpen ? "chevron-up" : "chevron-down")}<span>${esc(t("plReserveHead", { n: reserve.length }))}</span>`, { cls: "pl-fold fr", attrs: `aria-expanded="${reserveOpen}"` })}` +
       (reserveOpen ? `<p class="pl-sub">${esc(t("plReserveNote"))}</p><ul class="pl-list">${cardsOf(c, reserve, s)}</ul>` : "") + `</div>` : ""}
   </section>`;
 }

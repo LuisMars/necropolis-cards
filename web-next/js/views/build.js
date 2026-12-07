@@ -16,10 +16,10 @@ import { store } from "../../../web/js/gatherings.js";
 import { clearUndo } from "../../../web/js/builder/undo.js";
 import { SAMPLE_JSON } from "../../../web/js/sample.js";
 import { fromAppJson } from "../../../web/js/builder/appjson.js";
-import { esc, icon, btn, ib, tabs, seg, stepper, field, note, stats, statLabel, statValue, openDialog, confirmBox, toast, openMenu } from "../ui.js";
+import { esc, icon, btn, ib, tabs, seg, ctl, pickBtn, stepper, field, note, stats, statLabel, statValue, openDialog, confirmBox, toast, openMenu } from "../ui.js";
 import { t, tn, lang } from "../words.js";
 import { S, cat, commit, render as rerender, go, working, undo, failText } from "../app.js";
-import { addModel, setCovenant, changeProfile, removeItem, pickerAdd, findModel, isLeaderKey, trial, GEAR, improvised } from "../edits.js";
+import { addModel, setCovenant, changeProfile, removeItem, pickerAdd, findModel, isLeaderKey, trial, baseline, GEAR, improvised } from "../edits.js";
 import { openPicker } from "./picker.js";
 
 const L = (k) => label(k, lang());
@@ -85,7 +85,7 @@ export function gatheringHead(c) {
   const { g, ev } = c;
   const bits = [g.covenant ? iname(g.covenant) : t("noCovenant")];
   if (g.lair?.name) bits.push(g.lair.name);
-  bits.push(campaignStarted(g) ? t("treasuryN", { n: g.treasury ?? 0 }) : t("budgetN", { n: ev.budget ?? ev.deploymentLimit }));
+  if (!campaignStarted(g)) bits.push(t("budgetN", { n: ev.budget ?? ev.deploymentLimit }));
   return `<header class="ghead">
     <h1 class="gname">${esc(g.name || t("unnamed"))}</h1>
     <p class="gsum">${bits.map(esc).join(" · ")}</p>
@@ -105,11 +105,9 @@ function sub(m, e) {
 
 function foldRow(m, e) {
   const n = e.warnings.length;
-  return `<button type="button" class="fold" data-act="fold" data-uid="${esc(m.uid)}" data-fk="fold:${esc(m.uid)}" aria-expanded="false" aria-label="${esc(t("expand", { model: modelName(m) }))}">
-    <span class="nm"><b>${esc(modelName(m))}</b>${sub(m, e) ? `<i>${esc(sub(m, e))}</i>` : ""}${n ? `<span class="bad">${icon("triangle-alert")}${n}</span><span class="vh">${esc(tn("problemsN", n))}</span>` : ""}</span>
+  return ctl("fold", `<span class="nm"><b>${esc(modelName(m))}</b>${sub(m, e) ? `<i>${esc(sub(m, e))}</i>` : ""}${n ? `<span class="bad">${icon("triangle-alert")}${n}</span><span class="vh">${esc(tn("problemsN", n))}</span>` : ""}</span>
     ${stats(e.stats)}
-    <span class="cost"><b class="num">${e.cost}</b><small>${esc(t("obols"))}</small></span>
-  </button>`;
+    <span class="cost"><b class="num">${e.cost}</b><small>${esc(t("obols"))}</small></span>`, { cls: "fold", args: { uid: m.uid }, attrs: `aria-expanded="false" aria-label="${esc(t("expand", { model: modelName(m) }))}"` });
 }
 
 /* ---- the open card -------------------------------------------------------- */
@@ -187,8 +185,7 @@ function card(g, m, e) {
     <div class="mcard-body">
       <div class="mcard-id">
         <div class="mcard-pick">
-          <button type="button" class="pickbtn fr" data-act="m-type" data-uid="${esc(uid)}" data-fk="m-type:${esc(uid)}" aria-haspopup="dialog"${e.isSellsword ? " disabled" : ""}>
-            <small>${esc(t("typeLabel"))}</small><b>${esc(iname(m.profile))}${icon("chevron-right")}</b></button>
+          ${pickBtn("m-type", t("typeLabel"), iname(m.profile), { args: { uid }, disabled: e.isSellsword, ic: "chevron-right" })}
           ${keywordControl(g, m, e).includes("seg") ? "" : keywordControl(g, m, e)}
         </div>
         ${keywordControl(g, m, e).includes("seg") ? keywordControl(g, m, e) : ""}
@@ -270,7 +267,7 @@ const metaOf = (k) => {
 
 /** Preview for any change: totals, the model's stats before/after, problems. */
 function previewOf(g, uid, apply) {
-  const ev0 = evaluate(g, cat());
+  const ev0 = baseline(g);
   const tr = trial(g, apply, uid);
   if (tr.error) return { reason: failText(tr.error), total: ev0.total, totalWas: ev0.total, delta: 0 };
   const was = ev0.models.find(x => x.uid === uid);

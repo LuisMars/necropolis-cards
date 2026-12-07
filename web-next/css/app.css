@@ -490,7 +490,6 @@ html[lang="es"] .fold .stats > span { padding: 0 1px; }
 .cp-sub { font: 700 var(--fs-m)/1.2 var(--f-sc); color: var(--ink-2); border-bottom: 1px solid var(--hair); padding-bottom: 2px; margin-top: var(--s2); }
 .cp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s3); }
 .cp-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--s2); }
-.cp-fielded { display: flex; align-items: center; gap: var(--s2); }
 .cp-deps ul { display: grid; }
 .cp-dep { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 5.5rem; gap: var(--s2); align-items: center; border-top: 1px solid var(--hair); }
 .cp-deps.one .cp-dep { grid-template-columns: minmax(0, 1fr) 5rem; }

@@ -42,7 +42,6 @@ const W = {
   nameLabel:      ["Name", "Nombre"],
   namePh:         ["Name your gathering", "Pon nombre a tu Séquito"],
   noCovenant:     ["No covenant", "Sin pacto"],
-  treasuryN:      ["treasury {n} obols", "tesorería {n} óbolos"],
   addModelBtn:    ["Add a model", "Añadir una miniatura"],
   addLeaderBtn:   ["Add your leader", "Añadir tu líder"],
   addTo:          ["Add {what} to {model}", "Añadir {what} a {model}"],

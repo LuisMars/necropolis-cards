@@ -6,7 +6,7 @@
 import { state } from "../../../web/js/state.js";
 import { campaignStarted } from "../../../web/js/builder/rules.js";
 import { describe, itemName } from "../../../web/js/builder/messages.js";
-import { esc, icon, ib, btn } from "../ui.js";
+import { esc, icon, ib, btn, ctl } from "../ui.js";
 import { t, tn, lang } from "../words.js";
 import { undoable, screens, cat } from "../app.js";
 
@@ -27,7 +27,7 @@ export function totals(c) {
       ? `<div class="tot"><b class="num">${g.treasury ?? 0}<span class="vh"> ${esc(t("obols"))}</span></b><small>${esc(t("treasuryUnit"))}</small></div>`
       : ""}<div class="tot${camp ? " wide-only" : ""}"><b class="num">${g.models.length}</b><small>${esc(tn("modelsN", g.models.length).replace(/^\d+\s*/, ""))}</small></div>` +
     (n
-      ? `<button type="button" class="probs-btn bad" data-act="probs" data-fk="probs" aria-expanded="${c.S.probs}" aria-controls="probs">${icon("triangle-alert")}<span class="tot"><b class="num">${n}</b><span class="lbl">${esc(tn("problemsN", n).replace(/^\d+\s*/, ""))}</span></span></button>`
+      ? ctl("probs", `${icon("triangle-alert")}<span class="tot"><b class="num">${n}</b><span class="lbl">${esc(tn("problemsN", n).replace(/^\d+\s*/, ""))}</span></span>`, { cls: "probs-btn bad", attrs: `aria-expanded="${c.S.probs}" aria-controls="probs"` })
       : `<span class="probs-btn ok">${icon("circle-check")}<span class="lbl">${esc(t("valid"))}</span></span>`);
 }
 

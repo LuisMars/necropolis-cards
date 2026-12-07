@@ -12,7 +12,7 @@ import {
 } from "../../../web/js/builder/campaign.js";
 import { savePlay } from "../../../web/js/builder-play.js";
 import { afterBattle } from "../../../web/js/builder/play.js";
-import { esc, icon, btn, seg, check, field, note, openDialog, confirmBox, toast } from "../ui.js";
+import { esc, icon, btn, seg, ctl, pickBtn, check, field, note, openDialog, confirmBox, toast } from "../ui.js";
 import { t, tn, lang, addWords } from "../words.js";
 import { cat, working, render } from "../app.js";
 import { openPicker } from "./picker.js";
@@ -88,8 +88,8 @@ function applied(g, a, step) {
 
 /* ---- step bodies -------------------------------------------------------------- */
 
-function pickBtn(act, label, value, args) {
-  return `<button type="button" class="pickbtn fr" data-act="${act}" data-fk="${act}:${args.part}" data-part="${args.part}" aria-haspopup="dialog"><small>${esc(label)}</small><b>${esc(value || t("cpNone"))}</b></button>`;
+function wzPick(act, label, value, args) {
+  return pickBtn(act, label, value || t("cpNone"), { args });
 }
 
 function battleStep(g, a) {
@@ -98,9 +98,9 @@ function battleStep(g, a) {
   return `<div class="stack">
     ${field("wz-date", t("cpFieldDate"), b.date || "", { type: "date" })}
     <div class="cp-three">
-      ${pickBtn("wz-pick", t("wzEnv"), b.environment ? iname(b.environment) : "", { part: "environments" })}
-      ${pickBtn("wz-pick", t("wzMission"), b.mission ? iname(b.mission) : "", { part: "missions" })}
-      ${pickBtn("wz-pick", t("wzOmen"), b.omen ? iname(b.omen) : "", { part: "dread-omens" })}
+      ${wzPick("wz-pick", t("wzEnv"), b.environment ? iname(b.environment) : "", { part: "environments" })}
+      ${wzPick("wz-pick", t("wzMission"), b.mission ? iname(b.mission) : "", { part: "missions" })}
+      ${wzPick("wz-pick", t("wzOmen"), b.omen ? iname(b.omen) : "", { part: "dread-omens" })}
     </div>
     <div class="fld"><span class="lbl">${esc(t("wzResult"))}</span>${seg("wz-result", res, b.result, { label: t("wzResult") })}</div>
     ${check("wz-shattered", t("leaderShattered"), !!b.leaderShattered)}
@@ -189,8 +189,8 @@ function draw(g) {
   const step = stepOf(a);
   const ss = steps();
   const crumbs = `<ol class="cp-steps" aria-label="${esc(t("wzSteps"))}">` + [0, 1, 2, 3, 4, 5].map(n =>
-    `<li><button type="button" class="fr${step === n ? " now" : n < step ? " past" : ""}" data-act="wz-goto" data-n="${n}" data-fk="wz-goto:${n}"${step === n ? ' aria-current="step"' : ""}` +
-    ` aria-label="${esc(t("wzGoto", { n: n + 1, name: stepName(n, ss) }))}">${n + 1}</button></li>`).join("") + `</ol>`;
+    `<li>${ctl("wz-goto", String(n + 1), { cls: "fr" + (step === n ? " now" : n < step ? " past" : ""), args: { n },
+      attrs: `${step === n ? 'aria-current="step" ' : ""}aria-label="${esc(t("wzGoto", { n: n + 1, name: stepName(n, ss) }))}"` })}</li>`).join("") + `</ol>`;
   const body = `<p class="cp-stepline" role="status" aria-live="polite">${esc(t("wzStepOf", { n: step + 1, name: stepName(step, ss) }))}</p>` +
     `<p class="muted">${esc(Number(a.obols) ? t("wzTreasuryNow", { n: Number(g.treasury) || 0, add: Number(a.obols) }) : t("wzTreasuryNone", { n: Number(g.treasury) || 0 }))}</p>` + crumbs +
     `<div class="cp-step">${BODIES[step](g, a)}</div>`;

@@ -17,7 +17,7 @@
  *               (weapons, armour, spells…); the picker then offers Pin and "Compare (n)"
  */
 import { foldText } from "../../../web/js/util.js";
-import { esc, icon, ib, btn, openDialog, stats, note, toast } from "../ui.js";
+import { esc, icon, ib, btn, ctl, seg, openDialog, stats, note, toast } from "../ui.js";
 import { t, lang } from "../words.js";
 import { togglePin, compareTable } from "../../../web/js/builder/compare.js";
 import { pickField } from "../../../web/js/i18n.js";
@@ -25,12 +25,31 @@ import { state } from "../../../web/js/state.js";
 
 let P = null;   // the open picker: { spec, q, kind, sel, fx: Map, pins: [], view: "list" | "compare" }
 
-const coll = () => new Intl.Collator(lang(), { sensitivity: "base" });
+const colls = {};
+const coll = () => colls[lang()] ||= new Intl.Collator(lang(), { sensitivity: "base" });
+setTimeout(coll, 300);   // loading the collation data takes a while; do it before the first picker opens
 const signed = (d) => d > 0 ? t("plusObols", { n: d }) : d < 0 ? t("minusObols", { n: -d }) : t("noCost");
 
 function fxOf(value) {
   if (!P.fx.has(value)) P.fx.set(value, P.spec.preview ? P.spec.preview(value) : null);
   return P.fx.get(value);
+}
+
+/** Try every row's change a few at a time after the first paint, then redraw if any row would break. */
+function warm(d) {
+  const todo = P.spec.rows.filter(r => !r.blocked && !P.fx.has(r.value));
+  const step = () => {
+    if (!P || !d.isConnected) return;
+    for (const r of todo.splice(0, 6)) fxOf(r.value);
+    if (todo.length) { setTimeout(step); return; }
+    P.warm = true;
+    if (P.spec.rows.some(r => !r.blocked && fxOf(r.value)?.reason)) {
+      const had = d.querySelector(".opt:focus")?.dataset.pk;
+      drawList(d);
+      if (had) [...d.querySelectorAll(".opt")].find(o => o.dataset.pk === had)?.focus();
+    }
+  };
+  if (P.spec.preview) setTimeout(step, 120); else P.warm = true;
 }
 
 function visibleRows() {
@@ -44,17 +63,18 @@ function visibleRows() {
 
 function rowHtml(r, why, brk = !!why) {
   const id = `pk-${btoa(unescape(encodeURIComponent(r.value))).replace(/[^\w]/g, "")}`;
-  return `<button type="button" role="option" class="opt${brk ? " brk" : ""}" id="${id}" data-pk="${esc(r.value)}" aria-selected="${P.sel === r.value}"${why ? ` aria-describedby="${id}-w"` : ""}>` +
-    `<span class="on">${esc(r.name)}${P.pins.includes(r.value) ? `<span class="cur pinned">${icon("pin")}${esc(t("pinned"))}</span>` : ""}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
+  return ctl("", `<span class="on">${esc(r.name)}${P.pins.includes(r.value) ? `<span class="cur pinned">${icon("pin")}${esc(t("pinned"))}</span>` : ""}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
     `<span class="oc num">${esc(r.costText ?? "")}</span>` +
     (r.meta ? `<span class="om">${esc(r.meta)}</span>` : "") +
     (r.rules ? `<span class="or">${esc(r.rules)}</span>` : "") +
-    (why ? `<span class="ow" id="${id}-w">${icon("triangle-alert")}<span>${esc(why)}</span></span>` : "") + `</button>`;
+    (why ? `<span class="ow" id="${id}-w">${icon("triangle-alert")}<span>${esc(why)}</span></span>` : ""),
+    { role: "option", cls: "opt" + (brk ? " brk" : ""), attrs: `id="${id}" data-pk="${esc(r.value)}" aria-selected="${P.sel === r.value}"${why ? ` aria-describedby="${id}-w"` : ""}` });
 }
 
 function drawList(d) {
   const rows = visibleRows();
-  const why = new Map(rows.map(r => [r.value, r.blocked || fxOf(r.value)?.reason || ""]));
+  // Until warm() has tried every row, only rows already tried can be marked as breaking.
+  const why = new Map(rows.map(r => [r.value, r.blocked || (P.warm || P.fx.has(r.value) ? fxOf(r.value)?.reason : "") || ""]));
   const breaking = rows.filter(r => why.get(r.value));
   const reasons = new Set(breaking.map(r => why.get(r.value)));
   const shared = breaking.length > 1 && reasons.size === 1 && breaking.length === rows.length ? [...reasons][0] : "";
@@ -103,7 +123,7 @@ function drawPreview(d) {
   const on = P.pins.includes(r.value);
   box.innerHTML = `<div class="pk-prev-in" aria-live="polite">${body}</div>` +
     `<div class="pk-bar">${btn("pk-ok", label, { kind: "primary", disabled: !!r.blocked || r.current })}` +
-    (pinnable ? `<button type="button" class="btn line fr" data-pk-pin="${esc(r.value)}" aria-pressed="${on}">${icon("pin")}<span>${esc(on ? t("unpin") : t("pinHere"))}</span></button>` : "") + `</div>`;
+    (pinnable ? ctl("", `${icon("pin")}<span>${esc(on ? t("unpin") : t("pinHere"))}</span>`, { cls: "btn line fr", attrs: `data-pk-pin="${esc(r.value)}" aria-pressed="${on}"` }) : "") + `</div>`;
 }
 
 /** The "Compare (n)" button in the tools row: only with two or more pinned. */
@@ -148,13 +168,9 @@ function confirmValue(d, v) {
 
 export function openPicker(spec, opener) {
   P = { spec, q: "", kind: null, sel: spec.rows.find(r => r.current)?.value ?? null, fx: new Map(), pins: [], view: "list" };
-  const kinds = spec.kinds?.length > 1 ? `<div class="seg auto" role="radiogroup" aria-label="${esc(t("kind"))}">` +
-    [{ value: "", label: t("all") }, ...spec.kinds].map(k => `<button type="button" role="radio" class="fr" data-kind="${esc(k.value)}" aria-checked="${!k.value}"><b>${esc(k.label)}</b></button>`).join("") + `</div>` : "";
-  const d = openDialog({
-    id: "picker", title: spec.title, cls: "wide picker", opener,
-    body: "",
-    onClose: () => { P = null; },
-  });
+  const kinds = spec.kinds?.length > 1 ? seg("pk-kind", [{ value: "", label: t("all") }, ...spec.kinds], "", { label: t("kind"), cls: "auto" }) : "";
+  // Built before the dialog is shown, so the page lays out once.
+  const build = (d) => {
   // The picker lays out its own body: tools, list and preview side by side.
   d.querySelector(".dlg-body").outerHTML = `<div class="pk-tools">
       <div class="fld search"><label class="vh" for="pk-q">${esc(t("searchPh"))}</label><span class="box fr">${icon("search")}<input id="pk-q" type="search" placeholder="${esc(t("searchPh"))}" autocomplete="off"></span></div>
@@ -183,8 +199,8 @@ export function openPicker(spec, opener) {
     if (act?.act === "pk-use") { confirmValue(d, act.v); return; }
     const o = e.target.closest(".opt");
     if (o) { P.sel = o.dataset.pk; d.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-selected", String(x === o))); drawPreview(d); return; }
-    const k = e.target.closest("[data-kind]");
-    if (k) { P.kind = k.dataset.kind || null; d.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-checked", String(x === k))); drawList(d); return; }
+    const k = e.target.closest('[data-act="pk-kind"]');
+    if (k) { P.kind = k.dataset.value || null; d.querySelectorAll('[data-act="pk-kind"]').forEach(x => x.setAttribute("aria-checked", String(x === k))); drawList(d); return; }
     if (e.target.closest('[data-act="pk-ok"]')) {
       confirmValue(d, P.sel);
     }
@@ -200,5 +216,8 @@ export function openPicker(spec, opener) {
   });
   drawList(d);
   if (spec.compare) drawCmpButton(d);
+  };
+  const d = openDialog({ id: "picker", title: spec.title, cls: "wide picker", opener, body: "", setup: build, onClose: () => { P = null; } });
+  warm(d);
   return d;
 }
