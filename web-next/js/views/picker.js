@@ -37,9 +37,9 @@ function visibleRows() {
   return names.length ? names : rows.filter(r => by(r, `${r.rules} ${r.meta || ""}`));
 }
 
-function rowHtml(r, why) {
+function rowHtml(r, why, brk = !!why) {
   const id = `pk-${btoa(unescape(encodeURIComponent(r.value))).replace(/[^\w]/g, "")}`;
-  return `<button type="button" role="option" class="opt${why ? " brk" : ""}" id="${id}" data-pk="${esc(r.value)}" aria-selected="${P.sel === r.value}"${why ? ` aria-describedby="${id}-w"` : ""}>` +
+  return `<button type="button" role="option" class="opt${brk ? " brk" : ""}" id="${id}" data-pk="${esc(r.value)}" aria-selected="${P.sel === r.value}"${why ? ` aria-describedby="${id}-w"` : ""}>` +
     `<span class="on">${esc(r.name)}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
     `<span class="oc num">${esc(r.costText ?? "")}</span>` +
     (r.meta ? `<span class="om">${esc(r.meta)}</span>` : "") +
@@ -68,10 +68,10 @@ function drawList(d) {
     html += `<p class="pk-grp bad">${esc(t("wouldBreak"))}</p>`;
     const by = new Map();
     for (const r of breaking.sort(sort)) { const w = why.get(r.value); if (!by.has(w)) by.set(w, []); by.get(w).push(r); }
-    for (const [w, rs] of by) html += rs.length > 2
-      ? note(w, "prob").replace('class="note', 'class="pk-shared note') + rs.map(r => rowHtml(r, "")).join("")
+    for (const [w, rs] of by) html += rs.length > 1
+      ? note(w, "prob").replace('class="note', 'class="pk-shared note') + rs.map(r => rowHtml(r, "", true)).join("")
       : rs.map(r => rowHtml(r, w)).join("");
-  } else if (shared) html += breaking.sort(sort).map(r => rowHtml(r, "")).join("");
+  } else if (shared) html += breaking.sort(sort).map(r => rowHtml(r, "", true)).join("");
   const list = d.querySelector(".pk-list");
   list.innerHTML = html || `<p class="muted">${esc(t("pickerNone"))}</p>`;
   d.querySelector(".pk-count").textContent = t("countOf", { n: rows.length, total: P.spec.rows.length });
