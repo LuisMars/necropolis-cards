@@ -295,30 +295,38 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
 .dir-c .k{--page:#ebedee;--plaque:#fafbfb;--ink:#191c1e;--muted:#4a5155;--soft:#9da5a9;--danger:#9a1c1c;--b:1.5px;--c:10px}
 /* cut-corner plaques: the element stays square (so focus rings show);
    ::before is the ink line, ::after the plaque face, both clipped. */
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count){position:relative;isolation:isolate}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count)::before,
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count)::after{
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div){position:relative;isolation:isolate}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::before,
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::after{
   content:"";position:absolute;z-index:-1;pointer-events:none;
   clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count)::before{inset:0;background:var(--line,var(--ink))}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count){--c0:var(--c)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::before{inset:0;background:var(--line,var(--ink))}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div){--c0:var(--c)}
 .dir-c :is(.k-btn,.k-inp){--c:8px}
-.dir-c :is(.k-chip,.k-count){--c:6px;--line:var(--soft)}
+.dir-c :is(.k-chip,.k-count){--c:5px;--line:var(--soft)}
+.dir-c .k-count{--c:4px;padding:0 8px}
 .dir-c .k-chip.strong{--line:var(--ink)}
-.dir-c .k-count{padding:0 6px;line-height:24px}
+.dir-c .k-count{line-height:24px}
 .dir-c .k-bar{justify-content:center;border-bottom:var(--b) solid var(--ink);flex-wrap:wrap}
 .dir-c .k-mark{order:-1}
 .dir-c .k-tabs1{align-self:flex-end}
 /* headstone tabs: the open tab is an arch standing on the rule */
-.dir-c .k-tab1{border:var(--b) solid transparent;border-bottom:0;border-radius:26px 26px 0 0;margin-bottom:calc(-1 * var(--b));padding:0 20px;color:var(--muted)}
-.dir-c .k-tab1[aria-current]{border-color:var(--ink);background:var(--page);color:var(--ink)}
+.dir-c .k-tab1{position:relative;isolation:isolate;padding:0 20px;color:var(--muted);--t:10px}
+.dir-c .k-tab1[aria-current]{color:var(--ink)}
+/* the open tab: a cut-corner label standing on the rule, open at the bottom */
+.dir-c .k-tab1[aria-current]::before,.dir-c .k-tab1[aria-current]::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.dir-c .k-tab1[aria-current]::before{inset:0 0 calc(-1 * var(--b)) 0;background:var(--ink);
+  clip-path:polygon(var(--t) 0,calc(100% - var(--t)) 0,100% var(--t),100% 100%,0 100%,0 var(--t))}
+.dir-c .k-tab1[aria-current]::after{--ti:calc(var(--t) - var(--b) * .586);inset:var(--b) var(--b) calc(-1 * var(--b)) var(--b);background:var(--page);
+  clip-path:polygon(var(--ti) 0,calc(100% - var(--ti)) 0,100% var(--ti),100% 100%,0 100%,0 var(--ti))}
 .dir-c .k-sub-bar{display:flex;justify-content:center;border-bottom:1px solid var(--soft)}
 .dir-c .k-tab2{position:relative;color:var(--muted);padding-top:8px}
 .dir-c .k-tab2[aria-current]{color:var(--ink)}
-.dir-c .k-tab2[aria-current]::before{content:"";position:absolute;left:6px;right:6px;top:5px;height:9px;border:var(--b) solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0}
+.dir-c .k-tab2[aria-current]{font-weight:700}
+.dir-c .k-tab2[aria-current]::before{content:"";position:absolute;left:10px;right:10px;top:5px;border-top:var(--b) solid var(--ink)}
 @media (hover:hover){
-  .dir-c .k-tab1:not([aria-current]):hover{border-color:var(--soft)}
+  .dir-c .k-tab1:not([aria-current]):hover{color:var(--ink)}
   .dir-c .k-tab2:not([aria-current]):hover{color:var(--ink)}
 }
 .dir-c .k-card,.dir-c .k-dialog{text-align:center;--c:14px}
@@ -331,9 +339,9 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
 .dir-c .k-name{display:flex;align-items:center;justify-content:center;gap:14px}
 .dir-c .k-name::before,.dir-c .k-name::after{content:"";width:28px;border-top:var(--b) solid var(--ink)}
 .dir-c .k-type{font-style:normal;font-family:var(--caps)}
-/* stat niches: each value under its own small arch */
-.dir-c .k-stats{gap:6px;border-bottom:var(--b) solid var(--ink)}
-.dir-c .k-stats div{border:1px solid var(--soft);border-bottom:0;border-radius:50% 50% 0 0 / 22px 22px 0 0;padding:14px 2px 8px}
+/* stat cells: small cut-corner labels in a row */
+.dir-c .k-stats{gap:6px}
+.dir-c .k-stats > div{--c:6px;--line:var(--soft);padding:8px 2px}
 .dir-c .k-sec-h{justify-content:center;gap:14px}
 .dir-c .k-sec-h::before,.dir-c .k-sec-h::after{content:"";width:40px;border-top:1px solid var(--soft)}
 .dir-c .k-table{text-align:left}
@@ -444,7 +452,7 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
   <div class="dir-head">
     <div>
       <h2>C. Epitaph</h2>
-      <p class="idea">Cut-corner plaques like the brass labels on a crypt door, centred inscriptions, stats set in small arched niches and the open tab shaped like a headstone. One weight of line on cool stone grey; different from any dashboard without a single shadow.</p>
+      <p class="idea">Cut-corner plaques like the brass labels on a crypt door, centred inscriptions, stats in a row of small cut-corner labels and the open tab a cut-corner label standing on the rule. One weight of line on cool stone grey, no curves anywhere, no shadows.</p>
     </div>
     <ul class="swatches">
       <li><i style="background:#ebedee"></i>Stone #ebedee</li>
@@ -462,9 +470,9 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
       <div class="frame phone" data-kit></div>
       <ul class="rules">
         <li><b>Lines</b>1.5 px ink for anything you can press or edit, 1 px soft grey for structure.</li>
-        <li><b>Corners</b>Cut at 45°: 14 px on cards, 8 px on buttons and inputs, 6 px on chips.</li>
+        <li><b>Corners</b>Cut at 45°: 14 px on cards, 8 px on buttons and inputs, 6 px on chips and stat cells. Nothing is rounded.</li>
         <li><b>Type</b>Names centred between two short rules, like an inscription.</li>
-        <li><b>Selected</b>Top tabs: a headstone arch. Sub tabs: a small arch over the word.</li>
+        <li><b>Selected</b>Top tabs: a cut-corner label on the rule. Sub tabs: a short ink rule over the bold word.</li>
         <li><b>Hover and focus</b>The plaque's line thickens to 2.5 px; focus also adds a ring.</li>
         <li><b>Filled</b>Only Save changes.</li>
       </ul>
