@@ -244,6 +244,7 @@ test("locked items show a lock and a reason", async () => {
   const page = await open(browser, srv.base);
   await sample(page);
   await page.click(".fold >> nth=0");
+  await page.click('[data-act="lfold"][data-list="traits"]');
   const n = await page.locator(".chip-lock").count();
   if (n) assert.match(await page.locator(".chip-lock").first().textContent(), /Locked:/);
   await page.context().close();
@@ -260,6 +261,7 @@ test("campaign: header shows treasury; removing a trait asks first, naming it; l
   assert.match(hdr, /treasury/i);
   assert.match(hdr, /deployed/);
   await page.click(".fold >> nth=0");
+  await page.click('[data-act="lfold"][data-list="traits"]');
   const del = page.locator('[data-act="m-del"][data-list="traits"]').first();
   const n = await del.count();
   if (n) {
@@ -272,5 +274,70 @@ test("campaign: header shows treasury; removing a trait asks first, naming it; l
     assert.ok(await page.locator('[data-act="m-del"][data-list="traits"]').count() >= n, "cancel keeps the trait");
   }
   assert.match(await page.locator(".chip-lock").first().textContent(), /Locked:/);
+  await page.context().close();
+});
+
+/* ---- fix round (panel): one primary, 44 px, picker scroll + signed costs, folded lists ---- */
+
+for (const lang of ["en", "es"]) test(`one filled primary on Build, the open model and the picker; 44 px on a phone (${lang})`, async () => {
+  const page = await open(browser, srv.base, { width: 390, lang });
+  await sample(page);
+  const vis = (sel) => page.locator(sel).evaluateAll(els => els.filter(e => e.offsetParent).length);
+  assert.equal(await vis(".btn.primary"), 1, "build");
+  assert.equal(await page.locator(".btn.primary:visible").first().getAttribute("data-act"), "add-model");
+  await page.click(".fold >> nth=0");
+  assert.equal(await vis(".btn.primary"), 1, "open model");
+  assert.deepEqual(await smallTargets(page), [], "open model targets");
+  await page.click('[data-act="lfold"][data-list="traits"]');
+  assert.deepEqual(await smallTargets(page), [], "opened list targets");
+  await page.click('[data-act="add-model"]');
+  await page.waitForSelector("#picker .opt");
+  assert.equal(await page.locator("#picker .btn.primary:visible").count(), 1, "picker");
+  assert.deepEqual((await smallTargets(page)).filter(s => !/INPUT/.test(s)), [], "picker targets");
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("open card: lists fold (Weapons, Armour open), gap round the card", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  const st = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".lfold")].map(b => [b.dataset.list, b.getAttribute("aria-expanded")])));
+  assert.equal(st.traits, "false"); assert.equal(st.spells, "false"); assert.equal(st.equipment, "false");
+  assert.equal(st.weapons, "true"); assert.equal(st.armour, "true");
+  const h = await page.evaluate(() => document.querySelector(".mcard").getBoundingClientRect().height);
+  assert.ok(h < 1300, `open card ${h}px`);
+  await page.click('[data-act="lfold"][data-list="traits"]');
+  assert.equal(await page.locator('[data-act="lfold"][data-list="traits"]').getAttribute("aria-expanded"), "true");
+  const gap = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector(".models > li.open")); return [parseFloat(cs.marginTop), parseFloat(cs.marginBottom)]; });
+  assert.ok(gap[0] >= 16 && gap[1] >= 16, `gap ${gap}`);
+  await page.context().close();
+});
+
+test("picker (phone): last row scrolls clear of the preview; rows show their signed cost", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click(".fold >> nth=1");
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  await page.waitForSelector("#picker .opt");
+  await page.waitForFunction(() => document.querySelectorAll("#picker .opt .od").length >= 5, null, { timeout: 8000 });
+  assert.match(await page.locator("#picker .opt .od").first().textContent(), /obols|no change/);
+  await page.evaluate(() => { const l = document.querySelector(".pk-list"); l.scrollTop = l.scrollHeight; });
+  const clear = await page.evaluate(() => {
+    const last = [...document.querySelectorAll(".pk-list .opt")].pop().getBoundingClientRect();
+    return last.bottom <= document.querySelector(".pk-prev").getBoundingClientRect().top + 1;
+  });
+  assert.ok(clear, "last row clear of the preview");
+  await page.context().close();
+});
+
+test("picker (wide): the backdrop covers the header", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await page.click(".fold >> nth=1");
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  await page.waitForSelector("#picker .opt");
+  const top = await page.evaluate(() => { const r = document.getElementById("hdr").getBoundingClientRect(); return document.elementFromPoint(r.left + 50, r.top + 20)?.nodeName; });
+  assert.equal(top, "DIALOG");
   await page.context().close();
 });

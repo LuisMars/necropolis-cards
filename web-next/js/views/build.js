@@ -134,19 +134,38 @@ function chips(g, m, list) {
 
 const ADD = { traits: ["addTraitBtn", "wTrait"], spells: ["addSpellBtn", "wSpell"], weapons: ["addWeaponBtn", "wWeapon"], armour: ["addArmourBtn", "wArmour"], equipment: ["addEquipBtn", "wEquipment"] };
 
+/** Lists start folded in the open card (Weapons and Armour start open); a list with a problem starts open. */
+const LIST_OPEN = { weapons: true, armour: true };
+function listOpen(m, list, nprob) {
+  const key = `${m.uid}:${list}`;
+  const f = (S.lf ||= new Map());
+  return f.has(key) ? f.get(key) : (LIST_OPEN[list] || nprob > 0);
+}
+/** The list heading is the fold button: name, count, problems, chevron. */
+function lstHead(m, list, title, count, nprob, open) {
+  return `<h3>${ctl("lfold", `<span class="lt">${esc(title)}</span><span class="cnt">${esc(count)}</span>` +
+    (nprob ? `<span class="bad">${icon("triangle-alert")}${nprob}<span class="vh"> ${esc(tn("problemsN", nprob).replace(/^\d+\s*/, ""))}</span></span>` : "") +
+    icon(open ? "chevron-up" : "chevron-down"), { cls: "lfold", args: { uid: m.uid, list }, attrs: `aria-expanded="${open}" aria-controls="lb-${esc(m.uid)}-${list}"` })}</h3>`;
+}
+
 function listBlock(g, m, e, list) {
   const n = (m[list] || []).length;
-  return `<section class="lst" id="l-${esc(m.uid)}-${list}"><h3>${esc(L(list))}<span class="cnt">${n || ""}</span></h3>` +
-    chips(g, m, list) + probs(warnsAt(m, e, list)) +
-    `<div class="add">${btn("m-pick", t(ADD[list][0]), { kind: "line", ic: "plus", args: { uid: m.uid, list }, attrs: 'aria-haspopup="dialog"' })}</div></section>`;
+  const ws = warnsAt(m, e, list);
+  const open = listOpen(m, list, ws.length);
+  return `<section class="lst" id="l-${esc(m.uid)}-${list}">${lstHead(m, list, L(list), String(n), ws.length, open)}` +
+    (open ? `<div id="lb-${esc(m.uid)}-${list}">${chips(g, m, list)}${probs(ws)}` +
+    `<div class="add">${btn("m-pick", t(ADD[list][0]), { kind: "line", ic: "plus", args: { uid: m.uid, list }, attrs: 'aria-haspopup="dialog"' })}</div></div>` : "") + `</section>`;
 }
 
 function manaBlock(m, e) {
   const used = AFFINITIES.reduce((n, a) => n + (Number(m.mana?.[a]) || 0), 0);
   const left = e.mana - used;
-  return `<section class="lst" id="l-${esc(m.uid)}-mana"><h3>${esc(L("mana"))}<span class="cnt">${used} / ${e.mana}</span></h3><div class="mana">` +
+  const ws = warnsAt(m, e, "mana");
+  const open = listOpen(m, "mana", ws.length);
+  return `<section class="lst" id="l-${esc(m.uid)}-mana">${lstHead(m, "mana", L("mana"), `${used} / ${e.mana}`, ws.length, open)}` +
+    (open ? `<div id="lb-${esc(m.uid)}-mana"><div class="mana">` +
     AFFINITIES.map(a => `<div><span>${esc(L(a))}</span>${stepper("m-mana", Number(m.mana?.[a]) || 0, { label: L(a), max: 9, args: { uid: m.uid, aff: a } })}</div>`).join("") +
-    `</div><p class="mana-left">${esc(fill(L(left >= 0 ? "manaLeft" : "manaOver"), { n: Math.abs(left), total: e.mana }))}</p>${probs(warnsAt(m, e, "mana"))}</section>`;
+    `</div><p class="mana-left">${esc(fill(L(left >= 0 ? "manaLeft" : "manaOver"), { n: Math.abs(left), total: e.mana }))}</p>${probs(ws)}</div>` : "") + `</section>`;
 }
 
 function costLine(m, e) {
@@ -224,7 +243,7 @@ export function render(c) {
   return gatheringHead(c) +
     (own.length ? `<div class="own">${probs(own)}</div>` : "") +
     (g.models.length ? `<ul class="models">${rows}</ul>` : `<div class="empty"><p class="muted">${esc(t("emptyList"))}</p></div>`) +
-    `<div class="addrow">${btn("add-model", t(hasLeader ? "addModelBtn" : "addLeaderBtn"), { kind: g.models.length ? "line" : "primary", ic: "plus", attrs: 'aria-haspopup="dialog"' })}` +
+    `<div class="addrow">${btn("add-model", t(hasLeader ? "addModelBtn" : "addLeaderBtn"), { kind: "primary", ic: "plus", attrs: 'aria-haspopup="dialog"' })}` +
     (g.models.length > 1 ? btn("fold-all", anyOpen ? t("foldAll") : t("openAll"), { kind: "quiet", ic: anyOpen ? "chevrons-down-up" : "chevrons-up-down" }) : "") + `</div>` +
     stash(g);
 }
@@ -271,9 +290,11 @@ function previewOf(g, uid, apply) {
   const tr = trial(g, apply, uid);
   if (tr.error) return { reason: failText(tr.error), total: ev0.total, totalWas: ev0.total, delta: 0 };
   const was = ev0.models.find(x => x.uid === uid);
+  const limit = campaignStarted(tr.g) ? tr.ev.deploymentLimit : tr.ev.budget;
+  const over = limit != null && tr.total > limit ? tr.total - limit : 0;
   const now = tr.ev.models.find(x => x.uid === uid) || (uid ? null : tr.ev.models.find(x => !ev0.models.some(y => y.uid === x.uid)));
   return {
-    delta: tr.delta, total: tr.total, totalWas: ev0.total, reason: tr.reason,
+    delta: tr.delta, total: tr.total, totalWas: ev0.total, reason: tr.reason, over,
     fresh: tr.fresh.map(w => describe(w, cat(), lang())), fixed: tr.fixed.map(w => describe(w, cat(), lang())),
     statsNow: now?.stats, statsWas: was?.stats,
   };
@@ -300,6 +321,7 @@ function pickItem(uid, list, opener) {
   const kinds = [...new Map(rows.map(r => [r.kind, { value: r.kind, label: r.group }])).values()];
   openPicker({
     title: t("addTo", { what: t(ADD[list][1]), model: modelName(m) }),
+    context: () => ({ name: modelName(findModel(working(), uid)), stats: baseline(working()).models.find(x => x.uid === uid)?.stats }),
     rows, kinds: list === "traits" || list === "weapons" || list === "spells" || list === "equipment" ? kinds : [],
     compare: list === "traits" || list === "equipment" ? null : (r) => (r.value.startsWith("stash|") ? null : r.value.split("|")[1]),
     preview: (v) => previewOf(working(), uid, (copy) => pickerAdd(copy, uid, v)),
@@ -330,6 +352,7 @@ function pickType(uid, opener) {
   openPicker({
     title: t("chooseType", { model: modelName(m) }),
     rows: profileRows(g, cats, m.profile),
+    context: () => ({ name: modelName(findModel(working(), uid)), stats: baseline(working()).models.find(x => x.uid === uid)?.stats }),
     preview: (v) => previewOf(working(), uid, (copy) => changeProfile(copy, findModel(copy, uid), v)),
     confirmLabel: (r, fx) => fx.reason ? t("addAnyway") : t("confirmUse", { name: r.name }),
     onConfirm: (v) => commit((copy) => { const n = changeProfile(copy, findModel(copy, uid), v); return n ? { toast: fill(L("retypeCharged"), { n }) } : null; }),
@@ -469,6 +492,13 @@ function focusField(uid, f) {
 /* ---- actions -------------------------------------------------------------- */
 
 export const actions = {
+  lfold: (d) => {
+    const g = working(), m = findModel(g, d.uid), e = evaluate(g, cat()).models.find(x => x.uid === d.uid);
+    const ws = m && e ? warnsAt(m, e, d.list).length : 0;
+    (S.lf ||= new Map()).set(`${d.uid}:${d.list}`, !listOpen(m, d.list, ws));
+    rerender();
+    document.querySelector(`[data-fk="lfold:${CSS.escape(d.uid)}:${d.list}"]`)?.focus();
+  },
   fold: (d) => {
     if (S.open.has(d.uid)) S.open.delete(d.uid); else openOnly(d.uid);
     rerender();

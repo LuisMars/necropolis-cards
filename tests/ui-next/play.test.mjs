@@ -140,10 +140,11 @@ test("G12 activated model is dimmed with an Activated word, reversed by Next tur
   await card(page).locator(".chk input").check();
   assert.ok(await card(page).evaluate(el => el.classList.contains("done")));
   assert.match(await card(page).locator(".pl-tag.ok").textContent(), /Activated/);
-  assert.ok(Number(await card(page).locator(".stats").evaluate(el => getComputedStyle(el).opacity)) < 1);
+  const dim = await card(page).locator(".stats").evaluate(el => getComputedStyle(el).color);
+  assert.notEqual(dim, await page.evaluate(() => getComputedStyle(document.body).color), "dimmed by the --ink-2 token");
   await page.click('[data-act="pl-next"]');
   assert.equal(await card(page).locator(".pl-tag.ok").count(), 0);
-  assert.equal(await card(page).locator(".stats").evaluate(el => getComputedStyle(el).opacity), "1");
+  assert.equal(await card(page).locator(".stats").evaluate(el => getComputedStyle(el).color), await page.evaluate(() => getComputedStyle(document.body).color));
   await ctx.close();
 });
 

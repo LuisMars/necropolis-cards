@@ -43,9 +43,11 @@ function warm(d) {
     for (const r of todo.splice(0, 6)) fxOf(r.value);
     if (todo.length) { setTimeout(step); return; }
     P.warm = true;
-    if (P.spec.rows.some(r => !r.blocked && fxOf(r.value)?.reason)) {
+    if (P.spec.preview) {   // every row can now say what it changes
       const had = d.querySelector(".opt:focus")?.dataset.pk;
+      const list = d.querySelector(".pk-list"), top = list.scrollTop;
       drawList(d);
+      list.scrollTop = top;
       if (had) [...d.querySelectorAll(".opt")].find(o => o.dataset.pk === had)?.focus();
     }
   };
@@ -61,10 +63,18 @@ function visibleRows() {
   return names.length ? names : rows.filter(r => by(r, `${r.rules} ${r.meta || ""}`));
 }
 
+/** Under the price: what choosing this row changes in the total, and when it goes over the limit. */
+function rowFx(r) {
+  const fx = !r.blocked && P.fx.get(r.value);
+  if (!fx || fx.total == null || fx.error) return "";
+  return `<small class="od${fx.over ? " bad" : ""}">${esc(signed(fx.delta || 0))}</small>` +
+    (fx.over && !fx.reason ? `<small class="od bad">${esc(t("overBy", { n: fx.over }))}</small>` : "");
+}
+
 function rowHtml(r, why, brk = !!why) {
   const id = `pk-${btoa(unescape(encodeURIComponent(r.value))).replace(/[^\w]/g, "")}`;
   return ctl("", `<span class="on">${esc(r.name)}${P.pins.includes(r.value) ? `<span class="cur pinned">${icon("pin")}${esc(t("pinned"))}</span>` : ""}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
-    `<span class="oc num">${esc(r.costText ?? "")}</span>` +
+    `<span class="oc num">${esc(r.costText ?? "")}${rowFx(r)}</span>` +
     (r.meta ? `<span class="om">${esc(r.meta)}</span>` : "") +
     (r.rules ? `<span class="or">${esc(r.rules)}</span>` : "") +
     (why ? `<span class="ow" id="${id}-w">${icon("triangle-alert")}<span>${esc(why)}</span></span>` : ""),
@@ -108,10 +118,12 @@ function drawList(d) {
 function drawPreview(d) {
   const box = d.querySelector(".pk-prev");
   const r = P.spec.rows.find(x => x.value === P.sel);
-  if (!r) { box.innerHTML = `<div class="pk-prev-in"><p class="muted">${esc(t("pickRow"))}</p></div>`; return; }
+  const now = P.spec.context?.();
+  const nowHtml = now?.stats ? `<div class="pk-now"><span class="sc">${esc(t("nowLabel", { name: now.name }))}</span>${stats(now.stats)}</div>` : "";
+  if (!r) { box.innerHTML = `<div class="pk-prev-in">${nowHtml}<p class="muted">${esc(t("pickRow"))}</p></div><div class="pk-bar">${btn("pk-ok", t("pickRowShort"), { kind: "primary", disabled: true })}</div>`; return; }
   const fx = fxOf(r.value) || {};
   const why = r.blocked || fx.reason;
-  let body = `<h3>${esc(r.name)}</h3>`;
+  let body = (fx.statsNow ? "" : nowHtml) + `<h3>${esc(r.name)}</h3>`;
   if (fx.total != null) body += `<p class="pk-tot"><span class="sc">${esc(t("totalNow"))}</span> ${fx.delta ? `<s class="num">${fx.totalWas}</s> ` : ""}<b class="num">${fx.total}</b> <span>${esc(t("obols"))}</span> <span class="muted">(${esc(signed(fx.delta || 0))})</span></p>`;
   if (fx.statsNow) body += stats(fx.statsNow, { old: fx.statsWas });
   if (fx.note) body += note(fx.note, "info");
