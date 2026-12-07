@@ -24,7 +24,7 @@ test("the page script sets no theme attribute and the markup has no theme contro
   assert.doesNotMatch(src, /dataset|matchMedia/);
   const html = fs.readFileSync(path.join(__dirname, "../web/index.html"), "utf8");
   assert.doesNotMatch(html, /nc-theme-select|data-nc-palette/);
-  assert.match(html, /name="theme-color" content="#dcd6ca"/);
+  assert.match(html, /name="theme-color" content="#ffffff"/);
 });
 
 test("sync no longer knows palettes", async () => {

@@ -49,7 +49,7 @@ const state = page => page.evaluate(k => ({
 test("Vellum whatever the device colour scheme; no theme control; theme-color is Vellum's", async () => {
   for (const scheme of ["dark", "light"]) {
     const page = await open(scheme);
-    assert.deepEqual(await state(page), { attr: undefined, scheme: "light", bg: "rgb(232, 227, 217)", stored: null, control: 0, meta: "#dcd6ca" });
+    assert.deepEqual(await state(page), { attr: undefined, scheme: "light", bg: "rgb(255, 255, 255)", stored: null, control: 0, meta: "#ffffff" });
     await page.context().close();
   }
 });
@@ -59,13 +59,13 @@ test("a theme stored by an earlier version is deleted on load", async () => {
     const page = await open("dark", old);
     const s = await state(page);
     assert.equal(s.stored, null, old);
-    assert.equal(s.bg, "rgb(232, 227, 217)", old);
+    assert.equal(s.bg, "rgb(255, 255, 255)", old);
     await page.context().close();
   }
 });
 
 test("the manifest uses Vellum's colours", async () => {
   const m = await (await fetch(URL_ + "manifest.webmanifest")).json();
-  assert.equal(m.theme_color, "#dcd6ca");
-  assert.equal(m.background_color, "#dcd6ca");
+  assert.equal(m.theme_color, "#ffffff");
+  assert.equal(m.background_color, "#ffffff");
 });

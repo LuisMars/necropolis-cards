@@ -2,7 +2,7 @@
 
 Chosen by the owner on 2026-12-07 from the style tile (`web/style-tile.html`, direction C). It replaces the "brutalist" Vellum look: thick rules, double rules, filled selected states, square boxes everywhere and a warm beige paper.
 
-The idea: brass labels on a crypt door. Controls and cards are plaques with cut corners, names are centred like inscriptions, stats sit in a row of small cut-corner labels, and the open section tab is a cut-corner label standing on the header rule. One weight of line on cool stone grey. Nothing is curved: no arches, no rounded corners, no pills (owner, 2026-12-07). No shadows, no fills except the one main action.
+The idea: brass labels on a crypt door. Controls and cards are plaques with cut corners, names are centred like inscriptions, stats sit in a row of small cut-corner labels, and the open section tab is a cut-corner label standing on the header rule. Sword Weirdos' colours: ink on white paper, tone greys, rubric red (owner, 2026-12-07: "borrow even the Weirdos theme colors"). One weight of line. Nothing is curved: no arches, no rounded corners, no pills (owner, 2026-12-07). No shadows, no fills except the one main action.
 
 This file is the spec. The code is in `web/design-palettes.css` (colour tokens), `web/design-v5.css` (the Epitaph layer at the end: shape tokens and base components) and `web/select.css` (the dropdown). Everything is inside `@media screen`. Print, the card SVGs and the A4 roster never change.
 
@@ -10,27 +10,27 @@ This file is the spec. The code is in `web/design-palettes.css` (colour tokens),
 
 ### Colour (`web/design-palettes.css`, `:root`)
 
-The old `--nc-*` names are kept, so every existing rule picks up the new values. Contrast ratios are against Stone (`--nc-bg`) and Plaque (`--nc-surface`).
+The old `--nc-*` names are kept, so every existing rule picks up the new values. The values are Sword Weirdos' default screen theme (`sword-weirdos/builder/design/css/app.css`: `--ink`, `--ink-hi`, `--ink-soft`, `--paper`, `--wash`, `--tone`, `--rubric`, `--blush`, `--veil`), without its dot screen and its offset shadows. Contrast ratios are against Paper (`--nc-bg`, `--nc-surface`) and Wash (`--nc-raised`).
 
-| Token | Value | Role | On Stone | On Plaque |
-|---|---|---|---|---|
-| `--nc-bg`, `--nc-chrome` | `#ebedee` | Stone: the page and the header | | |
-| `--nc-surface` | `#fafbfb` | Plaque: the face of cards, fields, dialogs, the band | | |
-| `--nc-raised` | `#f2f4f5` | a quieter plaque (stash rows, upgrades) | | |
-| `--nc-hover` | `#e1e5e7` | hover wash, menus only | | |
-| `--nc-bone` | `#191c1e` | Ink: text, the line of anything you press | 14.6 | 16.5 |
-| `--nc-secondary` | `#394045` | secondary text | 9.0 | 10.2 |
-| `--nc-muted` | `#4a5156` | notes, labels | 6.9 | 7.8 |
-| `--nc-line` | `#5f676c` | the line of fields (3:1 or more for a control edge) | 4.9 | 5.6 |
-| `--nc-line-soft` | `#a9b0b4` | structure only: dividers, stat cells, chips at rest | 1.9 | 2.1 |
-| `--nc-disabled` | `#6a7378` | disabled words | 4.1 | 4.7 |
-| `--nc-primary` / `--nc-on-primary` | `#191c1e` / `#fafbfb` | the one filled action | 16.5 | |
-| `--nc-success` | `#1c6140` | "valid", owned | 6.3 | 7.2 |
-| `--nc-warning` | `#8a4a00` | problems: the sign beside the words | 5.8 | 6.6 |
-| `--nc-error` | `#9a1c1c` | over a limit, remove, danger | 7.0 | 7.9 |
-| `--nc-warning-bg`, `--nc-error-bg`, `--nc-success-bg` | `#f8efdc`, `#f7e1e1`, `#ddeee4` | the problem panel and status panels only | | |
+| Token | Value | Sword Weirdos | Role | On Paper | On Wash |
+|---|---|---|---|---|---|
+| `--nc-bg`, `--nc-chrome`, `--nc-surface`, `--nc-control-bg` | `#ffffff` | `--paper` | the page, the header, plaque faces | | |
+| `--nc-raised` | `#e7e7e3` | `--wash` | a quieter surface (stash rows, upgrades, desk) | | |
+| `--nc-hover` | `#efefec` | | hover wash, menus only | | |
+| `--nc-bone`, `--nc-primary` | `#111111` | `--ink` | text, the line of anything you press, the one filled action | 18.9 | 15.2 |
+| `--nc-secondary` | `#333330` | `--ink-hi` | secondary text | 12.7 | 10.2 |
+| `--nc-muted`, `--nc-line`, `--nc-control-line` | `#4a4a47` | `--ink-soft` | notes, labels, the line of fields | 8.9 | 7.2 |
+| `--nc-line-soft` | `#bcbcb6` | `--tone` | structure only: dividers, stat cells, chips at rest | 1.9 | 1.5 |
+| `--nc-disabled` | `#6b6b66` | | disabled words | 5.4 | 4.3 |
+| `--nc-on-primary` | `#ffffff` | `--paper` | words on ink (18.9:1) | | |
+| `--nc-success` / `-bg` | `#1c6140` / `#e3f0e7` | | "valid", owned | 7.4 | 6.0 |
+| `--nc-warning` / `-bg` | `#8a4a00` / `#fbf0dc` | | problems: the sign beside the words | 6.9 | 5.5 |
+| `--nc-error` / `-bg` | `#b3261e` / `#fbe6e2` | `--rubric` / `--blush` | over a limit, remove, danger (white on it: 6.5) | 6.5 | 5.3 |
+| `--nc-scrim` | `rgba(17,17,17,.62)` | `--veil` | dialog backdrop | | |
 
-No brown, no beige, no sepia. Stone is a cool grey; the only warm colour is the warning sign.
+Selected tab states, checked: section tab, ink `#111` words on paper (18.9:1); view tab, white words on the ink cell (18.9:1); switches, ink on paper (18.9:1); chosen filter, ink on paper (18.9:1). Disabled words stay above 4.3:1 even on wash.
+
+No brown, no beige, no sepia, no dot screen. The only warm colours are the warning sign and the rubric.
 
 ### Type
 

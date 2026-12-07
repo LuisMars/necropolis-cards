@@ -97,7 +97,7 @@
   :is(.bd-list h4,.bd-panel h3,.bd-sum h4,.bd-step h4,.bd-ledger h4,.bd-model .bd-type){
     font-family:'Alegreya SC',Georgia,serif;letter-spacing:.035em;
   }
-  .bd-model,.bd-panel{border:0;border-top:2px solid;border-radius:0}
+  .bd-panel{border:0;border-top:1px solid;border-radius:0}
   .bd-wizard{border:2px solid var(--nc-line)}
   .bd-model{padding:var(--s4) var(--s4)}
   .bd-model-head{gap:var(--s3)}
@@ -443,7 +443,7 @@
   .bd-lists > .bd-list:has(.bd-mana){flex-basis:100%}
   #bd-body .bd-model .bd-list{
     display:flex;flex-direction:column;gap:var(--s2);margin:0;padding:var(--s2) var(--s3) var(--s3);
-    border:0;border-top:2px solid var(--nc-line);border-radius:0;min-width:0;
+    border:0;border-radius:0;min-width:0;
   }
   #bd-body .bd-model .bd-list h4{margin:0;font-size:var(--fs-xl);color:var(--nc-bone)}
   .bd-model .bd-list .bd-items{flex:1 1 auto;align-content:flex-start}
@@ -601,7 +601,7 @@
      the figures inline, the gathering's warnings, Save / Discard, and a
      secondary row of actions. */
   .bd-ghead{
-    background:transparent;border:0;border-block:3px double var(--nc-line);border-radius:0;
+    background:transparent;border:0;border-radius:0;
     padding:var(--s3) var(--s4) var(--s3);margin:0 0 var(--s4);display:flex;flex-direction:column;gap:var(--s3);
   }
   #bd-body .bd-ghead input.bd-gname{
@@ -1256,11 +1256,11 @@
     background:var(--nc-raised);color:var(--nc-bone);border:1px solid var(--nc-line);
     font-family:'Alegreya SC',Georgia,serif;font-size:var(--fs-l);font-weight:700;line-height:1.2;
   }
-  .bd-cov-choice[aria-pressed="true"]{background:var(--nc-bone);color:var(--nc-surface);border-color:var(--nc-bone)}
+
   .bd-empty .bd-cov-choices button + button{margin-left:0}
   .bd-cov-choice{display:flex;flex-direction:column;gap:2px}
   .bd-cov-choice i{font:italic 400 var(--fs-s)/1.2 Alegreya,Georgia,serif}
-  .bd-first-title{margin:0 0 var(--s3);padding:var(--s3) 0;border-block:3px double var(--nc-line);
+  .bd-first-title{margin:0 0 var(--s3);padding:var(--s3) 0;border-bottom:var(--ep-b,1.5px) solid var(--nc-bone);
     font:400 36px/1.15 var(--gothic);color:var(--nc-bone);text-align:left}
   .bd-first-quiet{margin:var(--s4) 0 0}
   .bd-first-quiet .link + .link{margin-left:var(--s4)}
@@ -1488,7 +1488,7 @@
      all four, so a chip inside a card never inherits the card's corner. */
   :where(.ep-plaque,
     button.primary,button.secondary,header.app button.print-btn,
-    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,
     .nc-toast,.nc-update){
     --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
   }
@@ -1503,17 +1503,24 @@
     --ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
   }
   :where(.nc-toast,.nc-update){--ep-face:var(--nc-surface)}
+  :where(#bd-body .bd-model,.bd-bar){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card)}
+  :where(.bd-stats,.bd-fold-strip,.bd-play-stats){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-chip)}
+  :where(.bd-affinity-option span){--ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip)}
+  :where(.bd-cov-choice){--ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
 
   /* The plaque. */
   html :is(.ep-plaque,
     button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,
-    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,
     .nc-toast,.nc-update,
     #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
     .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,
-    .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button){
+    .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button,
+    #bd-body .bd-model,.bd-bar,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
+    button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin,
+    .bd-affinity-control:not(.bd-affinity-forced) .bd-affinity-option span){
     border:0 !important;border-radius:0 !important;box-shadow:none !important;
     background:
       linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
@@ -1547,16 +1554,16 @@
 
   /* Buttons by weight (C1). Primary is the one filled plaque. */
   html :is(button.primary,header.app button.print-btn:not(.quiet)){--ep-line:var(--nc-primary);--ep-face:var(--nc-primary);color:var(--nc-on-primary)}
-  html :is(button.secondary,header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play){color:var(--nc-bone)}
-  html button.secondary.danger{--ep-line:var(--nc-error);color:var(--nc-error)}
+  html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play){color:var(--nc-bone)}
+  html :is(#bd-body,body) button.secondary.danger{--ep-line:var(--nc-error);color:var(--nc-error)}
   /* A destructive dialog's confirm is the one other filled button (C1). */
   html .nc-dialog-actions button.danger{--ep-line:var(--nc-error);--ep-face:var(--nc-error);color:var(--nc-on-primary)}
-  html :is(button.primary,button.secondary,header.app button.print-btn,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play):is(:disabled,[aria-disabled="true"]){
+  html :is(button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play):is(:disabled,[aria-disabled="true"]){
     --ep-line:var(--nc-line-soft);--ep-face:transparent;color:var(--nc-disabled);opacity:1;
   }
   @media (hover:hover){
-    html :is(button.secondary,header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.nc-select-trigger,
-      .bd-picker-chips button):not(:disabled,[aria-disabled="true"]):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
+    html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,.nc-select-trigger,
+      .bd-picker-chips button,.bd-model:has(.bd-model-fold.folded),.bd-cov-choice):not(:disabled,[aria-disabled="true"]):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
     html button.secondary.danger:not(:disabled):hover{color:var(--nc-error)}
     html :is(button.primary,header.app button.print-btn:not(.quiet)):not(:disabled,[aria-disabled="true"]):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
   }
@@ -1603,4 +1610,255 @@
   .bd-wizard{border-width:1px}
   .bd-warn,.bd-sum{border-top-width:var(--ep-b)}
   .empty-msg{border-style:solid;border-color:var(--nc-line-soft)}
+}
+
+/* ==== Epitaph: the Builder (Gathering view) =========================================
+ * Layout after Sword Weirdos (CLARITY-RULES L1-L11): one 72rem sheet with soft side
+ * rules; the gathering head; folded models as rows in two columns; the open model
+ * spans the sheet as a card (name, type, cost, stats) at the left and its lists at
+ * the right; "Add a model" after the last row; the totals band fixed at the foot.
+ * Phones keep one column. Dressed in Epitaph: plaques, centred names, no curves. */
+@media screen {
+  /* The sheet. */
+  @media (min-width:861px){
+    .tab[data-tab="builder"]{box-sizing:border-box;border-inline:1px solid var(--nc-line-soft);padding-inline:var(--s6);min-height:calc(100dvh - 64px)}
+    main:has(> section.tab.active[data-tab="builder"]){padding-top:0}
+    .tab[data-tab="builder"] > *:first-child{padding-top:var(--s4)}
+  }
+
+  /* The gathering head: name in blackletter, the summary line under it, one soft rule. */
+  html .bd-ghead,html .bd-ghead.compact{border:0;border-bottom:1px solid var(--nc-line-soft);padding:var(--s3) 0;margin:0 0 var(--s3)}
+  #bd-body .bd-ghead input.bd-gname{font-size:var(--fs-title)}
+  html #bd-body :is(input.bd-gname,input.bd-model-name){--ep-line:transparent;--ep-face:transparent}
+  @media (hover:hover){html #bd-body :is(input.bd-gname,input.bd-model-name):hover{--ep-line:var(--nc-line-soft)}}
+  html #bd-body :is(input.bd-gname,input.bd-model-name):focus{--ep-line:var(--nc-bone);--ep-face:var(--nc-control-bg);--ep-b:var(--ep-b-strong)}
+
+  /* Models: wide, two columns of folded rows; the open one spans the sheet. */
+  @media (min-width:861px){
+    .bd-layout{display:block}
+    .bd-layout .bd-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s5);align-items:start}
+    .bd-layout .bd-main > :not(.bd-model){grid-column:1 / -1}
+    .bd-layout .bd-main > .bd-model{margin:0}
+    .bd-layout .bd-main > .bd-model:not(:has(.bd-model-fold.folded)){grid-column:1 / -1}
+    /* The models list is the rows themselves: no rail. Add a model follows the rows. */
+    html body .bd-side{position:static;max-height:none;overflow:visible;border:0;padding:0;margin-top:var(--s3)}
+    .bd-side :is(.bd-nav-title,.bd-nav-list){display:none}
+    .bd-side .bd-add-model{border:0;padding:0;margin:0;max-width:23rem}
+  }
+
+  /* A model: a plaque. Folded, one row (at most 88 px, L6); hover thickens the line. */
+  #bd-body .bd-model{padding:var(--s3) var(--s4)}
+  #bd-body .bd-model:has(.bd-model-fold.folded){padding:var(--s1) var(--s3) var(--s2)}
+  .bd-model-fold.folded .bd-fold-text{line-height:1.1}
+  .bd-model-fold.folded .bd-fold-name{font-size:var(--fs-xl)}
+  .bd-model-fold.folded .bd-fold-cost{display:inline-flex;align-items:baseline;gap:var(--s1);padding:0;border:0;background:none;color:var(--nc-secondary)}
+  html .bd-model-fold.folded .bd-fold-cost b{color:var(--nc-bone)}
+
+  /* The open model: the card (head and stats) at the left, its lists at the right. */
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-head{
+    display:grid;grid-template-columns:var(--nc-target) minmax(0,1fr) var(--nc-target);
+    grid-template-areas:"fold title menu" ". cost .";align-items:start;gap:0 var(--s2);text-align:center;
+  }
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-fold{grid-area:fold}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title{grid-area:title;min-width:0;
+    display:grid;grid-template-columns:minmax(var(--s3),1fr) auto minmax(var(--s3),1fr);align-items:center;gap:0 var(--s2)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::before,
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::after{content:"";grid-row:1;width:min(100%,2rem);border-top:1px solid var(--nc-bone)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::before{grid-column:1;justify-self:end}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-title::after{grid-column:3;justify-self:start}
+  #bd-body .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-head input[type=text].bd-model-name{
+    grid-column:2;grid-row:1;width:auto;min-width:6ch;max-width:100%;field-sizing:content;text-align:center}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-type{grid-column:1 / -1;justify-content:center;margin-top:var(--s2)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-cost{grid-area:cost;text-align:center;padding-top:var(--s2)}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-cost-sum{margin-inline:auto}
+  .bd-model:not(:has(.bd-model-fold.folded)) .bd-model-menu{grid-area:menu;margin:0}
+  @media (min-width:861px){
+    #bd-body .bd-model:not(:has(.bd-model-fold.folded)){display:grid;grid-template-columns:minmax(0,23rem) minmax(0,1fr);gap:0 var(--s5);align-items:start}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-head{grid-column:1}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-body{display:contents}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-body > *{grid-column:1}
+    .bd-model:not(:has(.bd-model-fold.folded)) > .bd-model-body > .bd-lists{grid-column:2;grid-row:1 / span 8;margin:0}
+  }
+
+
+  /* Lists: a centred small-caps heading on a soft rule (L7). */
+  #bd-body .bd-model .bd-list h4{display:flex;align-items:center;gap:var(--s2)}
+  #bd-body .bd-model .bd-list h4::before,#bd-body .bd-model .bd-list h4::after{content:"";flex:1 1 0;border-top:1px solid var(--nc-line-soft)}
+  #bd-body .bd-list h4 .bd-fold{width:auto;flex:none;justify-content:center;font-family:'Alegreya SC',Georgia,serif;font-size:var(--fs-l)}
+  #bd-body .bd-model .bd-list.empty{flex-direction:column;align-items:stretch}
+  #bd-body .bd-model .bd-list.empty .bd-list-body{justify-content:center}
+
+  /* Keyword choice: cut-corner chips; the chosen one has an ink line and bold words. */
+  .bd-affinity-control{gap:var(--s1)}
+  .bd-affinity-option span{margin-left:0;color:var(--nc-secondary)}
+
+  /* First visit: covenant choices are plaques; the chosen one has a heavier ink line. */
+  .bd-cov-choice{color:var(--nc-bone)}
+
+  /* The totals band: a plaque; cells are a figure over its label. */
+  .bd-bar{color:var(--nc-secondary)}
+  .bd-bar .bd-meter{background:var(--nc-line-soft)}
+}
+
+/* ==== Epitaph: the stat strip ========================================================
+ * One look for stats everywhere (open card, folded row, Play): a cut-corner strip
+ * with an ink band of small-caps labels over bold lining figures, cells divided by
+ * hairlines, like the printed card's stat row and Sword Weirdos' ruled strip.
+ * The strip is clipped to its own cut corners so the ink band follows them.
+ * Folded rows: the five stats and the cost are one strip of fixed columns, so the
+ * strips line up as a table down the list (the showpiece). No curves, no fills
+ * beyond the label band (it is a heading, not a state or an action). */
+@media screen {
+  :root{--ep-band-h:18px}
+  html :is(.bd-stats,.bd-fold-strip,.bd-play-stats){
+    clip-path:polygon(var(--ep-c) 0,calc(100% - var(--ep-c)) 0,100% var(--ep-c),100% calc(100% - var(--ep-c)),calc(100% - var(--ep-c)) 100%,var(--ep-c) 100%,0 calc(100% - var(--ep-c)),0 var(--ep-c));
+  }
+
+  /* Open card: one column per stat, its label band on top; 4 + 3 for a leader. */
+  html #bd-body .bd-stats,html .bd-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:var(--s3) 0;padding:var(--ep-b);text-align:center}
+  html .bd-stats:has(> :nth-child(6)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  html .bd-stats > .bd-stat:nth-child(7):last-child{grid-column:span 2}
+  html .bd-stats .bd-stat{display:flex;flex-direction:column;margin:0;padding:0;border:0;background:none}
+  html .bd-stats .bd-stat + .bd-stat{border-left:1px solid var(--nc-line-soft)}
+  html .bd-stats .bd-stat:nth-child(5) ~ .bd-stat{border-top:1px solid var(--nc-line-soft)}
+  html .bd-stats:not(:has(> :nth-child(6))) .bd-stat{border-top:0}
+  html .bd-stats:has(> :nth-child(6)) .bd-stat:nth-child(5){border-left:0}
+  html #bd-body .bd-stats dt,html .bd-stats dt{
+    display:flex;align-items:center;justify-content:center;min-height:var(--ep-band-h);padding:1px var(--s1);
+    background:var(--nc-bone);color:var(--nc-on-primary);font:700 var(--fs-xs)/1.1 'Alegreya SC',Georgia,serif;letter-spacing:.02em;white-space:nowrap;
+  }
+  html .bd-stats .bd-stat + .bd-stat dt{border-left:1px solid var(--nc-line)}
+  html .bd-stats dt .bd-stat-term{color:inherit;text-decoration-color:currentColor;position:relative;min-height:0 !important;min-width:0 !important;padding:0;background:none;border:0;font:inherit}
+  html .bd-stats dt .bd-stat-term::after{content:"";position:absolute;inset:-13px -6px}
+  html .bd-stats dt .bd-stat-term:focus-visible{outline:2px solid var(--nc-on-primary);outline-offset:-3px}
+  html #bd-body .bd-stats dd,html .bd-stats dd{margin:0;padding:var(--s1) 2px var(--s1);color:var(--nc-bone);font:700 var(--fs-2xl)/1.15 'Alegreya',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+
+  /* Folded row: name line, then the strip (five stats and the cost) in fixed columns. */
+  .bd-model-fold.folded .bd-fold-text{flex:1 1 calc(100% - 4rem);min-width:0}
+  html .bd-fold-strip{
+    flex:1 1 100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(5.5rem,auto);
+    grid-template-rows:var(--ep-band-h) auto;grid-auto-flow:column;padding:var(--ep-b);margin-top:0;text-align:center;
+  }
+  html .bd-fold-strip .bd-fold-stats{display:contents;border:0}
+  html .bd-fold-strip .bd-fold-stat{display:contents}
+  html .bd-fold-strip .bd-fold-stat i{
+    display:flex;align-items:center;justify-content:center;padding:0 2px;background:var(--nc-bone);color:var(--nc-on-primary);
+    font:normal 700 var(--fs-xs)/1 'Alegreya SC',Georgia,serif;letter-spacing:0;white-space:nowrap;overflow:hidden;
+  }
+  html .bd-fold-strip .bd-fold-stat:not(:first-child) i{border-left:1px solid var(--nc-line)}
+  html .bd-fold-strip .bd-fold-stat b{display:block;padding:2px 2px 3px;font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+  html .bd-fold-strip .bd-fold-stat:not(:first-child) b{border-left:1px solid var(--nc-line-soft)}
+  html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost{
+    grid-row:1 / 3;display:flex;flex-direction:row;justify-content:center;align-items:flex-end;gap:var(--s1);margin:0;padding:0 var(--s2) 3px;
+    border-left:var(--ep-b) solid var(--nc-bone);
+    background:linear-gradient(var(--nc-bone) 0 0) top/100% var(--ep-band-h) no-repeat;
+    color:var(--nc-secondary);font-size:var(--fs-s);line-height:1.1;white-space:nowrap;
+  }
+  html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost b{font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone)}
+  @media (max-width:860px){
+    html .bd-fold-strip{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(4.5rem,auto)}
+    html .bd-fold-strip .bd-fold-stat i{font:normal 700 11px/1 'Alegreya SC',Georgia,serif}
+    html .bd-model-fold.folded .bd-fold-strip{order:3}
+    html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost{margin:0}
+  }
+
+  /* Play: the same strip. */
+  html .bd-play-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:var(--ep-band-h) auto;grid-auto-flow:column;padding:var(--ep-b);border:0}
+  html .bd-play-stats .bd-play-stat{display:contents}
+  html .bd-play-stats .bd-play-stat i{display:flex;align-items:center;justify-content:center;background:var(--nc-bone);color:var(--nc-on-primary);
+    font:normal 700 var(--fs-xs)/1 'Alegreya SC',Georgia,serif;white-space:nowrap;overflow:hidden;max-width:none}
+  html .bd-play-stats .bd-play-stat:not(:first-child) i{border-left:1px solid var(--nc-line)}
+  html .bd-play-stats .bd-play-stat b{display:block;text-align:center;padding:2px 2px 3px;font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone)}
+  html .bd-play-stats .bd-play-stat:not(:first-child) b{border-left:1px solid var(--nc-line-soft)}
+}
+
+/* ==== Epitaph: one button size (EPITAPH.md, "Buttons in a row") ======================
+ * Every text button, whatever its weight, is the same box: 44 px high, the same
+ * padding, Alegreya SC 700 at --fs-s, its words centred on one baseline. Icon-only
+ * buttons are 44 x 44. So buttons that share a row always line up. This layer owns
+ * those properties (!important); a row never mixes sizes. */
+@media screen {
+  html :is(button.primary,button.secondary:not(.bd-views button):not(.bd-picker-chips button),button.quiet,
+    header.app button.print-btn,.lib-more > summary,#bd-body .bd-add-btn,.bd-bar-play,.nav-settings-btn){
+    box-sizing:border-box !important;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+    min-height:var(--nc-target) !important;padding:0 var(--s4) !important;
+    font-family:'Alegreya SC',Georgia,serif !important;font-size:var(--fs-s) !important;font-weight:700 !important;line-height:1.2 !important;
+    vertical-align:middle;white-space:nowrap;
+  }
+  /* Icon-only: a 44 px square. */
+  html :is(.bd-menu-btn,.bd-more > summary,.bd-ghead #bd-new:empty,button.quiet:has(> .nc-icon:only-child)){
+    min-width:var(--nc-target) !important;padding:0 var(--s3) !important;
+  }
+  @media (max-width:860px){
+    html .bd-ghead :is(.bd-gedit,#bd-new){min-width:var(--nc-target) !important;padding:0 !important}
+    html .nav-settings-btn{padding:0 !important}
+  }
+}
+
+@media screen {
+  /* Fixes found in Chrome (Epitaph pass). */
+  html #bd-body .bd-stats:has(> :nth-child(6)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  html #bd-body .bd-ghead.compact input.bd-gname{font-size:var(--fs-title)}
+  html header.app button.print-btn{gap:0}
+}
+
+/* ==== Epitaph: icon buttons and toggles ==============================================
+ * Icon-only buttons (the open card's fold chevron, the ⋯ menus, a list row's remove,
+ * close, pin): a 44 px square plaque whose line is invisible at rest; hover shows a
+ * stone line, an open menu or a pinned row an ink line; disabled words go grey.
+ * Text toggles (a list heading, Expand all, Settings) are quiet words: no box, the
+ * underline on hover and focus. Same 44 px height as the text buttons beside them. */
+@media screen {
+  :where(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin){
+    --ep-line:transparent;--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+  }
+  html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:var(--nc-target) !important;min-height:var(--nc-target) !important;padding:0 !important;color:var(--nc-secondary);
+  }
+  @media (hover:hover){
+    html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin):not(:disabled):hover{--ep-line:var(--nc-line);color:var(--nc-bone)}
+    html :is(.bd-item > button:not(.bd-term),.bd-src button)[data-act$="remove"]:hover,html .bd-item > button:not(.bd-term)[title]:hover{color:var(--nc-error)}
+  }
+  html :is(.bd-menu-btn[aria-expanded="true"],.bd-pk-pin[aria-pressed="true"]){--ep-line:var(--nc-bone);color:var(--nc-bone)}
+  html :is(button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.settings-close,.bd-picker-x,.bd-pk-pin):disabled{color:var(--nc-disabled)}
+
+  /* Text toggles: quiet words. */
+  html button.bd-fold{background:transparent;border-color:transparent}
+  @media (hover:hover){
+    html button.bd-fold:hover{background:transparent;border-color:transparent}
+    html #bd-body .bd-list h4 .bd-fold:hover .bd-fold-text,html .bd-ghead .bd-foldall:hover span{text-decoration:underline;text-underline-offset:4px}
+    html .bd-model-fold.folded:hover{background:transparent}
+    html .nav-settings-btn:hover{background:transparent;border-color:transparent;color:var(--nc-bone)}
+    html .nav-settings-btn:hover #nav-settings-label{text-decoration:underline;text-underline-offset:4px}
+  }
+  html .nav-settings-btn{border-color:transparent}
+
+  /* Mana steppers: a small secondary plaque each; the disabled end goes soft. */
+  html #bd-body button.bd-step{color:var(--nc-bone)}
+  html #bd-body button.bd-step[aria-disabled="true"]{opacity:1;--ep-line:var(--nc-line-soft);color:var(--nc-disabled)}
+}
+
+/* ==== Epitaph: the header =============================================================
+ * Wide: brand, the section tabs on the rule, then Settings and Print (icon and words).
+ * Phone (after Sword Weirdos' slim masthead): one 52 px line, brand, the two section
+ * tabs on the rule, then two 44 px icon buttons (Settings, Print), even sizes, no
+ * scroll strip at 360 px and up. Print's words stay for screen readers. */
+@media screen {
+  html header.app button.print-btn .nav-ico .nc-icon,html .nav-settings-btn .nav-ico .nc-icon{width:var(--ic-m);height:var(--ic-m);margin:0}
+  html header.app button.print-btn{gap:var(--s2) !important}
+  @media (max-width:860px){
+    html header.app{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s1);min-height:52px;padding:0 var(--s2) 0 var(--s3)}
+    html header.app h1{font-size:var(--fs-xl);flex:none;margin-right:var(--s1)}
+    html header.app nav.tabs{flex:1 1 auto;min-width:0;align-self:stretch;align-items:flex-end;gap:0;overflow-x:auto}
+    html body header.app nav.tabs .nav-item{min-height:44px;padding:0 var(--s1);font-size:var(--fs-m)}
+    html body header.app nav.tabs a.nav-dest{padding:0 var(--s1);font-size:var(--fs-m);min-height:44px}
+    html header.app nav.tabs a.nav-count{margin-left:-4px}
+    html header.app :is(button.print-btn,.nav-settings-btn){flex:none;width:var(--nc-target);min-width:var(--nc-target) !important;height:var(--nc-target);padding:0 !important}
+    html header.app button.print-btn .pb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    /* Head: icons for Edit and New gathering, like the ⋯ beside them. */
+    html .bd-ghead #bd-new{font-size:0 !important}
+    html:root .bd-views:not(.nav-local){margin-bottom:var(--s2)}
+    html .bd-ghead,html .bd-ghead.compact{padding:var(--s2) 0;margin-bottom:var(--s2)}
+  }
 }

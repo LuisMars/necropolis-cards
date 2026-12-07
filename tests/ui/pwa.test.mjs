@@ -79,8 +79,8 @@ test("the manifest is linked, valid, and its icons load", async () => {
     assert.equal(m.display, "standalone");
     assert.equal(m.start_url, "./");
     assert.equal(m.scope, "./");
-    assert.equal(m.theme_color, "#dcd6ca");
-    assert.equal(m.background_color, "#dcd6ca");
+    assert.equal(m.theme_color, "#ffffff");
+    assert.equal(m.background_color, "#ffffff");
     const purposes = m.icons.map((i) => `${i.sizes}/${i.purpose}`).sort();
     assert.deepEqual(purposes, ["192x192/any", "512x512/any", "512x512/maskable"]);
     for (const icon of m.icons) {

@@ -211,3 +211,16 @@ test("C1: selected states are lines, not fills", () => {
   assert.match(tab, /\$\{gatheringHeadHtml\(g, ev\)\}\$\{viewTabsHtml\(\)\}/, "view tabs sit under the gathering head, inside it");
   assert.match(css, /html \.bd-nav-model\[aria-current="true"\]\{background:transparent/);
 });
+
+// ---- Epitaph (docs/design-system/EPITAPH.md) ----
+test("Epitaph: one button size, so buttons in a row line up", () => {
+  const css = read("../web/design-v5.css");
+  const m = css.match(/html :is\(button\.primary,button\.secondary[^{]*button\.quiet[^{]*\)\{([^}]*)\}/);
+  assert.ok(m, "the one-size button rule exists");
+  for (const p of [/min-height:var\(--nc-target\) !important/, /padding:0 var\(--s4\) !important/, /font-size:var\(--fs-s\) !important/, /line-height:1\.2 !important/]) assert.match(m[1], p);
+});
+test("Epitaph: plaques are drawn by background layers, never by border-radius or shadows", () => {
+  const css = read("../web/design-v5.css");
+  assert.match(css, /--ep-b:1\.5px;--ep-b-strong:2\.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px/);
+  assert.match(css, /linear-gradient\(to bottom right,transparent calc\(50% - \.4px\),var\(--ep-line\)/);
+});

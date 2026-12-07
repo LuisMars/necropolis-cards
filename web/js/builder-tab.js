@@ -1293,8 +1293,8 @@ function modelHtml(g, m, e, idx) {
     uid, sec: "model", folded, cls: "bd-model-fold",
     label: fill(L(folded ? "expandModel" : "collapseModel"), { name }),
     text: folded ? `<span class="bd-fold-name" data-len="${name.length > 20 ? "l" : name.length > 13 ? "m" : "s"}">${esc(name)}</span>${name !== typeName ? `<span class="bd-fold-type">${esc(typeName)}</span>` : ""}` : "",
-    summary: folded ? `<span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
-      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span>${warnBadge(wn)}` : "",
+    summary: folded ? `<span class="bd-fold-strip"><span class="bd-fold-stats">${foldStatsHtml(e)}</span>` +
+      `<span class="bd-fold-cost"><b>${e.cost}</b> ${esc(L("obols"))}</span></span>${warnBadge(wn)}` : "",
   });
 
   return `
