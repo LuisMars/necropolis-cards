@@ -1854,7 +1854,8 @@
     html header.app nav.tabs{flex:1 1 auto;min-width:0;align-self:stretch;align-items:flex-end;gap:0;overflow-x:auto}
     html body header.app nav.tabs .nav-item{min-height:44px;padding:0 var(--s1);font-size:var(--fs-m)}
     html body header.app nav.tabs a.nav-dest{padding:0 var(--s1);font-size:var(--fs-m);min-height:44px}
-    html header.app nav.tabs a.nav-count{margin-left:-4px}
+    html header.app nav.tabs a.nav-count{margin-left:-10px;min-width:36px}
+    html header.app h1{margin-right:0}
     html header.app :is(button.print-btn,.nav-settings-btn){flex:none;width:var(--nc-target);min-width:var(--nc-target) !important;height:var(--nc-target);padding:0 !important}
     html header.app button.print-btn .pb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     /* Head: icons for Edit and New gathering, like the ⋯ beside them. */
@@ -2008,7 +2009,7 @@
   html .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
   html #bd-body .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
   html .bd-wizard > h3{text-align:center;font:400 var(--fs-title)/1.15 var(--gothic)}
-  html .bd-wizard > .bd-hint{text-align:center}
+  html .bd-wizard > .bd-hint{text-align:center;max-width:none}
   html .bd-crumbs{border-top:1px solid var(--nc-line-soft);gap:0;justify-content:center;margin:var(--s3) 0}
   html .bd-crumbs button{
     border:0;border-top:var(--ep-b) solid transparent;margin-top:-1px;background:none;color:var(--nc-secondary);
