@@ -33,10 +33,10 @@ async function open(width = 1280) {
 }
 const treasury = (page) => page.evaluate(() => NC.store.current().treasury);
 
-test("F30 desktop Campaign not started: content is a centred measure, not stuck top-left", async () => {
+test("round4 desktop Campaign: content left edge equals the title left edge", async () => {
   const { page, ctx } = await open(1280);
-  const r = await page.evaluate(() => { const b = document.querySelector(".cp-start").getBoundingClientRect(); const m = document.querySelector("main").getBoundingClientRect(); return { l: b.left - m.left, r: m.right - b.right, w: b.width }; });
-  assert.ok(r.w <= 46 * 16 + 1 && Math.abs(r.l - r.r) < 4, JSON.stringify(r));
+  const r = await page.evaluate(() => { const b = document.querySelector(".cp-start").getBoundingClientRect(); const h = document.querySelector("main h1, main h2").getBoundingClientRect(); return { b: b.left, h: h.left, w: b.width }; });
+  assert.ok(Math.abs(r.b - r.h) < 2 && r.w <= 60 * 16 + 1, JSON.stringify(r));
   await ctx.close();
 });
 

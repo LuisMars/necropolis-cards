@@ -205,3 +205,23 @@ test("Roster on a phone: Fit width | 100% toggle; 100% scrolls inside its own bo
   assert.equal(await p.locator("main button.primary").count(), 1);
   await p.context().close();
 });
+
+test("round4: queue makes Print queue the one primary; pager above and below; Add all asks first; dark art is dimmed", async () => {
+  const p = await open(browser, srv.base, { hash: "cards" });
+  await p.waitForSelector(".cd-tile");
+  assert.equal(await p.locator(".cd-pager").count(), 2, "pager above and below the grid");
+  await p.click('[data-act="cd-all"]');
+  await p.waitForSelector("dialog[open]");
+  assert.match(await p.textContent("dialog[open]"), /Add all \d+ cards/);
+  await p.keyboard.press("Escape");
+  assert.equal(await count(p), 0, "cancelled: nothing added");
+  await p.click('[data-act="cd-all"]');
+  await p.click("dialog[open] button.primary");
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem("necropolis-card-printer-queue-v1") || "[]").length > 20);
+  assert.match(await p.textContent('[data-act="cd-lq"]'), /Print queue \(\d+\)/);
+  assert.equal(await p.locator("main button.primary").count(), 1);
+  await p.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await p.waitForSelector(".cd-art[data-done] svg");
+  assert.match(await p.locator(".cd-art[data-done] svg").first().evaluate(e => getComputedStyle(e).filter), /brightness\(0\.82\)/);
+  await p.context().close();
+});

@@ -41,7 +41,9 @@ addWords({
   cdPage:       ["Page {p} of {n}", "Página {p} de {n}"],
   cdPrev:       ["Previous page", "Página anterior"],
   cdNext:       ["Next page", "Página siguiente"],
-  cdOpenQueue:  ["Open print queue ({n})", "Abrir la cola de impresión ({n})"],
+  cdOpenQueue:  ["Print queue ({n})", "Cola de impresión ({n})"],
+  cdAddAllAsk:  ["Add all {n} cards in view to the print queue?", "¿Añadir las {n} cartas de la vista a la cola de impresión?"],
+  cdAddAllOk:   ["Add {n} cards", "Añadir {n} cartas"],
   cdPickHint:   ["Select cards to add them to the print queue.", "Elige cartas para añadirlas a la cola de impresión."],
   cdSelected:   ["{n} card selected|{n} cards selected", "{n} carta elegida|{n} cartas elegidas"],
   cdNeedLine:   ["need {n}", "falta {n}|faltan {n}"],
@@ -117,7 +119,7 @@ function selectBar() {
   const n = LIB.sel.size;
   if (!n) return `<div class="cd-sel" id="cd-selbar"><p class="muted">${esc(t("cdPickHint"))}</p></div>`;
   return `<div class="cd-sel" id="cd-selbar"><p class="num" aria-live="polite">${esc(tn("cdSelected", n))}</p>
-    <div class="cd-bar-go">${btn("cd-addsel", t("cdAdd"), { kind: "primary", ic: "plus" })}${btn("cd-clearsel", t("clear"), { kind: "line" })}</div></div>`;
+    <div class="cd-bar-go">${btn("cd-addsel", t("cdAdd"), { kind: state.queue.length ? "line" : "primary", ic: "plus" })}${btn("cd-clearsel", t("clear"), { kind: "line" })}</div></div>`;
 }
 
 function libraryView(c) {
@@ -133,14 +135,14 @@ function libraryView(c) {
       <div class="cd-catwrap"><p class="cd-lbl">${esc(t("cdCategory"))}</p>${btn("cd-cat", cname, { kind: "line", ic: "chevrons-up-down", attrs: 'aria-haspopup="dialog"' })}</div>
     </div>
     <div class="cd-bar"><p class="cd-count num" aria-live="polite">${esc(plural("libCount", all.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}</p>
-      <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: LIB.sel.size ? "line" : "primary", ic: "printer" }) : ""}
+      <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: "primary", ic: "printer" }) : ""}
       ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "line", ic: "plus", disabled: !all.length })}</div></div>
-    <ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages)}${selectBar()}`;
+    ${pager(pages, "top")}<ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages, "bottom")}${selectBar()}`;
 }
 
-function pager(pages) {
+function pager(pages, pos) {
   if (pages < 2) return "";
-  return `<nav class="cd-pager" aria-label="${esc(t("cdLibView"))}">${btn("cd-pg", t("cdPrev"), { kind: "line", args: { by: -1 }, disabled: LIB.page === 0 })}
+  return `<nav class="cd-pager ${pos}" aria-label="${esc(t("cdLibView"))}">${btn("cd-pg", t("cdPrev"), { kind: "line", args: { by: -1 }, disabled: LIB.page === 0 })}
     <p class="num" aria-live="polite">${esc(t("cdPage", { p: LIB.page + 1, n: pages }))}</p>
     ${btn("cd-pg", t("cdNext"), { kind: "line", args: { by: 1 }, disabled: LIB.page >= pages - 1 })}</nav>`;
 }
@@ -340,9 +342,10 @@ export const actions = {
     toast(plural("cardsAddedN", picks.length, lang()), { action: t("undo"), onAction: restoreQueue(before) });
     redraw();
   },
-  "cd-all": () => {
+  "cd-all": async () => {
     const rows = libRows();
     if (!rows.length) return;
+    if (rows.length > 20 && !await confirmBox(t("cdAddAllAsk", { n: rows.length }), { ok: t("cdAddAllOk", { n: rows.length }), title: t("cdAdd") })) return;
     const before = snap();
     for (const it of rows) state.queue.push({ key: it.key, row: it.row, override: null });
     saveQueue();

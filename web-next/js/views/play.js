@@ -82,12 +82,13 @@ export function head(c) {
 
 /* ---- rule chips ---------------------------------------------------------- */
 function chipsOf(m) {
+  const shown = new Set(weaponKeys(m));   // shown inline with their profile: not again as a disclosure row
   const groups = [
     ["weapons", m.weapons || []], ["spells", m.spells || []], ["armour", m.armour || []],
     ["equipment", [...(m.equipment || []), ...(m.treasures || [])]], ["traits", m.traits || []],
   ];
   const out = [];
-  for (const [list, keys] of groups) for (const k of keys) out.push({ rk: openKey(m.uid, list, k), name: iname(k), lines: lines(k).map(plain) });
+  for (const [list, keys] of groups) for (const k of keys) if (!shown.has(k)) out.push({ rk: openKey(m.uid, list, k), name: iname(k), lines: lines(k).map(plain) });
   const own = String(pickField(cat().row(m.profile) || {}, "special_rules", lang()) || "").trim();
   const ownLines = own && own !== "—" && own !== "-" ? own.split(/\n+/).filter(Boolean).map(plain) : [];
   if (ownLines.length) out.push({ rk: openKey(m.uid, "play-own", m.profile), name: t("plRules"), lines: ownLines });
@@ -107,10 +108,11 @@ function rulesBlock(m) {
 }
 
 /** Weapon profile lines ("Range 6 ″ · Attacks 1 · Damage 2") shown inline, one per weapon. */
+const profiled = (k) => { const row = cat().row(k); return !!row && row.damage != null && (row.range != null || row.attacks != null); };
+const weaponKeys = (m) => [...(m.weapons || []), ...(m.equipment || []), ...(m.treasures || [])].filter(profiled);
 function weaponLines(m) {
-  return [...(m.weapons || []), ...(m.equipment || []), ...(m.treasures || [])].map(k => {
+  return weaponKeys(m).map(k => {
     const row = cat().row(k);
-    if (!row || row.damage == null || (row.range == null && row.attacks == null)) return "";
     const nums = (ruleLines(row, lang(), L)[0] || "").replace(new RegExp(`(${L("range")}) (\\d+)(?!″)`), "$1 $2″");
     return nums ? `<li><b>${esc(iname(k))}</b><span>${esc(nums.replace(/\s*—\s*/g, ": "))}</span></li>` : "";
   }).filter(Boolean);
@@ -129,10 +131,10 @@ function card(c, { m, i }, s, slot, many) {
   const who = many ? `${nm} (${t("plFigureOf", { n: slot + 1, m: many })})` : nm;
   const hpLeft = P.hpLeft(s, id, hpMax), apLeft = P.apLeft(s, id, apMax);
   return `<li class="pl-card${mk.act ? " done" : ""}${dead ? " dead" : ""}${isReserve(m) ? " reserve" : ""}" id="pl-${esc(id)}">
-    <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}</h3>${dead ? `<span class="pl-tag">${esc(L("playShattered"))}</span>` : ""}${mk.act ? `<span class="pl-tag ok">${icon("check")}${esc(L("playActivated"))}</span>` : ""}
+    <div class="pl-top"><div class="pl-id"><h3>${esc(nm)}</h3>${dead ? `<span class="pl-tag">${esc(L("playShattered"))}</span>` : ""}
       <p class="pl-sub">${esc([many ? t("plFigureOf", { n: slot + 1, m: many }) : "", ...kws].filter(Boolean).join(" · "))}</p></div>
       ${check("pl-act", L("playActivated"), !!mk.act, { args: { uid: id } })}</div>
-    <div class="stats big pl-stats" role="group">${["move", "violence", "ranged"].map(k => `<span><i>${esc(statLabel(k))}</i><b>${esc(statValue(k, st[k]))}</b></span>`).join("")}</div>
+    <div class="stats pl-stats" role="group">${["move", "violence", "ranged"].map(k => `<span><i>${esc(statLabel(k))}</i><b>${esc(statValue(k, st[k]))}</b></span>`).join("")}</div>
     <div class="pl-ctl">
       <div class="pl-one"><span class="pl-l">${esc(t("plHp"))}<small>${esc(t("plHpOf", { n: hpMax }))}</small></span>
         ${stepper("pl-hp", hpLeft, { label: `${t("plHp")}: ${who}`, min: 0, max: hpMax, args: { uid: id } })}</div>
@@ -163,7 +165,7 @@ export function render(c) {
   const loose = leaderI >= 0 ? P.unassignedMana(c.ev.models[leaderI]?.mana, Object.values(lm).reduce((n, v) => n + (Number(v) || 0), 0)) : 0;
   return head_ + `<section class="pl" aria-label="${esc(t("play"))}">
     <div class="pl-bar">
-      <p class="vh" role="status">${esc(t("plTurn", { n: s.turn }))}: ${esc(t("plFigures", { n: done, total: uids.length }))}</p>
+      <p class="pl-count num" role="status">${esc(t("plTurn", { n: s.turn }))}: ${esc(t("plFigures", { n: done, total: uids.length }))}</p>
       <div class="pl-bar-act">${btn("pl-next", L("playNext"), { kind: "primary", ic: "chevron-right" })}${btn("pl-reset", t("plResetTitle"), { kind: "quiet", disabled: P.isFresh(s) })}</div>
     </div>
     ${mana.length ? `<div class="pl-mana" role="group" aria-label="${esc(L("playMana"))}"><h2>${esc(L("playMana"))}</h2>` +

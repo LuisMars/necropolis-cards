@@ -159,11 +159,12 @@ for (const lang of ["en", "es"]) {
   });
 }
 
-test("G12 activated model is dimmed with an Activated word, reversed by Next turn", async () => {
+test("G12 activated model is dimmed by a labelled checkbox, reversed by Next turn", async () => {
   const { ctx, page } = await open();
   await card(page).locator(".chk input").check();
   assert.ok(await card(page).evaluate(el => el.classList.contains("done")));
-  assert.match(await card(page).locator(".pl-tag.ok").textContent(), /Activated/);
+  assert.equal(await card(page).locator(".pl-tag.ok").count(), 0, "no Activated badge; the checkbox says it");
+  assert.match(await card(page).locator(".chk").textContent(), /Activated/);
   const dim = await card(page).locator(".stats").evaluate(el => getComputedStyle(el).color);
   assert.notEqual(dim, await page.evaluate(() => getComputedStyle(document.body).color), "dimmed by the --ink-2 token");
   await page.click('[data-act="pl-next"]');
@@ -221,5 +222,26 @@ test("G17 Spanish Play uses the book's stat terms (HP, PA), never an invented PV
   const { ctx, page } = await open({ width: 390, height: 844 }, { lang: "es" });
   const txt = await page.locator(".pl-card").first().innerText();
   assert.ok(/\bHP\b/.test(txt) && /\bPA\b/.test(txt) && !/\bPV\b/.test(txt), txt);
+  await ctx.close();
+});
+
+test("round4: weapons are inline only; count visible; HP and AP on one row at 390; plus as dark as minus; stat strip like Build", async () => {
+  const { ctx, page } = await open({ width: 390, height: 844 });
+  const wnames = await page.locator(".pl-wpn b").allTextContents();
+  assert.ok(wnames.length > 0);
+  const rows = await page.locator(".pl-rn").allTextContents();
+  for (const n of wnames) assert.ok(!rows.some(r => r.trim() === n.trim()), `${n} is not also a disclosure row`);
+  assert.ok(await page.locator(".pl-count").isVisible());
+  assert.match(await page.locator(".pl-count").textContent(), /figures activated/);
+  const ys = await card(page).locator(".step").evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().top)));
+  assert.equal(ys[0], ys[1], "HP and AP steppers share a row");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const col = (n, i) => card(page).locator(".step").nth(n).locator(".ib").nth(i).evaluate(e => getComputedStyle(e).color);
+  await dec(page, 1).click();   // AP below max: plus is live
+  assert.equal(await col(1, 1), await col(1, 0));
+  const fs = await card(page).locator(".stats b").first().evaluate(e => getComputedStyle(e).fontSize);
+  await page.evaluate(() => NC.go("gatherings/build"));
+  await page.waitForSelector(".stats b");
+  assert.equal(await page.locator(".stats b").first().evaluate(e => getComputedStyle(e).fontSize), fs);
   await ctx.close();
 });

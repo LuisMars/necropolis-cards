@@ -67,7 +67,9 @@ function visibleRows() {
 function rowFx(r) {
   const fx = !r.blocked && P.fx.get(r.value);
   if (!fx || fx.total == null || fx.error) return "";
-  return `<small class="od${fx.over ? " bad" : ""}">${esc(signed(fx.delta || 0))}</small>` +
+  // One cost per row: the price is the cost; the signed change is shown only when it differs (a swap or a replaced item).
+  const same = r.cost != null && (fx.delta || 0) === r.cost;
+  return (same ? "" : `<small class="od${fx.over ? " bad" : ""}">${esc(signed(fx.delta || 0))}</small>`) +
     (fx.over && !fx.reason ? `<small class="od bad">${esc(t("overBy", { n: fx.over }))}</small>` : "");
 }
 

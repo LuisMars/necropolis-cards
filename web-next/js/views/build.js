@@ -78,7 +78,7 @@ export function viewTabs(c) {
     { href: "#gatherings/campaign", label: t("campaign"), current: v === "campaign" },
     { href: "#gatherings/play", label: t("play"), current: v === "play" },
     { href: "#gatherings/roster", label: t("roster"), current: v === "roster" },
-  ], { label: t("viewsLabel"), cls: "l3" });
+  ], { label: t("viewsLabel"), cls: "l3 measure" });
 }
 
 export function gatheringHead(c) {
@@ -86,7 +86,7 @@ export function gatheringHead(c) {
   const bits = [g.covenant ? iname(g.covenant) : t("noCovenant")];
   if (g.lair?.name) bits.push(g.lair.name);
   if (!campaignStarted(g)) bits.push(t("budgetN", { n: ev.budget ?? ev.deploymentLimit }));
-  return `<header class="ghead">
+  return `<header class="ghead measure">
     <h1 class="gname">${esc(g.name || t("unnamed"))}</h1>
     <p class="gsum">${bits.map(esc).join(" · ")}</p>
     <div class="gtools">${ib("edit-g", "pencil", t("editGathering"), { show: true, cls: "lbl-wide", attrs: 'aria-haspopup="dialog"' })}${ib("gatherings", "chevrons-up-down", t("openGatherings"), { show: true, cls: "lbl-wide", attrs: 'aria-haspopup="dialog"' })}</div>
@@ -103,11 +103,11 @@ function sub(m, e) {
   return bits.join(" · ");
 }
 
-function foldRow(m, e) {
+function foldRow(m, e, over = false) {
   const n = e.warnings.length;
   return ctl("fold", `<span class="nm"><b>${esc(modelName(m))}</b>${sub(m, e) ? `<i>${esc(sub(m, e))}</i>` : ""}${n ? `<span class="bad">${icon("triangle-alert")}${n}</span><span class="vh">${esc(tn("problemsN", n))}</span>` : ""}</span>
     ${stats(e.stats)}
-    <span class="cost"><b class="num">${e.cost}</b><small>${esc(t("obols"))}</small></span><span class="chev" aria-hidden="true">${icon("chevron-down")}</span>`, { cls: "fold", args: { uid: m.uid }, attrs: `aria-expanded="false" aria-label="${esc(t("expand", { model: modelName(m) }))}"` });
+    <span class="cost${over ? " over" : ""}"><b class="num">${e.cost}</b><small>${esc(t("obols"))}</small>${over ? `<span class="ov">${icon("triangle-alert")}<span class="vh">${esc(t("rowOver"))}</span></span>` : ""}</span><span class="chev" aria-hidden="true">${icon("chevron-down")}</span>`, { cls: "fold", args: { uid: m.uid }, attrs: `aria-expanded="false" aria-label="${esc(t("expand", { model: modelName(m) }))}"` });
 }
 
 /* ---- the open card -------------------------------------------------------- */
@@ -242,19 +242,25 @@ export function render(c) {
   if (!g || S.newForm) return newForm();
   const open = (uid) => S.open.has(uid);
   const ordered = [...g.models].sort((a, b) => (isLeaderKey(b.profile) ? 1 : 0) - (isLeaderKey(a.profile) ? 1 : 0));
+  // Over-limit rule: walk the rows in shown order (leader first) with a running total of model costs;
+  // a row is marked once the total including its cost exceeds the limit (it, and every row after it, pushes past).
+  const limit = campaignStarted(g) ? ev.deploymentLimit : ev.budget;
+  let run = 0;
   const rows = ordered.map((m) => {
     const e = ev.models.find(x => x.uid === m.uid);
-    return `<li class="${open(m.uid) ? "open" : ""}">${open(m.uid) ? card(g, m, e, ev) : foldRow(m, e)}</li>`;
+    run += Number(e.cost) || 0;
+    const over = limit != null && run > limit && !(Number(e.cost) <= 0);
+    return `<li class="${open(m.uid) ? "open" : ""}">${open(m.uid) ? card(g, m, e, ev) : foldRow(m, e, over)}</li>`;
   }).join("");
   const hasLeader = g.models.some(m => isLeaderKey(m.profile));
   const anyOpen = g.models.some(m => open(m.uid));
   const own = ev.warnings.filter(w => !w.model && w.code !== "over-budget" && w.code !== "over-deployment");
   const left0 = leftOf(g, ev);
   return gatheringHead(c) +
-    (left0 < 0 ? `<p class="over-row" role="status">${icon("triangle-alert")}<span>${esc(t("obolsOverBudget", { n: -left0 }))}</span></p>` : "") +
+    (left0 < 0 ? `<p class="over-row measure" role="status">${icon("triangle-alert")}<span>${esc(t("obolsOverBudget", { n: -left0 }))}</span></p>` : "") +
     (own.length ? `<div class="own">${probs(own)}</div>` : "") +
-    (g.models.length ? `<ul class="models">${rows}</ul>` : `<div class="empty"><p class="muted">${esc(t("emptyList"))}</p></div>`) +
-    `<div class="addrow">${btn("add-model", t(hasLeader ? "addModelBtn" : "addLeaderBtn"), { kind: "primary", ic: "plus", attrs: 'aria-haspopup="dialog"' })}` +
+    (g.models.length ? `<ul class="models measure">${rows}</ul>` : `<div class="empty"><p class="muted">${esc(t("emptyList"))}</p></div>`) +
+    `<div class="addrow measure">${btn("add-model", t(hasLeader ? "addModelBtn" : "addLeaderBtn"), { kind: "primary", ic: "plus", attrs: 'aria-haspopup="dialog"' })}` +
     (g.models.length > 1 ? btn("fold-all", anyOpen ? t("foldAll") : t("openAll"), { kind: "quiet", ic: anyOpen ? "chevrons-down-up" : "chevrons-up-down" }) : "") + `</div>` +
     stash(g);
 }

@@ -315,14 +315,13 @@ test("open card: lists fold (Weapons, Armour open), gap round the card", async (
   await page.context().close();
 });
 
-test("picker (phone): last row scrolls clear of the preview; rows show their signed cost", async () => {
+test("picker (phone): last row scrolls clear of the preview; rows show one cost", async () => {
   const page = await open(browser, srv.base, { width: 390 });
   await sample(page);
   await page.click(".fold >> nth=1");
   await page.click('[data-act="m-pick"][data-list="weapons"]');
   await page.waitForSelector("#picker .opt");
-  await page.waitForFunction(() => document.querySelectorAll("#picker .opt .od").length >= 5, null, { timeout: 8000 });
-  assert.match(await page.locator("#picker .opt .od").first().textContent(), /obols|no change/);
+  assert.match(await page.locator("#picker .opt .oc").first().textContent(), /obols|free/);
   await page.evaluate(() => { const l = document.querySelector(".pk-list"); l.scrollTop = l.scrollHeight; });
   const clear = await page.evaluate(() => {
     const last = [...document.querySelectorAll(".pk-list .opt")].pop().getBoundingClientRect();
@@ -442,7 +441,7 @@ test("one column of folded rows at 1280, leader first, chevron on each row", asy
   const r = await page.evaluate(() => [...document.querySelectorAll(".models > li:not(.open) .fold")].map(f => { const b = f.getBoundingClientRect(); return { x: Math.round(b.left), w: Math.round(b.width), chev: !!f.querySelector(".chev .nc-icon") }; }));
   assert.ok(r.length >= 3);
   assert.equal(new Set(r.map(x => x.x)).size, 1, "all rows in one column");
-  assert.ok(r.every(x => x.chev && x.w <= 880), "chevron on each row, list at most 880px");
+  assert.ok(r.every(x => x.chev && x.w <= 960), "chevron on each row, list at most 960px");
   const stat = await page.evaluate(() => new Set([...document.querySelectorAll(".fold .stats")].map(s => Math.round(s.getBoundingClientRect().left))).size);
   assert.equal(stat, 1, "stat strips aligned");
   const first = await page.locator(".models > li .nm b").first().textContent();

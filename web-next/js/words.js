@@ -35,6 +35,7 @@ const W = {
   obolsOverN:     ["{n} obols over", "{n} óbolos de más"],
   obolsOverBudget:["Over the build limit by {n} obols. Remove something or start the campaign.", "Te pasas del límite en {n} óbolos. Quita algo o empieza la campaña."],
   modelsN:        ["1 model|{n} models", "1 miniatura|{n} miniaturas"],
+  rowOver:        ["Over the limit", "Pasa del límite"],
   problemsN:      ["1 problem|{n} problems", "1 problema|{n} problemas"],
   valid:          ["Valid", "Válido"],
   goTo:           ["Go to it", "Ir"],

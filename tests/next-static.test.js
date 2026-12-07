@@ -54,8 +54,9 @@ test("square corners, no offset shadows, no gradients or halftone, no ellipsis",
 });
 
 test("themes: light tokens plus ONE dark token set, screen only; no old palettes", () => {
-  const dark = [...css.matchAll(/html\[data-theme="dark"\][^{]*\{([^}]*)\}/g)];
-  assert.equal(dark.length, 1, "one [data-theme=dark] block");
+  // Token blocks only (a screen may add a scoped dark rule, e.g. dimmed card art).
+  const dark = [...css.matchAll(/html\[data-theme="dark"\][^{]*\{([^}]*)\}/g)].filter(m => /--paper:/.test(m[1]));
+  assert.equal(dark.length, 1, "one [data-theme=dark] token block");
   assert.match(css, /@media screen \{\s*html\[data-theme="dark"\]/);
   assert.match(css, /@media screen and \(prefers-color-scheme: dark\)/);
   for (const f of jsFiles()) assert.doesNotMatch(read(f), /data-nc-palette|theme-select/, f);
