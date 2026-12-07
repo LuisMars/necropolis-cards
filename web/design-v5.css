@@ -2197,3 +2197,18 @@
       linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
   }
 }
+
+/* Folded model rows: one clean list. Desktop: one row per model, name left,
+ * the stat strip in the same fixed-width right column on every row (so the
+ * strips line up as a table), the menu centred on the row. Phone keeps name
+ * line then strip. */
+@media screen and (min-width:861px){
+  html .bd-layout .bd-main{grid-template-columns:minmax(0,1fr)}
+  html .bd-model:has(.bd-model-fold.folded) .bd-model-head{align-items:center;gap:var(--s3)}
+  html .bd-model-fold.folded{flex-wrap:nowrap;gap:0 var(--s3)}
+  html .bd-model-fold.folded .bd-fold-text{flex:1 1 0;order:0;flex-wrap:nowrap}
+  html .bd-model-fold.folded .bd-fold-name{overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  html .bd-model-fold.folded .bd-fold-type{white-space:nowrap}
+  html .bd-model-fold.folded .bd-fold-warn{order:1}
+  html .bd-model-fold.folded .bd-fold-strip{order:2;flex:0 0 26rem;margin:var(--s1) 0}
+}
