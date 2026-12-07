@@ -238,10 +238,12 @@ async function start() {
   const d = cur && drafts.get(cur.id);
   if (d && !same(d, cur)) store.save(d);
   if (cur) drafts.remove(cur.id);
+  const shared = location.hash.startsWith("#import=") ? location.hash : null;
   S.route = startRoute();
   history.replaceState(null, "", `#${S.route}`);
   S.ready = true;
   render();
+  if (shared) settings.importSharedHash(shared);
 }
 
 // Screens register after this module is evaluated (views import app.js).

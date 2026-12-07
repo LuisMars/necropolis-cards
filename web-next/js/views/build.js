@@ -365,7 +365,13 @@ function editBody() {
     seg("g-cov", covenants().map(c => ({ value: c.key, label: iname(c.key), note: covNote(c) })), g.covenant, { label: L("covenant"), cls: "auto left" }) + `</div>` +
     `<div class="fld"><span class="lbl">${esc(L("lair"))}</span><div class="row">` +
     field("g-lair", L("lair"), g.lair?.name || "", { hideLabel: true, cls: "grow" }) +
-    btn("lair-roll", L("rollLair"), { kind: "line", ic: "dices" }) + `</div></div>`;
+    btn("lair-roll", L("rollLair"), { kind: "line", ic: "dices" }) + `</div></div>` +
+    `<div class="fld"><span class="lbl">${esc(t("shareFiles"))}</span><div class="row">` +
+    btn("share", t("shareLinkBtn"), { kind: "line", ic: "link" }) +
+    btn("companion-link", t("companionBtn"), { kind: "line", ic: "copy" }) +
+    btn("export", t("exportBtn"), { kind: "line", ic: "download" }) +
+    btn("backup", t("backupBtn"), { kind: "line", ic: "download" }) +
+    btn("queue-cards", t("queueCardsBtn"), { kind: "line", ic: "printer" }) + `</div></div>`;
 }
 
 function openEdit(opener) {

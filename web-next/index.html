@@ -20,7 +20,16 @@
 <section class="probs" id="probs" hidden aria-label="Problems"></section>
 <main class="sheet" id="app" tabindex="-1"><p class="muted">Opening the crypt…</p></main>
 <!-- The print host: warband.js and print.js draw printed pages into these ids. The re-render never touches it. -->
-<section id="print-host" hidden></section>
+<section id="print-host" aria-label="Print preview">
+  <p class="ph-note" id="print-check" hidden></p>
+  <p class="ph-count" id="sheet-count" hidden></p>
+  <div class="wb-pages" id="wb-pages" hidden></div>
+  <div class="wb-compact" id="wb-compact" hidden></div>
+  <div class="sheets-wrap" id="roster-sheets" hidden></div>
+  <div class="sheets-wrap" id="sheets-wrap" hidden></div>
+  <!-- print.js reads these four at draw time; the screens keep them in step with their own options. -->
+  <div hidden aria-hidden="true"><input type="checkbox" id="bleed-toggle"><input type="checkbox" id="backs-toggle"><input type="checkbox" id="need-toggle"><input type="checkbox" id="ink-toggle"></div>
+</section>
 <footer class="fine">A fan-made companion for <b>Necropolis: A Diorama Skirmish Game</b> by Peter Vigors. Card art and rules text from the WIP v0.9 rulebook, for personal reference only. Not affiliated with Owl Shield Games.</footer>
 <script type="module" src="js/app.js"></script>
 </body>
