@@ -1,9 +1,11 @@
 // Vellum is the only theme: any stored or synced palette value is ignored and deleted.
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const vm = require("node:vm");
-const path = require("node:path");
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const KEY = "necropolis-ui-palette-v56";
 const src = fs.readFileSync(path.join(__dirname, "../web/js/design-palettes.js"), "utf8");
