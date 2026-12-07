@@ -17,6 +17,11 @@ import { esc, toast, closeMenu, hideToast } from "./ui.js";
 import { t, tn, lang } from "./words.js";
 import { header, probsPanel } from "./views/header.js";
 import * as build from "./views/build.js";
+import * as campaign from "./views/campaign.js";
+import * as play from "./views/play.js";
+import * as roster from "./views/roster.js";
+import * as cards from "./views/cards.js";
+import * as settings from "./views/settings.js";
 
 /* ---- state ---------------------------------------------------------------- */
 
@@ -42,7 +47,7 @@ export const route = () => ROUTES[S.route] || ROUTES.gatherings;
 const LS_ROUTE = "necropolis-ui-route-v1";
 
 /** Screens other than Build register here: { render(ctx) → html, head?(ctx) → html }. */
-export const screens = { build };
+export const screens = { build, campaign, play, roster, library: cards, queue: cards, settings };
 
 /* ---- the working gathering ------------------------------------------------ */
 

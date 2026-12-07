@@ -116,6 +116,13 @@ const W = {
 
 export const lang = () => state.lang || "en";
 
+/** A screen adds its own words here (one call at the top of its module), so
+ *  screens never edit each other's entries. Keys must be new. */
+export function addWords(more) {
+  for (const k of Object.keys(more)) if (k in W) console.warn(`word ${k} defined twice`);
+  Object.assign(W, more);
+}
+
 /** One interface word: web-next's own first, then the engine's labels. */
 export function t(key, vars) {
   const e = W[key];
