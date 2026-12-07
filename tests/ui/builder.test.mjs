@@ -1109,6 +1109,7 @@ test("a new beast starts with Claws and Fangs, keeps them, and swaps them when i
   await go(page, "gatherings");
   await page.click('#bd-body [data-act="start-first"]');
   await page.waitForTimeout(150);
+  await page.keyboard.press("Escape");   // the leader list opens by itself
   await choose(page, '[data-act="add-model"]', "leaders/lich");
   await choose(page, '[data-act="add-model"]', "minions/small-beast");
   const { uid, weapons } = (await working(page)).models.at(-1);

@@ -318,6 +318,7 @@ function onKey(e) {
   const i = rows.findIndex(r => r.dataset.value === ctx.active);
   const go = (j) => { e.preventDefault(); setActive(rows[Math.max(0, Math.min(rows.length - 1, j))]); };
   switch (e.key) {
+    case "Escape":    if (e.target.matches("input")) { e.preventDefault(); dlg.close(); } break;
     case "ArrowDown": go(i + 1); break;
     case "ArrowUp":   go(i - 1); break;
     case "PageDown":  go(i + 8); break;
