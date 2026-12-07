@@ -2212,3 +2212,10 @@
   html .bd-model-fold.folded .bd-fold-warn{order:1}
   html .bd-model-fold.folded .bd-fold-strip{order:2;flex:0 0 26rem;margin:var(--s1) 0}
 }
+
+/* Phone: label columns weighted by the words in them ("A Distancia" is the
+ * longest), so no stat label is clipped in either language. */
+@media screen and (max-width:860px){
+  html .bd-fold-strip{grid-template-columns:.8fr .55fr 1.15fr 1.35fr .8fr minmax(4.25rem,auto)}
+  html .bd-fold-strip .bd-fold-stat i{font-size:10px;letter-spacing:0;padding:0 1px}
+}

@@ -65,7 +65,18 @@ const $importBtn = $("bd-import");
 
 let hooks = {};
 let retypeNote = 0;       // obols the last type change took from the treasury
-let status = "";          // one line of feedback from the last action (HTML)
+let statusFn = null;      // one line of feedback from the last action: a function that gives its HTML in the current language
+let statusTimer = 0, statusView = "";
+const statusHtml = () => {
+  if (statusFn && statusView !== view) { statusFn = null; clearTimeout(statusTimer); }   // another view: it no longer applies
+  return statusFn ? statusFn() : "";
+};
+/** Show a line of feedback until the player leaves the view or ~8 s pass; null clears it. */
+function setStatus(fn) {
+  statusFn = fn; statusView = view;
+  clearTimeout(statusTimer);
+  if (fn) statusTimer = setTimeout(() => { statusFn = null; document.querySelectorAll(".bd-status").forEach(n => n.remove()); }, 8000);
+}
 let ownOpen = false;      // the gathering's own problems, listed under their count
 let summaryOpen = false;  // every warning listed, opened from the ledger
 /* Opening "After the battle" only shows the wizard. The sequence is written to
@@ -116,12 +127,12 @@ function undo() {
   const prev = popUndo(cur.id, store.get(cur.id));
   if (!prev) return;
   keep(prev);
-  status = esc(L("undone"));
+  setStatus(() => esc(L("undone")));
   renderBuilder();
 }
 
 function keep(g) {
-  status = "";   // "Changes saved", a copied link… no longer describe it
+  setStatus(null);   // "Changes saved", a copied link… no longer describe it
   // Back to exactly what is saved: no draft needed.
   if (same(g, store.get(g.id))) drafts.remove(g.id);
   else drafts.set(g);
@@ -151,7 +162,7 @@ const queuedHtml = (n) => `${esc(plural("cardsAddedN", n, lang()))} ` +
 
 export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRosterSkip, setRosterBoxes }) {
   hooks = { onChange, navigate, onRender, rosterInfo, setRosterSkip, setRosterBoxes };
-  $newBtn.addEventListener("click", () => { store.save(newGathering()); status = ""; goView("gathering"); renderBuilder(); });
+  $newBtn.addEventListener("click", () => { store.save(newGathering()); setStatus(null); goView("gathering"); renderBuilder(); });
   $dupBtn.addEventListener("click", () => {
     const g = working();
     if (!g) return;
@@ -163,7 +174,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
     if (!g || !await confirmDialog(plural("confirmDelete", (g.models || []).length, lang(), { name: g.name || L("untitled") }), { okLabel: fill(L("deleteNamed"), { name: g.name || L("untitled") }), danger: true }) || store.current()?.id !== g.id) return;
     // Confirm first; the toast's Undo is a second safety net that puts the gathering (and its draft) back.
     const saved = store.get(g.id), draft = drafts.get(g.id);
-    clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); status = ""; renderBuilder();
+    clearUndo(g.id); drafts.remove(g.id); store.remove(g.id); setStatus(null); renderBuilder();
     showToast(L("gatheringDeleted"), { action: L("undo"), onAction: () => {
       if (saved) store.save(saved);
       if (draft) drafts.set(draft);
@@ -199,7 +210,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   $pick.addEventListener("change", () => {
     const g = store.get($pick.value);
     if (g) store.save(g);   // saving makes it current; its draft, if any, stays
-    status = "";
+    setStatus(null);
     renderBuilder();
   });
   $body.addEventListener("change", onChange_);
@@ -255,7 +266,7 @@ function edit(fn, act = "") {
   keep(g);
   if (affinityNote?.length) showToast(describeAffinityChanges(affinityNote, catalog(), lang()), { action: L("undo"), onAction: undo });
   affinityNote = null;
-  if (retypeNote) status = esc(L("retypeCharged").replace("{n}", retypeNote));
+  if (retypeNote) setStatus(() => esc(L("retypeCharged").replace("{n}", retypeNote)));
   redraw();
 }
 let affinityNote = null;   // models whose keyword the last covenant change moved
@@ -455,7 +466,7 @@ function onClick(e) {
     case "start-first": {
       const g0 = newGathering();
       if (firstCov) { setCovenant(g0, firstCov); firstCov = null; }
-      store.save(g0); status = ""; openLeaderNext = true; goView("gathering"); renderBuilder(); return;
+      store.save(g0); setStatus(null); openLeaderNext = true; goView("gathering"); renderBuilder(); return;
     }
     case "load-sample": loadSample(); return;
     case "pl-reset":
@@ -501,10 +512,10 @@ function onClick(e) {
     case "import":  $importBtn.click(); return;
     case "open-queue": hooks.navigate?.("cards/queue"); return;
     case "undo":    undo(); return;
-    case "save":    { const before = store.get(g.id); store.save(drafts.get(g.id)); rebaseUndo(g.id, before, store.get(g.id)); }  drafts.remove(g.id); status = esc(L("saved")); renderBuilder(); return;
+    case "save":    { const before = store.get(g.id); store.save(drafts.get(g.id)); rebaseUndo(g.id, before, store.get(g.id)); }  drafts.remove(g.id); setStatus(() => esc(L("saved"))); renderBuilder(); return;
     case "discard":
       confirmDialog(L("confirmDiscardDraft"), { okLabel: L("discard"), danger: true }).then((ok) => {
-        if (ok && working()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); status = ""; renderBuilder(); }
+        if (ok && working()?.id === g.id) { clearUndo(g.id); drafts.remove(g.id); setStatus(null); renderBuilder(); }
       });
       return;
   }
@@ -691,12 +702,12 @@ function queueCards(g) {
     }
     saveQueue();
     hooks.onChange?.();
-    status = `${esc(plural("cardsRemovedN", q.cards.length, lang()))} <button type="button" class="link" data-act="open-queue">${esc(L("openQueue"))}</button>`;
+    setStatus(() => `${esc(plural("cardsRemovedN", q.cards.length, lang()))} <button type="button" class="link" data-act="open-queue">${esc(L("openQueue"))}</button>`);
   } else {
     state.queue.push(...q.missing);
     saveQueue();
     hooks.onChange?.();
-    status = queuedHtml(q.missing.length);
+    { const n = q.missing.length; setStatus(() => queuedHtml(n)); }
   }
   renderBuilder();
 }
@@ -705,10 +716,10 @@ function queueCards(g) {
 async function copyShare(g) {
   const url = await shareUrl(g, location.origin + location.pathname);
   const shown = `<input class="bd-link" readonly value="${esc(url)}">`;
-  status = shown;
+  setStatus(() => shown);
   renderBuilder();
   navigator.clipboard?.writeText(url).then(() => {
-    status = `${esc(L("shareCopied"))} ${shown}`;
+    setStatus(() => `${esc(L("shareCopied"))} ${shown}`);
     renderBuilder();
   }, () => {});
 }
@@ -717,10 +728,10 @@ function copyLink(g) {
   const url = linkUrl(g, catalog());
   // Always show the link too, in case the clipboard is unavailable.
   const shown = `<input class="bd-link" readonly value="${esc(url)}">`;
-  status = shown;
+  setStatus(() => shown);
   renderBuilder();
   navigator.clipboard?.writeText(url).then(() => {
-    status = `${esc(L("linkCopied"))} ${shown}`;
+    setStatus(() => `${esc(L("linkCopied"))} ${shown}`);
     renderBuilder();
   }, () => {});
 }
@@ -951,7 +962,7 @@ function rosterBarHtml(g) {
         ${boxes}${cards}
         ${queueButtonHtml(g)}
         <span class="roster-slot" id="roster-slot"></span>
-        ${status ? `<div class="bd-status" role="status">${status}</div>` : ""}
+        ${statusHtml() ? `<div class="bd-status" role="status">${statusHtml()}</div>` : ""}
       </div>
     </div>`;
 }
@@ -1043,7 +1054,7 @@ function gatheringHeadHtml(g, ev) {
       <span class="bd-tools-slot"></span><span class="bd-brk" aria-hidden="true"></span>
       <p class="bd-gsum">${esc(summary)}</p>${foldAll}
       ${warnings}
-      ${status && view !== "roster" ? `<div class="bd-status" role="status">${status}</div>` : ""}
+      ${statusHtml() && view !== "roster" ? `<div class="bd-status" role="status">${statusHtml()}</div>` : ""}
     </section>`;
 }
 
@@ -1230,10 +1241,13 @@ function gotoModel(uid) {
 const target = (n) => (n == null ? "—" : `${n}+`);
 
 /** The five stats as ruled cells for the folded model row. */
+/** A stat strip label: the book prints "M" over the Move value (Spanish); the other four are written out. */
+const statLabel = (k) => L(k === "move" ? "moveShort" : k);
+
 function foldStatsHtml(e) {
   return [["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
     ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp]]
-    .map(([k, v]) => `<span class="bd-fold-stat"><i>${esc(L(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("");
+    .map(([k, v]) => `<span class="bd-fold-stat"><i>${esc(statLabel(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("");
 }
 
 /**
@@ -1275,7 +1289,7 @@ function modelHtml(g, m, e, idx) {
     ["ap", e.stats.ap], ["move", e.stats.move], ["violence", target(e.stats.violence)],
     ["ranged", target(e.stats.ranged)], ["hp", e.stats.hp],
     ...(leader ? [["mana", e.mana], ["spells", e.spellsAllowed]] : []),
-  ].map(([k, v]) => `<div class="bd-stat"><dt>${STAT_TERMS.includes(k) ? statTerm(m, k) : esc(L(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
+  ].map(([k, v]) => `<div class="bd-stat"><dt>${STAT_TERMS.includes(k) ? statTerm(m, k) : esc(statLabel(k))}</dt><dd>${esc(String(v ?? "—"))}</dd></div>`).join("");
   const statBoxes = STAT_TERMS.filter(k => openRules.has(openKey(m.uid, "stat", k)))
     .map(k => `<p class="bd-term-box" id="bd-stat-${uid}-${k}">${esc(L("term" + k[0].toUpperCase() + k.slice(1)))}</p>`).join("");
 
@@ -1382,7 +1396,7 @@ function damageHtml(m, key, row, rid) {
 function statTerm(m, k) {
   const uid = esc(m.uid), rk = openKey(m.uid, "stat", k), open = openRules.has(rk), name = L(k);
   return `<button type="button" class="bd-term bd-stat-term" data-act="rule" data-rk="${esc(rk)}" data-fid="${uid}-stat-${k}" aria-expanded="${open}" ` +
-    `aria-controls="bd-stat-${uid}-${k}" aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(name)}</button>`;
+    `aria-controls="bd-stat-${uid}-${k}" aria-label="${esc(fill(L(open ? "hideTerm" : "showTerm"), { name }))}">${esc(statLabel(k))}</button>`;
 }
 
 function chipsHtml(m, list, g) {

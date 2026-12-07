@@ -106,7 +106,7 @@ const target = (n) => (n == null ? "—" : `${n}+`);
 const clean = (v) => { const s = String(v ?? "").trim(); return s === "—" || s === "-" ? "" : s; };
 /** The five profile stats as aligned cells (AP, Move, Violence, Ranged, HP max). */
 const statStrip = (st, L) => `<span class="bd-play-stats">${[["ap", st.ap], ["move", st.move], ["violence", target(st.violence)],
-  ["ranged", target(st.ranged)], ["hp", st.hp]].map(([k, v]) => `<span class="bd-play-stat"><i>${esc(L(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("")}</span>`;
+  ["ranged", target(st.ranged)], ["hp", st.hp]].map(([k, v]) => `<span class="bd-play-stat"><i>${esc(k === "move" ? L("moveShort") : L(k))}</i><b>${esc(String(v ?? "—"))}</b></span>`).join("")}</span>`;
 /** What a player reads mid-game from a card row: weapon attacks/damage/range, spell AP/channel, armour value. */
 function numsOf(row, lang, L) {
   if (!row) return "";

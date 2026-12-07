@@ -721,6 +721,7 @@ const UI = {
   kindFree:       ["{name} · {kind}", "{name} · {kind}"],
   ap:             ["AP", "PA"],
   move:           ["Move", "Movimiento"],
+  moveShort:      ["Move", "M"],
   violence:       ["Violence", "Violencia"],
   ranged:         ["Ranged", "A Distancia"],
   hp:             ["HP", "HP"],

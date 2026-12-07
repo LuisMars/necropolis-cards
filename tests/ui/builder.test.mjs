@@ -2017,3 +2017,31 @@ test("counts of one read in the singular, in both languages", async () => {
   assert.match(await text(page, ".bd-bar-models"), /^1\s+Miniatura$/);
   assert.deepEqual(errors, []);
 });
+
+test("Spanish stat strips say M over Move and fit 390; the status line translates, and goes on a view change", async () => {
+  const { page, errors } = await open();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await importLink(page);
+  await page.click('[data-act="fold-all"]');
+  await page.waitForTimeout(100);
+  const labels = () => page.$$eval(".bd-model-fold.folded .bd-fold-stat i", ns => ns.map(n => ({ t: n.textContent, clip: n.scrollWidth > n.clientWidth + 1 })));
+  assert.equal((await labels())[1].t, "Move");
+  await choose(page, "#lang-select", "es");
+  await page.waitForTimeout(200);
+  const es = await labels();
+  assert.ok(es.length >= 5);
+  assert.deepEqual([...new Set(es.map(l => l.t))], ["PA", "M", "Violencia", "A Distancia", "HP"]);
+  assert.deepEqual(es.filter(l => l.clip), [], "a stat label is clipped at 390");
+  // The status line: English, then Spanish after a language switch, then gone on another view.
+  await sheetCards(page, true);
+  assert.match(await text(page, ".bd-status[role=status]"), /Cartas|cartas|tarjetas/);
+  await choose(page, "#lang-select", "en");
+  await page.waitForTimeout(200);
+  assert.match(await text(page, ".bd-status[role=status]"), /added to the print queue/);
+  await choose(page, "#lang-select", "es");
+  await page.waitForTimeout(200);
+  assert.doesNotMatch(await text(page, ".bd-status[role=status]"), /added to the print queue/);
+  await page.click('[data-act="view"][data-view="roster"]');
+  assert.equal(await page.locator(".bd-status[role=status]").count(), 0, "status stays after a view change");
+  assert.deepEqual(errors, []);
+});
