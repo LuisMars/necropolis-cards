@@ -52,6 +52,10 @@ async function expandAll(page) {
 }
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+/** Classes of the visible fixed or sticky bars (wider than 60% of the viewport, 20-120 px tall). */
+const stuckBars = (page) => page.evaluate(() => [...document.querySelectorAll("body *")]
+  .filter(e => ["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.closest("section.tab:not(.active)") && e.offsetHeight > 20 && e.offsetHeight < 120 && e.offsetWidth > innerWidth * 0.6 && !e.closest("[hidden]"))
+  .map(e => e.className.split(" ")[0]));
 const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test("undo: the button and Ctrl+Z take back a removed model", async () => {
@@ -106,16 +110,17 @@ test("folded rows: five stats and the cost fit at 390 px", async () => {
   assert.ok(fb.x >= 0 && fb.x + fb.width <= PHONE.width + 1);
 });
 
-test("phone: jump row is one line and sticks at the top, clear of the bottom band", async () => {
+test("phone: jump row is one line in the page flow; the header is the only bar that stays", async () => {
   const page = await open(PHONE);
   await importLink(page);
+  const side = await box(page, ".bd-nav-list");
+  assert.ok(side && side.height < 80, "jump row is one slim line: " + JSON.stringify(side));
+  assert.deepEqual(await stuckBars(page), ["app"]);
   await page.evaluate(() => window.scrollTo(0, 1800));
   await page.waitForTimeout(150);
-  const side = await box(page, ".bd-nav-list"), bar = await box(page, ".bd-bar");
-  assert.ok(side && bar);
-  assert.ok(!overlaps(side, bar), `jump row ${JSON.stringify(side)} overlaps summary ${JSON.stringify(bar)}`);
-  assert.ok(side.y >= 0 && side.y < 24 && side.height < 80, "jump row near the top: " + JSON.stringify({ side, bar }));
-  assert.ok(bar.y > PHONE.height / 2 && bar.y + bar.height <= PHONE.height, "summary band is at the bottom");
+  assert.deepEqual(await stuckBars(page), ["app"]);
+  const h = await box(page, "header.app");
+  assert.ok(h.y >= 0 && h.y < 2 && h.height <= 52, `header stays on top: ${JSON.stringify(h)}`);
 });
 
 test("first visit: covenant buttons and one Start button", async () => {
@@ -135,19 +140,22 @@ test("first visit: covenant buttons and one Start button", async () => {
   await page.waitForSelector('dialog.nc-choice[open]');
 });
 
-test("phone: one slim header line, no bottom nav; the band and update notice share the foot", async () => {
+test("phone: one slim header line that holds the totals; no bottom band; update notice at the foot", async () => {
   const page = await open(PHONE);
   const h = await box(page, "header.app"), nav = await box(page, "nav.tabs");
   assert.ok(h.height <= 52, `header is one slim line, ${h.height} px`);
   assert.ok(nav.y >= 0 && nav.y + nav.height <= h.y + h.height + 1, "tabs sit inside the header");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("nav.tabs")).position), "static");
   await importLink(page);
+  const h2 = await box(page, "header.app"), sum = await box(page, "#hdr-sum .bd-bar");
+  assert.ok(h2.height <= 52, `header with totals is still one line, ${h2.height} px`);
+  assert.ok(sum.y >= h2.y && sum.y + sum.height <= h2.y + h2.height + 1, "totals sit inside the header");
+  assert.ok(await noSideways(page));
   await page.evaluate(() => window.scrollTo(0, 400));
-  const bar = await box(page, ".bd-bar");
-  assert.ok(Math.abs(bar.y + bar.height - PHONE.height) < 2, "the band sits on the screen foot");
+  assert.equal(await page.locator("section.bd-bar:visible").count(), 1);
   await page.evaluate(() => { document.getElementById("nc-update").hidden = false; });
   const up = await box(page, "#nc-update");
-  assert.ok(!overlaps(up, bar), `update notice ${JSON.stringify(up)} hidden by the band`);
+  assert.ok(up.y + up.height <= PHONE.height && up.y > PHONE.height / 2, `update notice at the foot ${JSON.stringify(up)}`);
 });
 
 test("phone: the open tab is scrolled into view when the strip overflows", async () => {

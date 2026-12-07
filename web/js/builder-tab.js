@@ -53,7 +53,7 @@ import { afterBattleHtml, afterBattleChange, afterBattleClick, syncRequired } fr
 
 const $pick   = $("bd-pick");
 const $body   = $("bd-body");
-const $draft  = $("bd-draft-slot");   // after every tab, so its bar sticks on the Roster too
+const $sum    = $("hdr-sum");         // the totals live in the header: the only bar that stays on screen
 const $newBtn = $("bd-new");
 /** The covenant picked on the first-visit screen, until the gathering starts. */
 let firstCov = null;
@@ -216,7 +216,7 @@ export function initBuilder({ onChange, navigate, onRender, rosterInfo, setRoste
   });
   initSheet();
   $body.addEventListener("click", onClick);
-  $draft.addEventListener("click", onClick);
+  $sum.addEventListener("click", onClick);
   // A die typed or a choice made (no redraw) can enable an Apply button.
   for (const t of ["input", "change"]) $body.addEventListener(t, () => syncRequired($body));
   // Folding sections remember whether they're open ("toggle" doesn't bubble).
@@ -834,7 +834,7 @@ function draw() {
     `${dirty(x) ? ` (${esc(L("unsavedShort"))})` : ""}</option>`).join("");
 
   if (!g) {
-    $draft.innerHTML = "";
+    $sum.innerHTML = "";
     const covs = covenantChoicesHtml(firstCov, "first-cov");
     $body.innerHTML = `<div class="bd-empty"><h2 class="bd-first-title">${esc(L("newGathering"))}</h2>
       <p class="bd-cov-prompt" id="bd-cov-prompt">${esc(L("pickCovenantFirst"))}</p>
@@ -846,7 +846,8 @@ function draw() {
     return;
   }
   const ev = evaluate(g, catalog());
-  const bar = summaryBarHtml(g, ev);
+  $sum.innerHTML = summaryBarHtml(g, ev);
+  const bar = draftHtml(g);
   const head = `${gatheringHeadHtml(g, ev)}${viewTabsHtml()}${summaryOpen && hiddenWarnings(ev) ? warningSummaryHtml(g, ev) : ""}`;
   if (view === "roster") {
     $body.innerHTML = `${bar}<div class="bd-roster-head">${head}${rosterBarHtml(g)}</div>`;
@@ -866,7 +867,6 @@ function draw() {
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
       </div>`;
   }
-  $draft.innerHTML = "";
   $body.querySelector(".bd-tools-slot")?.append($toolbar);
   watchModels();
   syncRequired($body);
@@ -884,18 +884,10 @@ function draw() {
   }
   refreshPicker();
   drawSheet();
-  measureBar();
 }
-
-/* The summary bar wraps on a phone, so the jump row sticks under its real height. */
-function measureBar() {
-  const bar = document.querySelector(".bd-bar");
-  document.documentElement.style.setProperty("--nc-bar-h", `${bar ? bar.offsetHeight : 0}px`);
-}
-window.addEventListener("resize", measureBar);
 
 /**
- * The bar fixed to the bottom of the sheet (merged with the draft actions) in every view: the same
+ * The totals in the header (the one bar that stays on screen) in every view: the same
  * figures the header opens with (spend against the first build's budget, or
  * the treasury once the campaign has started), the model count and the
  * warning count. Only the warning count is a button. It has no live region:
@@ -912,14 +904,12 @@ function summaryBarHtml(g, ev) {
   const n = ev.warnings.length;
   return `
     <section class="bd-bar" aria-label="${esc(L("summary"))}">
-      ${draftHtml(g)}
       <div class="bd-bar-row">
         <span class="bd-bar-cost${over ? " over" : ""}">${cost}${over ? `<strong class="bd-bar-over">${esc(L("overShort"))}</strong>` : ""}</span>
         <span class="bd-bar-models"><b>${g.models.length}</b> <span class="bd-bar-lbl">${esc(plural("modelsBar", g.models.length, lang()))}</span></span>
         ${n
           ? `<button type="button" class="bd-bar-warn" data-act="bar-warn" aria-label="${esc(plural("warningsGo", n, lang()))}"><span class="bd-bar-num">${icon("triangle-alert")}<b>${n}</b></span><span class="bd-bar-lbl">${esc(plural("problemsBar", n, lang()))}</span></button>`
           : `<span class="bd-bar-ok"><span class="bd-bar-num">${icon("check")}</span><span class="bd-bar-lbl">${esc(L("validBar"))}</span><span class="visually-hidden">${esc(L("noWarnings"))}</span></span>`}
-        <button type="button" class="bd-bar-play${view === "play" ? " on" : ""}" data-act="view" data-view="play" aria-pressed="${view === "play"}">${esc(L("playOpen"))}</button>
       </div>
     </section>`;
 }
