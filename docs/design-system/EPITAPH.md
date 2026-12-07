@@ -94,7 +94,7 @@ There are no rounded corners in the app. `tests/clarity.test.js` (D2) keeps reje
 - **Text, number, date, search, textarea**: plaque with `--nc-line` line and plaque face; focus turns the line ink and 2.5px, plus the 2px focus ring. Placeholder in `--nc-muted`.
 - **Select** (native fallback and the themed trigger): the same plaque, the chevron in ink on the right, 44px end cap. The popup is a plaque-coloured panel with a 1px ink line (menus are not plaques: they must not look pressable as a whole).
 - **Stepper** (`button.bd-step`, Library queue - N +): each button is a small secondary plaque; the number sits between them in bold figures.
-- **Checkboxes**: native, `accent-color: var(--nc-primary)`, 20px, inside a 44px label.
+- **Checkboxes and radios**: still real inputs (keyboard, forms), drawn as a 22px cut-corner box (4px cut, `--nc-line` line) inside a 44px label. Checked: ink line, an ink square-ended check (checkbox) or an ink square (radio). Hover and focus: 2.5px ink line plus the 2px focus ring. No circles. See 2c.
 
 ### Chips and tags
 
@@ -130,6 +130,20 @@ Contents (the models list beside the cards) stay a left rule with a thick left m
 ### The gathering head
 
 Name in blackletter, left-aligned on wide screens; the summary line in `--nc-secondary`; Edit gathering is a secondary plaque. A single soft rule under the head (no double rules).
+
+## 2c. Controls, counts, callouts, centring (owner, 2026-12-07)
+
+- **Frame weights are whole device pixels.** `--ep-w` (1.5px), `--ep-w1` (1px) and `--ep-b-strong` (2.5px) are re-set on `:root` by `snapFrameLines()` in `web/js/main.js` to the nearest whole number of device pixels (2, 1, 3 at 1x; 1.6px, 0.8px, 2.4px at 125%). A bar that is a fraction of a device pixel painted thinner on one side (Edit gathering's right edge at a fractional width and 125% zoom). Set `--ep-b:var(--ep-w)`, never a literal `1.5px`.
+- **Segmented choice** (replaces a select): `<fieldset class="ep-segment"><label><input type="radio" name=".."><span>Word</span></label>...</fieldset>`. The radio is a real, invisible input over the plaque; the chosen span has an ink line and bold words, others a stone line. 44px high, chip corner.
+- **Counts**: ink figures (Alegreya, lining, tabular, bold) in a small chip-corner tag (`.in-queue`, `.printed-n`, `.queue-n`, nav count, `.bd-mana-n`); no pill, no circle. Nudged 1px up for optical centring.
+- **Callouts** (one family, chip corner, even padding `--s3`/`--s4`, a 18px square marker):
+  - Info (`.print-check`, `.bd-term-box`, `.bd-deploy-note`, `.bd-owed`, `.nc-sync-note`, `.ep-callout`): ink line, marker "i".
+  - Problem (`.bd-warn`, `.bd-notice`, `.bd-sum`, `.ep-callout.problem`): rubric (`--nc-error`) line, the warning icon or marker "!". Words stay ink. The old amber is no longer used for problems.
+  - Good (`.ep-callout.good`): success line, marker check.
+  - Plain hints (`.bd-hint`) stay unboxed secondary text.
+- **Problem list** (`.bd-sum`): one callout; each model is a small Alegreya SC heading; each problem is a full-width 44px text button with a 7px rubric square marker, underlined on hover and focus, no button chrome.
+- **Optical centring**: Alegreya SC rides about 0.5px high, Alegreya figures 0.5px low, lowercase in fields about 1px low. Buttons get `padding-top:1px`; text fields `padding-top: s2 - .5px`, `padding-bottom: s2 + 1px`; number fields and count tags `padding-bottom:1px`. Placeholders use `--nc-muted` at full opacity (4.5:1).
+- Number inputs lose the native spin buttons; the page scrollbar is thin in `--nc-line`.
 
 ## 2b. Layout (after Sword Weirdos)
 
