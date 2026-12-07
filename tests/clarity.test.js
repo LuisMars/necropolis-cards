@@ -198,11 +198,14 @@ test("C1: the header Print is outlined except in the print queue", () => {
 test("C1: selected states are lines, not fills", () => {
   const css = read("../web/design-palettes.css");
   // One look per menu level (CLARITY-RULES C8), none of them a fill.
-  assert.match(css, /html header\.app nav\.tabs \.nav-item\.active\{background:transparent;border-bottom-color:var\(--nc-bone\)/);
-  assert.match(css, /\.bd-views:not\(\.nav-local\) button\[aria-pressed="true"\]\{\s*background:transparent;[^}]*inset 0 0 0 1px/);
+  // Epitaph: the open section tab is an ink outline cut at its top corners, no fill.
+  assert.match(css, /html header\.app nav\.tabs \.nav-item\.active\{background:transparent;border-color:var\(--nc-bone\)/);
+  assert.match(css, /html header\.app nav\.tabs \.nav-item\.active::before\{[^}]*linear-gradient\(to bottom right/);
+  // The open view tab is an ink cut-corner cell (a state, C8 level 2), white words.
+  assert.match(css, /\.bd-views:not\(\.nav-local\) button\[aria-pressed="true"\]\{\s*background:linear-gradient[^}]*color:var\(--nc-on-primary\);font-weight:700/);
   assert.match(css, /\.bd-views\.nav-local button\[aria-pressed="true"\]\{\s*background:transparent;[^}]*text-decoration:underline/);
   assert.match(css, /\.bd-crumbs li\.now button,[\s\S]*?background:transparent;[^}]*border-top-color:var\(--nc-bone\)/);
-  assert.match(css, /\.bd-picker-chips button\[aria-pressed="true"\]\{\s*background:transparent;[^}]*border-color:var\(--nc-bone\)/);
+  assert.match(css, /\.bd-picker-chips button\[aria-pressed="true"\]\{\s*background:transparent;[^}]*--ep-line:var\(--nc-bone\)/, "a chosen filter is an ink plaque line, not a fill");
   assert.match(css, /\.bd-nav-model\[aria-current="true"\]\{border-left-color:var\(--nc-bone\)/, "the models list marks the current card with a left bar, not the outline of a tab");
   const tab = read("../web/js/builder-tab.js");
   assert.match(tab, /\$\{gatheringHeadHtml\(g, ev\)\}\$\{viewTabsHtml\(\)\}/, "view tabs sit under the gathering head, inside it");

@@ -119,13 +119,8 @@
     margin:var(--s1) 0 var(--s4);
   }
   .bd-views button{min-height:var(--nc-target-sm);min-width:0;padding:var(--s2) var(--s3);border-radius:0;box-shadow:none}
-  .bd-views button[aria-pressed="true"]{
-    background:var(--nc-bone);color:var(--nc-bg);border:1px solid var(--nc-bone);
-    box-shadow:none;
-  }
   .bd-views button[aria-pressed="false"]{background:transparent;color:var(--nc-secondary);border:1px solid transparent}
   @media (hover:hover){.bd-views button[aria-pressed="false"]:hover{background:var(--nc-hover)}}
-  .bd-views button[aria-pressed="true"]:is(:hover,:focus-visible){background:var(--nc-bone);color:var(--nc-bg)}
   /* Three-affinity choice: accessible native radios in a segmented presentation. */
   .bd-affinity-control{
     border:0;margin:0;padding:0;display:flex;align-items:center;gap:0;
@@ -674,8 +669,6 @@
     background:transparent;border:1px solid transparent;border-radius:0;font:inherit;
   }
   @media (hover:hover){.bd-nav-model:hover{background:var(--nc-hover)}}
-  .bd-nav-model[aria-current="true"]{background:var(--nc-bone);border-color:var(--nc-bone);color:var(--nc-bg)}
-  .bd-nav-model[aria-current="true"] :is(.bd-nav-type,.bd-nav-cost,.bd-nav-n){color:var(--nc-bg)}
   .bd-nav-name{font:400 20px/1.2 var(--gothic);overflow-wrap:anywhere;grid-column:1}
   .bd-nav-type{grid-column:1;grid-row:2;font-size:var(--fs-s);color:var(--nc-secondary);overflow-wrap:anywhere}
   .bd-nav-cost{grid-column:2;grid-row:1;font-size:var(--fs-s);color:var(--nc-secondary);font-variant-numeric:lining-nums tabular-nums}
@@ -1272,12 +1265,6 @@
   .bd-first-quiet{margin:var(--s4) 0 0}
   .bd-first-quiet .link + .link{margin-left:var(--s4)}
 }
-/* Wide screens: the solid Print button sits beside the nav, so the open
-   destination is an outlined, bold word, not a second solid block. */
-@media screen and (min-width:861px){
-  header.app nav.tabs .nav-item.active{background:transparent;border-color:var(--nc-bone)}
-  header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-}
 /* Phone header: one slim line. Brand, section tabs (scroll sideways, the open
    one scrolled into view), the print button and the settings gear. No bottom nav:
    the builder's summary band is the only thing fixed to the foot. */
@@ -1298,8 +1285,6 @@
   header.app button.print-btn{flex:none;min-height:44px;padding:0 var(--s2)}
   .nav-settings-btn{flex:none;position:static;width:44px;height:44px;padding:0;border-width:1px}
   .nav-settings-btn #nav-settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  header.app nav.tabs .nav-item.active{background:transparent;border-color:transparent}
-  header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 }
 
 /* Play view: tally of turn, HP, AP and activated models. Palette variables only. */
@@ -1482,4 +1467,140 @@
   .bd-model-fold.folded .bd-fold-stat{flex:1;min-width:0;padding-inline:0}
   .bd-model-fold.folded .bd-fold-stat i{font:normal 400 9px/1.3 'Alegreya SC',Georgia,serif;letter-spacing:0;white-space:nowrap;max-width:100%;overflow:hidden}
   .bd-model-fold.folded .bd-fold-stats{grid-auto-columns:minmax(0,1fr)}
+}
+
+/* ==== Epitaph (docs/design-system/EPITAPH.md) ======================================
+ * The component language: cut-corner plaques on cool stone, one line weight, no
+ * curves, no shadows, one filled action. Screen only.
+ *
+ * A plaque is drawn by the element's own background: four corner triangles, four
+ * edges and two face bands, so it needs no pseudo-element, never clips a child
+ * (menus, popups) and keeps the focus ring. This layer owns `background` and
+ * `border` on every plaque (!important); a component changes its look only with
+ *   --ep-line  the line colour        --ep-face  the face colour
+ *   --ep-b     the line weight        --ep-c     the cut corner
+ * To add a component: put its selector in the defaults and in the plaque list
+ * below, or give the element the class `ep-plaque`. */
+@media screen {
+  :root{--ep-b:1.5px;--ep-b-strong:2.5px;--ep-c-ctl:8px;--ep-c-chip:5px;--ep-c-card:14px;--ep-c-tab:10px}
+
+  /* Defaults (no specificity, so any rule may override them). Every plaque sets
+     all four, so a chip inside a card never inherits the card's corner. */
+  :where(.ep-plaque,
+    button.primary,button.secondary,header.app button.print-btn,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,
+    .nc-toast,.nc-update){
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+  }
+  :where(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
+    .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
+    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-select-trigger,select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
+    --ep-line:var(--nc-line);--ep-face:var(--nc-control-bg);--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+  }
+  :where(.bd-tag,.bd-choice,.wb-chip,.bd-picker-chips button){
+    --ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
+  }
+  :where(.nc-toast,.nc-update){--ep-face:var(--nc-surface)}
+
+  /* The plaque. */
+  html :is(.ep-plaque,
+    button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,
+    .nc-toast,.nc-update,
+    #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
+    .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
+    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-select-trigger,
+    .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+  /* Native selects: the same plaque with the chevron as the top layer. */
+  html :is(select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      var(--nc-chevron) right 14px center/16px 16px no-repeat,
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+  }
+
+  /* Buttons by weight (C1). Primary is the one filled plaque. */
+  html :is(button.primary,header.app button.print-btn:not(.quiet)){--ep-line:var(--nc-primary);--ep-face:var(--nc-primary);color:var(--nc-on-primary)}
+  html :is(button.secondary,header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play){color:var(--nc-bone)}
+  html button.secondary.danger{--ep-line:var(--nc-error);color:var(--nc-error)}
+  /* A destructive dialog's confirm is the one other filled button (C1). */
+  html .nc-dialog-actions button.danger{--ep-line:var(--nc-error);--ep-face:var(--nc-error);color:var(--nc-on-primary)}
+  html :is(button.primary,button.secondary,header.app button.print-btn,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play):is(:disabled,[aria-disabled="true"]){
+    --ep-line:var(--nc-line-soft);--ep-face:transparent;color:var(--nc-disabled);opacity:1;
+  }
+  @media (hover:hover){
+    html :is(button.secondary,header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.nc-select-trigger,
+      .bd-picker-chips button):not(:disabled,[aria-disabled="true"]):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
+    html button.secondary.danger:not(:disabled):hover{color:var(--nc-error)}
+    html :is(button.primary,header.app button.print-btn:not(.quiet)):not(:disabled,[aria-disabled="true"]):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  }
+  #bd-body .bd-add-btn{font-family:'Alegreya SC',Georgia,serif;font-weight:700}
+
+  /* Fields: a stone line at rest, ink and heavier with focus; the 2px ring stays. */
+  html :is(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
+    .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
+    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
+    header.app .lang-picker select:not(.nc-select-src),.print-toolbar select):focus,
+  html .nc-select.is-open .nc-select-trigger,html .nc-select-trigger:focus{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong)}
+  html :is(input,select,textarea,.nc-select-trigger)[aria-invalid="true"]{--ep-line:var(--nc-error)}
+  html .nc-select-trigger[aria-disabled="true"]{--ep-line:var(--nc-line-soft);--ep-face:transparent}
+  /* Popups and menus are panels, not plaques: a 1px ink line, no corner. */
+  html :is(.nc-select-pop,.bd-menu-panel,.bd-share-menu,.lib-more-panel){border:1px solid var(--nc-bone)}
+
+  /* Chips: soft line at rest; chosen = ink line and bold words, never a fill. */
+  html :is(.bd-tag,.bd-choice,.wb-chip){color:var(--nc-bone)}
+  html .wb-chip.good{--ep-line:var(--nc-success);color:var(--nc-success)}
+  html .wb-chip.over{--ep-line:var(--nc-error);color:var(--nc-error)}
+  html .wb-chip.accent{--ep-line:var(--nc-bone)}
+
+  /* Toast and update notice: a plaque with ink words; the action is quiet. */
+  html :is(.nc-toast,.nc-update){color:var(--nc-bone)}
+  html .nc-toast button{background:transparent;border:0;font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;text-decoration:underline;text-underline-offset:4px}
+
+  /* Section nav (C8 level 1) stands on the header's ink rule. */
+  html header.app{border-bottom:var(--ep-b) solid var(--nc-bone)}
+  html header.app nav.tabs .nav-item{min-height:var(--nc-target)}
+  @media (min-width:861px){
+    html header.app{padding-top:0;padding-bottom:0;min-height:64px;align-items:center}
+    html header.app nav.tabs{align-self:flex-end;align-items:flex-end;gap:var(--s1)}
+    html header.app nav.tabs .nav-item{min-height:48px;padding:0 var(--s2)}
+    html header.app nav.tabs a.nav-count{border-color:var(--nc-line-soft)}
+  }
+  @media (max-width:860px){
+    html header.app nav.tabs{align-self:stretch;align-items:flex-end}
+    html header.app nav.tabs .nav-item{min-height:40px;padding:0 var(--s1)}
+  }
+
+  /* Old shapes this layer replaces: no 2 px rules, no double rules, no dashes. */
+  .bd-panel{border-top-width:1px}
+  .bd-wizard{border-width:1px}
+  .bd-warn,.bd-sum{border-top-width:var(--ep-b)}
+  .empty-msg{border-style:solid;border-color:var(--nc-line-soft)}
 }

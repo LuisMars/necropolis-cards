@@ -1,24 +1,21 @@
-/* Necropolis v5.6 — one theme, Vellum (light).
+/* Necropolis: one theme, Epitaph (light; docs/design-system/EPITAPH.md).
  * These are SCREEN-ONLY design tokens and component finishes.
  * Do not alter the game-card SVG, PDF artwork, roster sheets, or print CSS.
  * The standalone HTML reference shares these exact tokens and classes.
  */
 @media screen {
-  /* Vellum: dark ink on bone paper, the only theme. Accents stay ink;
-     semantic colours are deepened to reach 4.5:1 on their -bg and on paper. */
-  :root {--bg:#e8e3d9;--panel:#f4f0e8;--panel2:#ebe6dd;--panel3:#ddd7cb;--border:#776e62;--text:#1e1b17;--muted:#5b544b;--accent:#29251f;--good:#1d6340;--warn:#7a4a06;--bad:#9a2a20;
---nc-bg:#e8e3d9;--nc-chrome:#dcd6ca;--nc-surface:#f4f0e8;--nc-raised:#ebe6dd;--nc-hover:#ddd7cb;--nc-line:#776e62;--nc-line-soft:#c8c0b2;--nc-bone:#1e1b17;--nc-secondary:#3a352f;--nc-muted:#5b544b;--nc-primary:#29251f;--nc-on-primary:#f6f2ea;--nc-control-bg:#fbf9f4;--nc-control-line:#776e62;--nc-success:#1d6340;--nc-success-bg:#dceadf;--nc-warning:#7a4a06;--nc-warning-bg:#f4e4c8;--nc-error:#9a2a20;--nc-error-bg:#f6dcd6;
---nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231e1b17' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");--nc-desk:#d3ccbf;color-scheme:light;}
+  /* Epitaph: ink on cool stone, the only theme. Accents stay ink; semantic
+     colours reach 4.5:1 on their -bg, on Stone and on Plaque. */
+  :root {--bg:#ebedee;--panel:#fafbfb;--panel2:#f2f4f5;--panel3:#e1e5e7;--border:#5f676c;--text:#191c1e;--muted:#4a5156;--accent:#191c1e;--good:#1c6140;--warn:#8a4a00;--bad:#9a1c1c;
+--nc-bg:#ebedee;--nc-chrome:#ebedee;--nc-surface:#fafbfb;--nc-raised:#f2f4f5;--nc-hover:#e1e5e7;--nc-line:#5f676c;--nc-line-soft:#a9b0b4;--nc-bone:#191c1e;--nc-secondary:#394045;--nc-muted:#4a5156;--nc-disabled:#6a7378;--nc-primary:#191c1e;--nc-on-primary:#fafbfb;--nc-control-bg:#fafbfb;--nc-control-line:#5f676c;--nc-success:#1c6140;--nc-success-bg:#ddeee4;--nc-warning:#8a4a00;--nc-warning-bg:#f8efdc;--nc-error:#9a1c1c;--nc-error-bg:#f7e1e1;
+--nc-scrim:rgb(25 28 30 / .45);
+--nc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23191c1e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");--nc-desk:#d5d9db;color-scheme:light;}
 
   html,body {background:var(--nc-bg);color:var(--nc-bone)}
-  header.app{background:var(--nc-chrome);border-bottom-color:var(--nc-line-soft)}
-  nav.tabs .nav-item.active{background:var(--nc-bone);border-color:var(--nc-bone)}
-  nav.tabs .nav-item.active a{color:var(--nc-bg)}
-  nav.tabs .nav-item:not(.active):hover{background:var(--nc-hover);border-color:var(--nc-line-soft)}
-  button.primary,header.app button.print-btn{background:var(--nc-primary);color:var(--nc-on-primary);border-color:var(--nc-primary)}
-  button.primary:hover,header.app button.print-btn:hover{background:var(--nc-bone)}
-  button.secondary,header.app button.print-btn.quiet{color:var(--nc-bone);background:transparent;border:2px solid var(--nc-line)}
-  button.secondary:hover,header.app button.print-btn.quiet:hover{background:var(--nc-hover);border-color:var(--nc-bone)}
+  header.app{background:var(--nc-chrome);border-bottom-color:var(--nc-bone)}
+  /* Button shapes and states are the Epitaph plaques (end of design-v5.css). */
+  button.primary,header.app button.print-btn{color:var(--nc-on-primary)}
+  button.secondary,header.app button.print-btn.quiet{color:var(--nc-bone)}
   /* Third weight: words only; the underline appears on hover and focus. */
   button.quiet:not(.print-btn){color:var(--nc-secondary);background:transparent;border:0;padding:var(--s2) var(--s3);min-height:var(--nc-target);min-width:var(--nc-target);font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;cursor:pointer}
   button.quiet:not(.print-btn):hover,button.quiet:not(.print-btn):focus-visible{color:var(--nc-bone);text-decoration:underline;text-underline-offset:3px}
@@ -59,42 +56,58 @@
 /* Control weight (CLARITY-RULES C1): a fill is only the one primary action.
    A chosen / current / count state is shown by a line and weight, never a fill. */
 @media screen {
-  /* Menu hierarchy (CLARITY-RULES C8): one treatment per level, never the same
-     look at two levels. All lines and weight, no fills.
-     1 Section nav (header): large words, a 2px bone bar under the open one.
-     2 View tabs (inside the gathering, under its head): a boxed segmented row,
-       smaller words, the open one bold with a bone outline.
+  /* Menu hierarchy (CLARITY-RULES C8), as Epitaph draws it (EPITAPH.md): one
+     treatment per level, never the same look at two levels, no fills, no curves.
+     1 Section nav (header): large words; the open one is a cut-corner tab (top
+       corners cut, open at the bottom) standing on the header's ink rule.
+     2 View tabs (under the gathering head): words over a soft rule; the open one
+       an ink cut-corner cell with plaque-white bold words (a state, not an action).
      Contents (the models list beside the cards): no box, a left rule, a thick left mark.
      3 Switches (Sheet / List / Cards, Library / Print queue): small caps words
        divided by slashes, the open one underlined as text. No box, no bar.
      Steps (after the battle): numbered, a rule runs through them.
-     Filters (picker kinds): separate outlined chips, the chosen one has a bone outline. */
+     4 Filters (picker kinds): cut-corner chips, the chosen one with an ink line. */
   html header.app nav.tabs .nav-item{
-    background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;
+    position:relative;isolation:isolate;
+    background:transparent;box-shadow:none;border:0;border-radius:0;
     color:var(--nc-secondary);font-weight:700;font-size:var(--fs-xl);
   }
   html header.app nav.tabs .nav-item a{color:var(--nc-secondary);text-decoration:none;font-size:inherit}
-  html header.app nav.tabs .nav-item.active{background:transparent;border-bottom-color:var(--nc-bone)}
+  html header.app nav.tabs .nav-item.active{background:transparent;border-color:var(--nc-bone)}
   html header.app nav.tabs .nav-item.active a{color:var(--nc-bone);text-decoration:none}
+  /* The tab's outline: ink, cut at the two top corners, no line at the bottom. */
+  html header.app nav.tabs .nav-item.active::before{
+    content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--nc-bone) 50% calc(50% + var(--ep-b)),transparent calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c-tab) var(--ep-c-tab) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--nc-bone) 50% calc(50% + var(--ep-b)),transparent calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c-tab) var(--ep-c-tab) no-repeat,
+      linear-gradient(var(--nc-bone) 0 0) top/calc(100% - 2 * var(--ep-c-tab)) var(--ep-b) no-repeat,
+      linear-gradient(var(--nc-bone) 0 0) left bottom/var(--ep-b) calc(100% - var(--ep-c-tab)) no-repeat,
+      linear-gradient(var(--nc-bone) 0 0) right bottom/var(--ep-b) calc(100% - var(--ep-c-tab)) no-repeat;
+  }
   @media (hover:hover){
-    html header.app nav.tabs .nav-item:hover{background:transparent;color:var(--nc-bone);border-bottom-color:var(--nc-line)}
-    html header.app nav.tabs .nav-item.active:hover{border-bottom-color:var(--nc-bone)}
+    html header.app nav.tabs .nav-item:hover{background:transparent;color:var(--nc-bone)}
     html header.app nav.tabs .nav-item:hover a{color:var(--nc-bone)}
   }
   /* 2 */
   html:root .bd-views:not(.nav-local){
-    display:flex;width:100%;box-sizing:border-box;gap:0;margin:0 0 var(--s4);
-    border:1px solid var(--nc-line);padding:0;
+    display:flex;width:100%;box-sizing:border-box;gap:var(--s1);margin:0 0 var(--s4);
+    border:0;border-bottom:1px solid var(--nc-line-soft);padding:0 0 var(--s2);
   }
   html:root .bd-views:not(.nav-local) button{
-    flex:1 1 0;min-width:0;min-height:44px;padding:0 var(--s3);margin:0;
-    background:transparent;box-shadow:none;border:0;border-radius:0;
-    border-left:1px solid var(--nc-line-soft);outline-offset:-3px;
-    color:var(--nc-secondary);font-size:var(--fs-s);font-weight:400;
+    flex:0 1 auto;min-width:0;min-height:44px;padding:0 var(--s4);margin:0;
+    background:transparent;box-shadow:none;border:0;border-radius:0;outline-offset:2px;
+    color:var(--nc-secondary);font-size:var(--fs-m);font-weight:400;
   }
-  html:root .bd-views:not(.nav-local) button:first-child{border-left:0}
+  /* The open view is an ink cut-corner cell: a state, not an action (EPITAPH.md). */
   html:root .bd-views:not(.nav-local) button[aria-pressed="true"]{
-    background:transparent;color:var(--nc-bone);font-weight:700;box-shadow:inset 0 0 0 1px var(--nc-bone);
+    background:linear-gradient(to bottom right,transparent calc(50% - .4px),var(--nc-bone) calc(50% + .4px)) top left/var(--ep-c-ctl) var(--ep-c-ctl) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--nc-bone) calc(50% + .4px)) top right/var(--ep-c-ctl) var(--ep-c-ctl) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--nc-bone) calc(50% + .4px)) bottom left/var(--ep-c-ctl) var(--ep-c-ctl) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--nc-bone) calc(50% + .4px)) bottom right/var(--ep-c-ctl) var(--ep-c-ctl) no-repeat,
+      linear-gradient(var(--nc-bone) 0 0) center/calc(100% - 2 * var(--ep-c-ctl)) 100% no-repeat,
+      linear-gradient(var(--nc-bone) 0 0) center/100% calc(100% - 2 * var(--ep-c-ctl)) no-repeat;
+    color:var(--nc-on-primary);font-weight:700;
   }
   /* 3 */
   html:root .bd-views.nav-local{display:inline-flex;gap:0;margin:0;align-items:center}
@@ -123,18 +136,15 @@
     background:transparent;color:var(--nc-bone);font-weight:700;border-top-color:var(--nc-bone);
   }
   /* Filters */
-  html:root .bd-picker-chips button{
-    background:transparent;box-shadow:none;border:1px solid var(--nc-line-soft);border-radius:0;
-    color:var(--nc-secondary);font-weight:400;
-  }
+  html:root .bd-picker-chips button{color:var(--nc-secondary);font-weight:400;--ep-line:var(--nc-line-soft)}
   html:root .bd-picker-chips button[aria-pressed="true"]{
-    background:transparent;color:var(--nc-bone);border-color:var(--nc-bone);font-weight:700;
+    background:transparent;color:var(--nc-bone);--ep-line:var(--nc-bone);font-weight:700;
   }
   @media (hover:hover){
-    html:root .bd-picker-chips button:hover{background:transparent;color:var(--nc-bone);border-color:var(--nc-line)}
-    html:root .bd-picker-chips button[aria-pressed="true"]:hover{border-color:var(--nc-bone)}
+    html:root .bd-picker-chips button:hover{color:var(--nc-bone);--ep-line:var(--nc-line)}
+    html:root .bd-picker-chips button[aria-pressed="true"]:hover{--ep-line:var(--nc-bone)}
     html:root .bd-views.nav-local button:hover{background:transparent;color:var(--nc-bone)}
-    html:root .bd-views:not(.nav-local) button:hover{background:transparent;color:var(--nc-bone)}
+    html:root .bd-views:not(.nav-local) button:not([aria-pressed="true"]):hover{background:transparent;color:var(--nc-bone);text-decoration:underline;text-underline-offset:5px}
   }
   html .bd-bar-play.on{background:transparent;border:1px solid var(--nc-line);border-bottom:2px solid var(--nc-bone);color:var(--nc-bone)}
   html .bd-nav-model[aria-current="true"]{background:transparent;color:var(--nc-bone);border-color:var(--nc-bone)}

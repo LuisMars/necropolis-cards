@@ -69,7 +69,7 @@ New components join by adding their selector to the plaque list in the Epitaph l
 
 - **Stat cell**: each stat is a small plaque with the chip corner and a soft line (`--nc-line-soft`), label (Alegreya SC) over value (Alegreya bold), centred, in equal columns (CLARITY-RULES L8).
 - **Section tab, open**: a tab plaque with only its two top corners cut (`--ep-c-tab`), a 1.5px ink line on left, top and right, open at the bottom, standing on the header's 1.5px ink rule.
-- **View tab, open**: a short 1.5px ink rule over the bold word.
+- **View tab, open**: an ink cut-corner cell (`--ep-c-ctl`) with plaque-white bold words. It is a state, not an action, so it does not count against the one filled action (owner, 2026-12-07: a rule over the word was not enough).
 
 There are no rounded corners in the app. `tests/clarity.test.js` (D2) keeps rejecting any `border-radius` other than 0.
 
@@ -101,7 +101,7 @@ All buttons are at least 44px high (`--nc-target`). Labels are Alegreya SC, sent
 ### Menu levels (CLARITY-RULES C8, as Epitaph draws them)
 
 1. **Section nav** (header: Gatherings / Cards): large Alegreya SC words. The open one is a **cut-corner tab** (top corners cut, open at the bottom) standing on the header rule. Hover: ink words.
-2. **View tabs** (Gathering / Campaign / Roster / Play, under the gathering head): a row of words over a soft rule, no box. The open one is bold ink with a **short ink rule** over the word.
+2. **View tabs** (Gathering / Campaign / Roster / Play, under the gathering head): a row of words over a soft rule, no box. The open one is an **ink cut-corner cell** with plaque-white bold words; the others are muted words that underline on hover.
 3. **Switches** (Sheet / List / Cards, Library / Print queue): small words divided by slashes; the open one underlined as text. No box, no rule above.
 4. **Filters** (picker kinds): separate cut-corner chips; the chosen one has an ink line and bold words.
 
@@ -143,7 +143,7 @@ Don't:
 
 - No brown, beige or sepia. No halftone or dot screens. No textures behind text.
 - No shadows of any kind: no hard offset shadows, no blurred shadows. (`tests/clarity.test.js` D2.)
-- No filled backgrounds except the one primary action per view and the confirm button of a destructive dialog (C1).
+- No filled backgrounds except the one primary action per view, the confirm button of a destructive dialog, and the open view tab's ink cell (a state; C1, C8).
 - No double rules, no 2px or 3px decorative rules, no dashed outlines.
 - No curves: no rounded corners, no arches, no pills, no circles around counts.
 - No blackletter in ALL CAPS; no typed capitals for labels.

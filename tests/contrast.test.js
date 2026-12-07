@@ -43,7 +43,7 @@ const alias = { "--text": "--nc-bone", "--panel": "--nc-surface" };
 // Ink-filled selected cells (ink on --nc-bone) and filled buttons, every palette.
 // [label, text var, fill var]
 const FILLED = [
-  ["selected view / model-nav cell, active bottom-bar cell, covenant choice", "--nc-bg", "--nc-bone"],
+  ["selected view tab (ink cell)", "--nc-on-primary", "--nc-bone"],
   ["primary button", "--nc-on-primary", "--nc-primary"],
   ["danger dialog button", "--nc-on-primary", "--nc-error"],
   ["secondary button text on the page", "--nc-bone", "--nc-bg"],
@@ -63,10 +63,9 @@ test("ink-filled cells and filled buttons meet WCAG AA in Vellum", () => {
 });
 
 test("the CSS really pairs those variables", () => {
-  assert.match(v5, /\.bd-views button\[aria-pressed="true"\]\{\s*background:var\(--nc-bone\);color:var\(--nc-bg\)/);
-  assert.match(v5, /\.bd-nav-model\[aria-current="true"\]\{background:var\(--nc-bone\);border-color:var\(--nc-bone\);color:var\(--nc-bg\)/);
-  assert.match(v5, /button\.danger:hover\{background:var\(--nc-error\);color:var\(--nc-on-primary\)/);
-  assert.match(palettes, /nav\.tabs \.nav-item\.active a\{color:var\(--nc-bg\)\}/);
+  // Epitaph: the open view tab is ink with plaque-white words; a dialog's danger confirm is error with plaque-white words.
+  assert.match(palettes, /\.bd-views:not\(\.nav-local\) button\[aria-pressed="true"\]\{[^}]*var\(--nc-bone\)[^}]*color:var\(--nc-on-primary\)/);
+  assert.match(v5, /\.nc-dialog-actions button\.danger\{--ep-line:var\(--nc-error\);--ep-face:var\(--nc-error\);color:var\(--nc-on-primary\)/);
 });
 
 test("toast, notice and update notice meet WCAG AA in Vellum", () => {
