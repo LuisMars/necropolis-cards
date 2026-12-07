@@ -115,6 +115,8 @@ const W = {
   exportBtn:      ["Export Companion JSON", "Exportar JSON de la Companion App"],
   backupBtn:      ["Download backup", "Descargar copia de seguridad"],
   queueCardsBtn:  ["Add its cards to the print queue", "Añadir sus cartas a la cola de impresión"],
+  stSyncNote:     ["Sign in to keep your gatherings, printed counts, print queue and preferences in step across devices. Your email and password are sent to {server}; the app never stores your password. Until you sign in, nothing leaves this device.",
+                   "Inicia sesión para mantener tus Séquitos, cantidades impresas, cola de impresión y preferencias al día en todos tus dispositivos. Tu correo y contraseña se envían a {server}; la app nunca guarda tu contraseña. Hasta que inicies sesión, nada sale de este dispositivo."],
   later:          ["Coming in the next step of the rebuild.", "Llega en el siguiente paso de la reconstrucción."],
   skip:           ["Skip to content", "Saltar al contenido"],
   keepOpen:       ["Keep the gathering", "Mantener el Séquito"],

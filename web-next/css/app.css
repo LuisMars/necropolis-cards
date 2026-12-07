@@ -559,7 +559,8 @@ body[data-view="roster"] main.sheet, body[data-view="queue"] main.sheet { min-he
 .cd-views { margin-bottom: var(--s4); }
 .cd-tools { display: grid; gap: var(--s3); margin-bottom: var(--s3); }
 @media (min-width: 861px) { .cd-tools { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
-.cd-catwrap .btn { width: 100%; justify-content: space-between; }
+.cd-catwrap .btn { width: 100%; justify-content: flex-start; flex-direction: row-reverse; }
+.cd-catwrap .btn > span { margin-right: auto; }
 .cd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
 .cd-count { color: var(--ink-2); }
 .cd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--s5) var(--s4); }

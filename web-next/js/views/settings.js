@@ -95,7 +95,7 @@ function syncSection() {
     <div class="row">${[["mine", "syncKeepThis"], ["server", "syncKeepServer"], ["both", "syncKeepBoth"]].map(([ch, k]) => btn("st-resolve", L(k), { args: { name: c.name, choice: ch } })).join("")}</div></fieldset>`).join("");
   const status = syncStatus(s);
   return `<section class="sec st-sec" id="st-sync"><h2>${esc(L("syncTitle"))}</h2>
-    <p class="st-help">${esc(L("syncNote", { server: host }))}</p>` +
+    <p class="st-help">${esc(t("stSyncNote", { server: host }))}</p>` +
     (on
       ? `<p><b>${esc(L("syncSignedInAs", { user: s.user }))}</b></p><p class="st-help">${esc(s.lastSyncAt ? L("syncLast", { time: time(s.lastSyncAt) }) : L("syncNever"))}</p>` +
         (s.phase === "error" && s.error ? note(errText(s.error), "prob") : "") +
