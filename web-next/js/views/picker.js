@@ -1,0 +1,139 @@
+/**
+ * The picker: one dialog for every choice (a model type, a weapon, a spell,
+ * a trait, gear in the Bazaar…). Full rules and costs on every row; legal
+ * rows first, then "Would break a rule" with one reason each (a reason every
+ * row shares is said once above the list); choosing a row shows what it
+ * would change before anything is kept. It has its own small render loop so
+ * typing in the search never rebuilds the page.
+ *
+ * openPicker(spec):
+ *   title       dialog title
+ *   rows        [{ value, name, cost (number|null), costText, kind, group, rules, meta, current }]
+ *   kinds       optional [{ value, label }] filter
+ *   preview(value) → { delta, total, totalWas, reason, fresh[], fixed[], statsNow, statsWas, note } (lazy, cached)
+ *   confirmLabel(row, fx) → string
+ *   onConfirm(value)
+ */
+import { foldText } from "../../../web/js/util.js";
+import { esc, icon, ib, btn, openDialog, stats, note } from "../ui.js";
+import { t, lang } from "../words.js";
+
+let P = null;   // the open picker: { spec, q, kind, sel, fx: Map }
+
+const coll = () => new Intl.Collator(lang(), { sensitivity: "base" });
+const signed = (d) => d > 0 ? t("plusObols", { n: d }) : d < 0 ? t("minusObols", { n: -d }) : t("noCost");
+
+function fxOf(value) {
+  if (!P.fx.has(value)) P.fx.set(value, P.spec.preview ? P.spec.preview(value) : null);
+  return P.fx.get(value);
+}
+
+function visibleRows() {
+  const q = foldText(P.q || "");
+  const rows = P.spec.rows.filter(r => !P.kind || r.kind === P.kind);
+  if (!q) return rows;
+  const by = (r, s) => foldText(s || "").includes(q);
+  const names = rows.filter(r => by(r, `${r.name} ${r.group || ""}`));
+  return names.length ? names : rows.filter(r => by(r, `${r.rules} ${r.meta || ""}`));
+}
+
+function rowHtml(r, why) {
+  const id = `pk-${btoa(unescape(encodeURIComponent(r.value))).replace(/[^\w]/g, "")}`;
+  return `<button type="button" role="option" class="opt${why ? " brk" : ""}" id="${id}" data-pk="${esc(r.value)}" aria-selected="${P.sel === r.value}"${why ? ` aria-describedby="${id}-w"` : ""}>` +
+    `<span class="on">${esc(r.name)}${r.current ? `<span class="cur">${esc(t("current"))}</span>` : ""}</span>` +
+    `<span class="oc num">${esc(r.costText ?? "")}</span>` +
+    (r.meta ? `<span class="om">${esc(r.meta)}</span>` : "") +
+    (r.rules ? `<span class="or">${esc(r.rules)}</span>` : "") +
+    (why ? `<span class="ow" id="${id}-w">${icon("triangle-alert")}<span>${esc(why)}</span></span>` : "") + `</button>`;
+}
+
+function drawList(d) {
+  const rows = visibleRows();
+  const why = new Map(rows.map(r => [r.value, r.blocked || fxOf(r.value)?.reason || ""]));
+  const breaking = rows.filter(r => why.get(r.value));
+  const reasons = new Set(breaking.map(r => why.get(r.value)));
+  const shared = breaking.length > 1 && reasons.size === 1 && breaking.length === rows.length ? [...reasons][0] : "";
+  const legal = rows.filter(r => !why.get(r.value));
+  const sort = (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || coll().compare(a.name, b.name);
+  // Legal rows keep their groups (the cards' order of kinds), A to Z inside each.
+  const groups = [];
+  for (const r of legal) { let gr = groups.find(x => x.title === (r.group || "")); if (!gr) groups.push(gr = { title: r.group || "", rows: [] }); gr.rows.push(r); }
+  let html = shared ? note(shared, "prob", { id: "pk-shared" }).replace('class="note', 'class="pk-shared note') : "";
+  for (const gr of groups) {
+    if (gr.title && groups.length > 1) html += `<p class="pk-grp" aria-hidden="true">${esc(gr.title)}</p>`;
+    html += gr.rows.sort(sort).map(r => rowHtml(r, "")).join("");
+  }
+  if (breaking.length && !shared) {
+    // Rows that share one reason are listed under it, said once.
+    html += `<p class="pk-grp bad">${esc(t("wouldBreak"))}</p>`;
+    const by = new Map();
+    for (const r of breaking.sort(sort)) { const w = why.get(r.value); if (!by.has(w)) by.set(w, []); by.get(w).push(r); }
+    for (const [w, rs] of by) html += rs.length > 2
+      ? note(w, "prob").replace('class="note', 'class="pk-shared note') + rs.map(r => rowHtml(r, "")).join("")
+      : rs.map(r => rowHtml(r, w)).join("");
+  } else if (shared) html += breaking.sort(sort).map(r => rowHtml(r, "")).join("");
+  const list = d.querySelector(".pk-list");
+  list.innerHTML = html || `<p class="muted">${esc(t("pickerNone"))}</p>`;
+  d.querySelector(".pk-count").textContent = t("countOf", { n: rows.length, total: P.spec.rows.length });
+  if (!rows.some(r => r.value === P.sel)) P.sel = matchMedia("(min-width: 861px)").matches ? list.querySelector(".opt")?.dataset.pk ?? null : null;
+  list.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-selected", String(o.dataset.pk === P.sel)));
+  drawPreview(d);
+}
+
+function drawPreview(d) {
+  const box = d.querySelector(".pk-prev");
+  const r = P.spec.rows.find(x => x.value === P.sel);
+  if (!r) { box.innerHTML = `<div class="pk-prev-in"><p class="muted">${esc(t("pickRow"))}</p></div>`; return; }
+  const fx = fxOf(r.value) || {};
+  const why = r.blocked || fx.reason;
+  let body = `<h3>${esc(r.name)}</h3>`;
+  if (fx.total != null) body += `<p class="pk-tot"><span class="sc">${esc(t("totalNow"))}</span> ${fx.delta ? `<s class="num">${fx.totalWas}</s> ` : ""}<b class="num">${fx.total}</b> <span>${esc(t("obols"))}</span> <span class="muted">(${esc(signed(fx.delta || 0))})</span></p>`;
+  if (fx.statsNow) body += stats(fx.statsNow, { old: fx.statsWas });
+  if (fx.note) body += note(fx.note, "info");
+  for (const w of fx.fresh || []) body += note(`${t("newProblems")}: ${w}`, "prob");
+  for (const w of fx.fixed || []) body += note(`${t("fixes")}: ${w}`, "info");
+  if (r.rules && matchMedia("(min-width: 861px)").matches) body += `<p>${esc(r.rules)}</p>`;
+  const label = P.spec.confirmLabel ? P.spec.confirmLabel(r, fx) : (why ? t("addAnyway") : t("confirmAdd", { name: r.name }));
+  box.innerHTML = `<div class="pk-prev-in" aria-live="polite">${body}</div>` +
+    `<div class="pk-bar">${btn("pk-ok", label, { kind: "primary", disabled: !!r.blocked || r.current })}</div>`;
+}
+
+export function openPicker(spec, opener) {
+  P = { spec, q: "", kind: null, sel: spec.rows.find(r => r.current)?.value ?? null, fx: new Map() };
+  const kinds = spec.kinds?.length > 1 ? `<div class="seg auto" role="radiogroup" aria-label="${esc(t("kind"))}">` +
+    [{ value: "", label: t("all") }, ...spec.kinds].map(k => `<button type="button" role="radio" class="fr" data-kind="${esc(k.value)}" aria-checked="${!k.value}"><b>${esc(k.label)}</b></button>`).join("") + `</div>` : "";
+  const d = openDialog({
+    id: "picker", title: spec.title, cls: "wide picker", opener,
+    body: "",
+    onClose: () => { P = null; },
+  });
+  // The picker lays out its own body: tools, list and preview side by side.
+  d.querySelector(".dlg-body").outerHTML = `<div class="pk-tools">
+      <div class="fld search"><label class="vh" for="pk-q">${esc(t("searchPh"))}</label><span class="box fr">${icon("search")}<input id="pk-q" type="search" placeholder="${esc(t("searchPh"))}" autocomplete="off"></span></div>
+      ${kinds}<p class="pk-count" aria-live="polite"></p></div>
+    <div class="pk-main"><div class="pk-list" role="listbox" aria-label="${esc(spec.title)}"></div><aside class="pk-prev"></aside></div>`;
+  d.querySelector("#pk-q").addEventListener("input", (e) => { P.q = e.target.value; drawList(d); });
+  d.addEventListener("click", (e) => {
+    const o = e.target.closest(".opt");
+    if (o) { P.sel = o.dataset.pk; d.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-selected", String(x === o))); drawPreview(d); return; }
+    const k = e.target.closest("[data-kind]");
+    if (k) { P.kind = k.dataset.kind || null; d.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-checked", String(x === k))); drawList(d); return; }
+    if (e.target.closest('[data-act="pk-ok"]')) {
+      const v = P.sel; const fn = P.spec.onConfirm;
+      // After the dialog has handed focus back, so the change can move focus on.
+      d.addEventListener("close", () => setTimeout(() => fn(v)), { once: true });
+      d.close("ok");
+    }
+  });
+  d.addEventListener("dblclick", (e) => { const o = e.target.closest(".opt:not(.brk)"); if (o) d.querySelector('[data-act="pk-ok"]:not([disabled])')?.click(); });
+  d.addEventListener("keydown", (e) => {
+    if (!["ArrowDown", "ArrowUp"].includes(e.key) || !e.target.closest(".opt")) return;
+    e.preventDefault();
+    const os = [...d.querySelectorAll(".opt")];
+    const i = os.indexOf(e.target.closest(".opt"));
+    const n = os[e.key === "ArrowDown" ? Math.min(i + 1, os.length - 1) : Math.max(i - 1, 0)];
+    n.focus(); n.click();
+  });
+  drawList(d);
+  return d;
+}
