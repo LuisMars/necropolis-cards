@@ -1029,8 +1029,8 @@
   .bd-draft p{margin:0;flex:1 1 auto;font-size:var(--fs-s);color:var(--nc-bone)}
   .bd-draft button{min-height:44px;min-width:44px}
   .bd-draft .short{display:none}
-  .nav-dot{display:inline-block;width:9px;height:9px;margin-left:var(--s2);border-radius:0;
-    background:var(--nc-bone);border:2px solid var(--nc-surface);box-shadow:0 0 0 1px var(--nc-bone);vertical-align:middle}
+  .nav-dot{display:inline-block;width:7px;height:7px;margin-left:var(--s2);border-radius:0;
+    background:var(--nc-bone);vertical-align:middle}
 }
 @media screen and (max-width:860px) {
   .bd-draft{gap:var(--s2)}
