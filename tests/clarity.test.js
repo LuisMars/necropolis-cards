@@ -236,7 +236,7 @@ import { readdirSync } from "node:fs";
 const SELECT_ALLOW = {
   "index.html": 5,                 // gathering switcher, language, 2 paper sizes, library category
   "js/builder-bazaar.js": 2,       // the select() helper (scenario, Bazaar, after the battle) and its doc line
-  "js/builder-campaign.js": 14,    // campaign view: hire, treasures, ambitions, give/move, model improvements, battle log
+  "js/builder-campaign.js": 16,    // campaign view: stash Give to (2), hire, treasures, ambitions, give/move, model improvements, battle log
   "js/builder-tab.js": 3,          // add-model, model type, lair table
 };
 const NATIVE = {};                 // visible native selects: none
