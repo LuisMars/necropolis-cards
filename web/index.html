@@ -166,8 +166,8 @@
     </div>
     <div class="lib-toolbar">
       <div class="lib-filter">
-        <input type="text" id="lib-search" data-i18n-placeholder="libFilter" placeholder="Filter by name…">
-        <select id="lib-category"><option value="" data-i18n="libAllCats">All categories</option></select>
+        <input type="text" id="lib-search" data-i18n-placeholder="libFilter" placeholder="Filter by name…" data-i18n-aria-label="libFilter" aria-label="Filter by name…">
+        <select id="lib-category" data-i18n-aria-label="libAllCats" aria-label="All categories"><option value="" data-i18n="libAllCats">All categories</option></select>
       </div>
       <span style="color:var(--muted); font-size:11px;" id="lib-count"></span>
       <span class="spacer" style="flex:1;"></span>
@@ -182,11 +182,11 @@
         </div>
       </details>
     </div>
-    <input type="file" id="inv-file-input" accept="application/json,.json" hidden>
+    <input type="file" id="inv-file-input" aria-label="Backup file" accept="application/json,.json" hidden>
     <p class="inv-status muted" id="inv-status" role="status" aria-live="polite"></p>
     <div class="lib-inv-paste" id="inv-paste-panel" hidden>
       <button class="secondary" id="inv-pick-file" data-i18n="invPickFile"><span data-icon="upload"></span> Choose a backup file…</button>
-      <textarea id="inv-paste-area" data-i18n-placeholder="invPastePh" placeholder="Or paste a backup here, then choose Apply…"></textarea>
+      <textarea id="inv-paste-area" data-i18n-placeholder="invPastePh" placeholder="Or paste a backup here, then choose Apply…" data-i18n-aria-label="invPastePh" aria-label="Or paste a backup here, then choose Apply…"></textarea>
       <div class="inv-paste-actions">
         <button class="secondary" id="inv-paste-apply" data-i18n="apply">Apply</button>
         <button class="secondary" id="inv-paste-cancel" data-i18n="cancel">Cancel</button>
