@@ -107,7 +107,7 @@ function foldRow(m, e) {
   const n = e.warnings.length;
   return ctl("fold", `<span class="nm"><b>${esc(modelName(m))}</b>${sub(m, e) ? `<i>${esc(sub(m, e))}</i>` : ""}${n ? `<span class="bad">${icon("triangle-alert")}${n}</span><span class="vh">${esc(tn("problemsN", n))}</span>` : ""}</span>
     ${stats(e.stats)}
-    <span class="cost"><b class="num">${e.cost}</b><small>${esc(t("obols"))}</small></span>`, { cls: "fold", args: { uid: m.uid }, attrs: `aria-expanded="false" aria-label="${esc(t("expand", { model: modelName(m) }))}"` });
+    <span class="cost"><b class="num">${e.cost}</b><small>${esc(t("obols"))}</small></span><span class="chev" aria-hidden="true">${icon("chevron-down")}</span>`, { cls: "fold", args: { uid: m.uid }, attrs: `aria-expanded="false" aria-label="${esc(t("expand", { model: modelName(m) }))}"` });
 }
 
 /* ---- the open card -------------------------------------------------------- */
@@ -241,7 +241,8 @@ export function render(c) {
   const { g, ev } = c;
   if (!g || S.newForm) return newForm();
   const open = (uid) => S.open.has(uid);
-  const rows = g.models.map((m) => {
+  const ordered = [...g.models].sort((a, b) => (isLeaderKey(b.profile) ? 1 : 0) - (isLeaderKey(a.profile) ? 1 : 0));
+  const rows = ordered.map((m) => {
     const e = ev.models.find(x => x.uid === m.uid);
     return `<li class="${open(m.uid) ? "open" : ""}">${open(m.uid) ? card(g, m, e, ev) : foldRow(m, e)}</li>`;
   }).join("");

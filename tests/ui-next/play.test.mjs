@@ -115,10 +115,10 @@ test("G9 thrown weapon profile shows inline (Wardart)", async () => {
   await ctx.close();
 });
 
-test("G10 at 1280 the cards fill two columns", async () => {
+test("G10 at 1280 the cards are one wide column (no odd-count hole)", async () => {
   const { ctx, page } = await open();
   const xs = await page.locator(".pl-card").evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().left)));
-  assert.ok(new Set(xs).size === 2, xs.join());
+  assert.ok(new Set(xs).size === 1, xs.join());
   await ctx.close();
 });
 
@@ -207,3 +207,19 @@ for (const lang of ["en", "es"]) {
     await ctx.close();
   });
 }
+
+test("G16 desktop Play has no hole: one column, or a full last row", async () => {
+  const { ctx, page } = await open();
+  const g = await page.evaluate(() => {
+    const l = document.querySelector(".pl-list");
+    return { cols: getComputedStyle(l).gridTemplateColumns.split(" ").length, n: l.children.length };
+  });
+  assert.ok(g.cols === 1 || g.n % g.cols === 0, JSON.stringify(g));
+  await ctx.close();
+});
+test("G17 Spanish Play uses the book's stat terms (HP, PA), never an invented PV", async () => {
+  const { ctx, page } = await open({ width: 390, height: 844 }, { lang: "es" });
+  const txt = await page.locator(".pl-card").first().innerText();
+  assert.ok(/\bHP\b/.test(txt) && /\bPA\b/.test(txt) && !/\bPV\b/.test(txt), txt);
+  await ctx.close();
+});

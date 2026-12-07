@@ -93,6 +93,7 @@ test("H1-H4/H12: Roster Sheet | List | Cards, paper, save ink, before-you-print;
   await p.evaluate(() => NC.go("gatherings/roster"));
   await p.waitForSelector(".wb-page");
   assert.equal(await p.locator('.ro-parts button').count(), 3);
+  assert.deepEqual(await p.locator(".ro-lbl").allTextContents(), ["Format", "Paper"], "Format and Paper are two labelled groups");
   assert.ok((await p.locator(".ro-parts button").first().boundingBox()).height >= 44);
   assert.match(await p.textContent("#ro-check"), /A4.*margins None.*100%/);
   assert.equal(await p.locator("main button.primary").count(), 1);

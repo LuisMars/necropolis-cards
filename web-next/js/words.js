@@ -17,6 +17,7 @@ const W = {
   campaign:       ["Campaign", "Campaña"],
   play:           ["Play", "Jugar"],
   roster:         ["Roster", "Hoja"],
+  fineprint:      ["A fan-made companion for <b>Necropolis: A Diorama Skirmish Game</b> by Peter Vigors. Card art and rules text from the WIP v0.9 rulebook, for personal reference only. Not affiliated with Owl Shield Games.", "Un acompañante hecho por aficionados para <b>Necropolis: A Diorama Skirmish Game</b>, de Peter Vigors. Arte y reglas de la versión WIP v0.9 del libro, solo para consulta personal. Sin afiliación con Owl Shield Games."],
   viewsLabel:     ["Gathering views", "Vistas del Séquito"],
   mainNav:        ["Main", "Principal"],
   deployedOfLimit:["deployed", "desplegado"],

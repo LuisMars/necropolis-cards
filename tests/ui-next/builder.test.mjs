@@ -292,7 +292,8 @@ for (const lang of ["en", "es"]) test(`one filled primary on Build, the open mod
   assert.deepEqual(await smallTargets(page), [], "opened list targets");
   await page.click('[data-act="add-model"]');
   await page.waitForSelector("#picker .opt");
-  assert.equal(await page.locator("#picker .btn.primary:visible").count(), 1, "picker");
+  assert.equal(await page.locator("#picker .btn.primary:visible").count(), 0, "picker: nothing chosen, no filled button");
+  assert.equal(await page.locator('#picker [data-act="pk-ok"][disabled]').evaluate(b => b.classList.contains("primary")), false, "disabled Choose a row is a line button");
   assert.deepEqual((await smallTargets(page)).filter(s => !/INPUT/.test(s)), [], "picker targets");
   assert.deepEqual(page.errors, []);
   await page.context().close();
@@ -432,5 +433,44 @@ for (const w of [1280]) test(`the backdrop covers the whole viewport on a tall p
   const png = readPng(await page.screenshot());
   const px = (x, y) => { const i = (y * png.w + x) * png.bpp; return (png.px[i] + png.px[i + 1] + png.px[i + 2]) / 3; };
   for (const y of [png.h - 3, Math.round(png.h * .8)]) assert.ok(px(3, y) < 140, `edge at y=${y} is ${px(3, y)}`);
+  await page.context().close();
+});
+
+test("one column of folded rows at 1280, leader first, chevron on each row", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  const r = await page.evaluate(() => [...document.querySelectorAll(".models > li:not(.open) .fold")].map(f => { const b = f.getBoundingClientRect(); return { x: Math.round(b.left), w: Math.round(b.width), chev: !!f.querySelector(".chev .nc-icon") }; }));
+  assert.ok(r.length >= 3);
+  assert.equal(new Set(r.map(x => x.x)).size, 1, "all rows in one column");
+  assert.ok(r.every(x => x.chev && x.w <= 880), "chevron on each row, list at most 880px");
+  const stat = await page.evaluate(() => new Set([...document.querySelectorAll(".fold .stats")].map(s => Math.round(s.getBoundingClientRect().left))).size);
+  assert.equal(stat, 1, "stat strips aligned");
+  const first = await page.locator(".models > li .nm b").first().textContent();
+  assert.match(first, /Brenna|Lich|Revenant|Ascended/);
+  await page.context().close();
+});
+
+test("picker: the chosen row carries one mark (ring), no wash; removing a weapon is a 44 px target on a phone", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click(".fold >> nth=0");
+  const x = await page.locator('[data-act="m-del"]').first().boundingBox();
+  assert.ok(x.width >= 44 && x.height >= 44, `remove button ${x.width}x${x.height}`);
+  await page.click('[data-act="m-pick"][data-list="weapons"]');
+  await page.locator(".opt:not(.brk)").nth(1).click();
+  const st = await page.locator('.opt[aria-selected="true"]').evaluate(o => { const c = getComputedStyle(o); return { out: c.outlineStyle, bg: c.backgroundColor, paper: getComputedStyle(document.querySelector(".pk-list")).backgroundColor }; });
+  assert.equal(st.out, "solid");
+  assert.ok(st.bg === "rgba(0, 0, 0, 0)" || st.bg === st.paper, `no wash on the chosen row (${st.bg})`);
+  assert.equal(await page.locator("#picker .btn.primary:visible").count(), 1);
+  await page.context().close();
+});
+
+test("Settings is a full-height sheet on a phone", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await page.click('[data-act="menu"]');
+  await page.locator('[data-act="settings"]:visible').first().click();
+  const b = await page.locator("#dlg-settings").boundingBox();
+  assert.ok(b.height >= 844 - 2 || b.height >= (await page.evaluate(() => innerHeight)) - 2, `sheet ${b.height}`);
   await page.context().close();
 });

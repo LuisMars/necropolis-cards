@@ -175,6 +175,8 @@ export function render() {
   const r = c.route;
   document.documentElement.lang = c.lang;
   document.body.dataset.view = r.view;
+  const fine = document.querySelector(".fine");
+  if (fine) fine.innerHTML = t("fineprint");
   document.getElementById("hdr").innerHTML = header(c);
   announce((document.querySelector("#hdr .hdr-sum")?.innerText || "").replace(/\s*\n+\s*/g, " ").trim());
   const probs = document.getElementById("probs");

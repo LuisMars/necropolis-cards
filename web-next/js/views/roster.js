@@ -18,6 +18,7 @@ import * as H from "./cards-host.js";
 
 addWords({
   roPartLabel: ["Part of the roster", "Parte de la hoja"],
+  roFormat:    ["Format", "Formato"],
   paperLetter: ["Letter", "Carta"],
   paperA4:     ["A4", "A4"],
   roFit:       ["Preview size", "Tamaño de la vista previa"],
@@ -49,7 +50,7 @@ export const paperChoices = () => [{ value: "a4", label: t("paperA4") }, { value
 export function printOptions({ extra = "", lead = "", tail = "" } = {}) {
   const p = H.paper();
   return `<div class="ro-opts">${lead}
-    <div class="ro-paper"><p class="ro-lbl vh">${esc(t("paperLabel"))}</p>${seg("ro-paper", paperChoices(), p, { label: t("paperLabel") })}</div>
+    <div class="ro-paper"><p class="ro-lbl">${esc(t("paperLabel"))}</p>${seg("ro-paper", paperChoices(), p, { label: t("paperLabel") })}</div>
     <div class="ro-checks">${check("ro-ink", t("inkShort"), H.ink())}${extra}</div>${tail}
   </div>` + note(`<b>${esc(t("checkTitle"))}</b> ${esc(t("checkText", { paper: p === "letter" ? t("paperLetter") : t("paperA4") }))}`, "info", { html: true, id: "ro-check" });
 }
@@ -77,7 +78,7 @@ export function render(c) {
   return gatheringHead(c) + `<div class="ro">
     ${printOptions({
       extra,
-      lead: seg("ro-part", PARTS.map(([k, , l]) => ({ value: k, label: t(l) })), part, { label: t("roPartLabel"), cls: "ro-parts" }),
+      lead: `<div class="ro-fmt"><p class="ro-lbl">${esc(t("roFormat"))}</p>` + seg("ro-part", PARTS.map(([k, , l]) => ({ value: k, label: t(l) })), part, { label: t("roPartLabel"), cls: "ro-parts" }) + `</div>`,
       tail: `<div class="ro-go">${btn("print", label, { kind: "primary", ic: "printer", disabled: !!reason })}</div>`,
     })}
     ${part !== "cards" && models ? `<div class="ro-fit">${seg("ro-fit", [{ value: "fit", label: t("roFitW") }, { value: "100", label: t("ro100") }], FIT ? "fit" : "100", { label: t("roFit") })}</div>` : ""}

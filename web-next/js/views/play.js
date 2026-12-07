@@ -39,6 +39,7 @@ addWords({
   plManaLoose:   ["Some of the leader's mana is not split by keyword yet. Assign it in Build.", "Parte del maná del líder aún no está repartido por palabra clave. Asígnalo en Construir."],
   plUndone:      ["Undone.", "Deshecho."],
   plNextDone:    ["Turn {n} started. Every model has its AP back.", "Turno {n}. Cada miniatura recupera sus PA."],
+  plHp:          ["HP", "HP"],   // the Spanish book keeps HP
   plAp:          ["AP", "PA"],
   plHpOf:        ["of {n}", "de {n}"],
   plNone:        ["No models yet. Add your leader in Build.", "Aún no hay miniaturas. Añade tu líder en Construir."],
@@ -133,8 +134,8 @@ function card(c, { m, i }, s, slot, many) {
       ${check("pl-act", L("playActivated"), !!mk.act, { args: { uid: id } })}</div>
     <div class="stats big pl-stats" role="group">${["move", "violence", "ranged"].map(k => `<span><i>${esc(statLabel(k))}</i><b>${esc(statValue(k, st[k]))}</b></span>`).join("")}</div>
     <div class="pl-ctl">
-      <div class="pl-one"><span class="pl-l">${esc(L("playHp"))}<small>${esc(t("plHpOf", { n: hpMax }))}</small></span>
-        ${stepper("pl-hp", hpLeft, { label: `${L("playHp")}: ${who}`, min: 0, max: hpMax, args: { uid: id } })}</div>
+      <div class="pl-one"><span class="pl-l">${esc(t("plHp"))}<small>${esc(t("plHpOf", { n: hpMax }))}</small></span>
+        ${stepper("pl-hp", hpLeft, { label: `${t("plHp")}: ${who}`, min: 0, max: hpMax, args: { uid: id } })}</div>
       <div class="pl-one"><span class="pl-l">${esc(t("plAp"))}<small>${esc(t("plHpOf", { n: apMax }))}</small></span>
         ${stepper("pl-ap", apLeft, { label: `${t("plAp")}: ${who}`, min: 0, max: apMax, args: { uid: id } })}</div>
     </div>

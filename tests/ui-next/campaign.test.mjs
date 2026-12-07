@@ -33,6 +33,13 @@ async function open(width = 1280) {
 }
 const treasury = (page) => page.evaluate(() => NC.store.current().treasury);
 
+test("F30 desktop Campaign not started: content is a centred measure, not stuck top-left", async () => {
+  const { page, ctx } = await open(1280);
+  const r = await page.evaluate(() => { const b = document.querySelector(".cp-start").getBoundingClientRect(); const m = document.querySelector("main").getBoundingClientRect(); return { l: b.left - m.left, r: m.right - b.right, w: b.width }; });
+  assert.ok(r.w <= 46 * 16 + 1 && Math.abs(r.l - r.r) < 4, JSON.stringify(r));
+  await ctx.close();
+});
+
 test("F1/F2: one explanation, one primary Start; start gives the treasury and one undo step", async () => {
   const { page, ctx, errs } = await open();
   assert.equal(await page.locator(".btn.primary").count(), 1);

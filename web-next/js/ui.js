@@ -96,7 +96,7 @@ export function note(text, kind = "info", { html = false, id = "" } = {}) {
 /** Stat labels as the book prints them in the stat block. */
 const STAT_LABELS = {
   en: { ap: "AP", move: "Move", violence: "Violence", ranged: "Ranged", hp: "HP" },
-  es: { ap: "PA", move: "M", violence: "Violencia", ranged: "A Distancia", hp: "HP" },
+  es: { ap: "PA", move: "M", violence: "Violencia", ranged: "A Distancia", hp: "HP" },   // the Spanish book's stat block (i18n-es.md)
 };
 export const STATS = ["ap", "move", "violence", "ranged", "hp"];
 export const statLabel = (k) => (STAT_LABELS[lang()] || STAT_LABELS.en)[k];

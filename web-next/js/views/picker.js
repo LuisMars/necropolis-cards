@@ -120,7 +120,7 @@ function drawPreview(d) {
   const r = P.spec.rows.find(x => x.value === P.sel);
   const now = P.spec.context?.();
   const nowHtml = now?.stats ? `<div class="pk-now"><span class="sc">${esc(t("nowLabel", { name: now.name }))}</span>${stats(now.stats)}</div>` : "";
-  if (!r) { box.innerHTML = `<div class="pk-prev-in">${nowHtml}<p class="muted">${esc(t("pickRow"))}</p></div><div class="pk-bar">${btn("pk-ok", t("pickRowShort"), { kind: "primary", disabled: true })}</div>`; return; }
+  if (!r) { box.innerHTML = `<div class="pk-prev-in">${nowHtml}<p class="muted">${esc(t("pickRow"))}</p></div><div class="pk-bar">${btn("pk-ok", t("pickRowShort"), { kind: "line", disabled: true })}</div>`; return; }
   const fx = fxOf(r.value) || {};
   const why = r.blocked || fx.reason;
   let body = (fx.statsNow ? "" : nowHtml) + `<h3>${esc(r.name)}</h3>`;
@@ -135,7 +135,7 @@ function drawPreview(d) {
   const pinnable = P.spec.compare && P.spec.compare(r);
   const on = P.pins.includes(r.value);
   box.innerHTML = `<div class="pk-prev-in" aria-live="polite">${body}</div>` +
-    `<div class="pk-bar">${btn("pk-ok", label, { kind: "primary", disabled: !!r.blocked || r.current })}` +
+    `<div class="pk-bar">${btn("pk-ok", label, { kind: (r.blocked || r.current) ? "line" : "primary", disabled: !!r.blocked || r.current })}` +
     (pinnable ? ctl("", `${icon("pin")}<span>${esc(on ? t("unpin") : t("pinHere"))}</span>`, { cls: "btn line fr", attrs: `data-pk-pin="${esc(r.value)}" aria-pressed="${on}"` }) : "") + `</div>`;
 }
 
