@@ -479,6 +479,28 @@ function treasuresPanel(g) {
       ${gearHtml}` };
 }
 
+/** The stash in the Gathering view: treasures and equipment held by no model,
+ *  each with a select to give it to one. Empty string when nothing is kept. */
+export function stashHtml(g) {
+  if (!campaignStarted(g)) return "";
+  ensureCampaign(g, catalog());
+  const gear = g.gearStash || [], tr = g.stash || [];
+  if (!gear.length && !tr.length) return "";
+  const nm = (k) => pickField(catalog().row(k) || {}, "name", lang()) || k;
+  const carriers = g.models.filter(m => !m.profile.startsWith("sellswords/"));
+  const opts = (list) => `<option value="">${esc(L("giveTo"))}…</option>` +
+    list.map(m => `<option value="${esc(m.uid)}">${esc(modelTitle(m))}</option>`).join("");
+  const row = (label, tag, sel) => `<li class="bd-stash-row"><span class="bd-stash-name">${esc(label)} <small>${esc(tag)}</small></span>${sel}</li>`;
+  const items = [
+    ...tr.map((k, n) => row(nm(k), L(treasureKind(catalog(), k) === "greater" ? "greaterT" : "minorT"),
+      `<select data-act="t-move" data-from="" data-i="${n}" data-fid="gs-t-${n}" aria-label="${esc(L("giveTo"))} ${esc(nm(k))}">${opts(g.models)}</select>`)),
+    ...gear.map((e, n) => row(nm(e.key), L(e.list),
+      `<select data-act="g-give" data-i="${n}" data-list="${e.list}" data-fid="gs-g-${n}" aria-label="${esc(L("giveTo"))} ${esc(nm(e.key))}">${opts(carriers)}</select>`)),
+  ].join("");
+  return `<section class="bd-stash" aria-labelledby="bd-stash-h"><h3 id="bd-stash-h">${esc(L("stash"))}</h3>
+    <p class="bd-hint">${esc(L("stashHint"))}</p><ul class="bd-stash-list">${items}</ul></section>`;
+}
+
 function upgradesPanel(g) {
   const owned = new Set(g.lair.upgrades);
   const items = rows("lair-upgrades").map(([k, r]) => `

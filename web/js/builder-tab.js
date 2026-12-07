@@ -47,7 +47,7 @@ import { loadSample } from "./import.js";
 import { isFolded, setFolded, forgetFolds, openOnly } from "./builder-fold.js";
 import { ruleLines, openKey, headLine, damageTerm, STAT_TERMS } from "./builder/rulehelp.js";
 import { initPicker, openPicker, openRemove, openChoice, refreshPicker, stashable } from "./builder-picker.js";
-import { campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
+import { stashHtml, campaignHtml, campaignChange, campaignClick, setFold, toggleTreasure, setNotice, failText } from "./builder-campaign.js";
 import { bazaarChange, bazaarClick } from "./builder-bazaar.js";
 import { afterBattleHtml, afterBattleChange, afterBattleClick, syncRequired } from "./builder-afterbattle.js";
 
@@ -849,6 +849,7 @@ function draw() {
         <div class="bd-main">
           ${campaignStarted(g) ? `<p class="bd-hint">${esc(L("campaignShop"))}</p>` : ""}
           ${g.models.length ? g.models.map((m, i) => modelHtml(g, m, ev.models[i], i)).join("") : `<p class="bd-hint">${esc(L("noModels"))}</p>`}
+          ${stashHtml(g)}
         </div>
         <aside class="bd-side">${modelsNavHtml(g, ev)}</aside>
       </div>`;

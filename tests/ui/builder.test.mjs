@@ -470,6 +470,25 @@ test("campaign gear: buy, keep in the stash, take back free, sell for half", asy
   assert.deepEqual(errors, []);
 });
 
+test("the stash shows in the Gathering view and gives items to a model", async () => {
+  const { page, errors } = await open();
+  await importLink(page);
+  await startBuilt(page);
+  assert.equal(await page.locator(".bd-stash").count(), 0, "hidden while empty");
+  const blade = (await modelOf(page, "m3")).weapons.indexOf("melee-weapons/blade");
+  await page.click(`#bd-model-m3 [data-act="m-del-item"][data-list="weapons"][data-i="${blade}"]`);
+  await page.click('[data-pk="rm"][data-how="stash"]');
+  await page.waitForTimeout(150);
+  const stash = page.locator("#bd-body .bd-stash");
+  assert.ok(await stash.isVisible(), "stash section visible in the Gathering view");
+  assert.equal(await stash.locator("h3").textContent(), "Stash");
+  assert.match(await stash.textContent(), /Blade/);
+  await choose(page, '.bd-stash select[data-act="g-give"]', "m4");
+  assert.equal(await page.locator(".bd-stash").count(), 0, "gone once empty");
+  assert.ok((await modelOf(page, "m4")).weapons.includes("melee-weapons/blade"));
+  assert.deepEqual(errors, []);
+});
+
 test("a greater treasure rolled by hand doesn't use up one owed from ambitions", async () => {
   const { page, errors } = await open();
   await importLink(page);

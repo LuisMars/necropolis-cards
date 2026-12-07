@@ -592,6 +592,7 @@ const UI = {
   pickTreasure:   ["…or pick one", "…o elige uno"],
   giveTo:         ["Give to", "Dar a"],
   stash:          ["Stash", "Almacén"],
+  stashHint:      ["Held by no model. Give an item to a model to carry it.", "Ningún modelo lo lleva. Dáselo a un modelo para que lo lleve."],
   treasures:      ["Treasures", "Tesoros"],
   minorT:         ["minor", "menor"],
   greaterT:       ["greater", "mayor"],

@@ -472,6 +472,13 @@
   #bd-body button.bd-step[aria-disabled="true"]{opacity:.4;cursor:default}
   .bd-mana-left{margin-top:var(--s1);font-size:var(--fs-s);color:var(--nc-secondary);font-variant-numeric:tabular-nums}
   .bd-mana-left.off{color:var(--nc-warning)}
+  .bd-stash{margin-top:var(--s4);border-top:1px solid var(--nc-line)}
+  .bd-stash h3{font-family:'Alegreya SC',Georgia,serif;letter-spacing:.035em;color:var(--nc-bone);margin:var(--s2) 0}
+  .bd-stash .bd-hint{margin:0 0 var(--s2)}
+  .bd-stash-list{list-style:none;margin:0;padding:0}
+  .bd-stash-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--nc-line-soft)}
+  .bd-stash-name{flex:1 1 10rem;min-width:0;overflow-wrap:normal}
+  .bd-stash-row select{flex:0 1 14rem;min-width:0}
   .bd-gear-stash{margin-top:var(--s3)}
   .bd-gear-stash .bd-hint{margin:0 0 var(--s2)}
   @media (max-width:860px){
