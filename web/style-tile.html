@@ -295,14 +295,14 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
 .dir-c .k{--page:#ffffff;--plaque:#ffffff;--ink:#111111;--muted:#4a4a47;--soft:#bcbcb6;--danger:#b3261e;--b:1.5px;--c:10px}
 /* cut-corner plaques: the element stays square (so focus rings show);
    ::before is the ink line, ::after the plaque face, both clipped. */
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div){position:relative;isolation:isolate}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::before,
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::after{
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats){position:relative;isolation:isolate}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::before,
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::after{
   content:"";position:absolute;z-index:-1;pointer-events:none;
   clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::before{inset:0;background:var(--line,var(--ink))}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats > div){--c0:var(--c)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::before{inset:0;background:var(--line,var(--ink))}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats){--c0:var(--c)}
 .dir-c :is(.k-btn,.k-inp){--c:8px}
 .dir-c :is(.k-chip,.k-count){--c:5px;--line:var(--soft)}
 .dir-c .k-count{--c:4px;padding:0 8px}
@@ -358,9 +358,12 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
 .dir-c .k-name{display:flex;align-items:center;justify-content:center;gap:14px}
 .dir-c .k-name::before,.dir-c .k-name::after{content:"";width:28px;border-top:var(--b) solid var(--ink)}
 .dir-c .k-type{font-style:normal;font-family:var(--caps)}
-/* stat cells: small cut-corner labels in a row */
-.dir-c .k-stats{gap:6px}
-.dir-c .k-stats > div{--c:6px;--line:var(--soft);padding:8px 2px}
+/* stat strip: one cut-corner plaque, an ink band of labels over bold figures */
+.dir-c .k-stats{--c:6px;gap:0;padding:1.5px;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.dir-c .k-stats > div{padding:0}
+.dir-c .k-stats > div + div{border-left:1px solid var(--soft)}
+.dir-c .k-stats dt{background:var(--ink);color:var(--plaque);font-weight:700;padding:2px 0}
+.dir-c .k-stats dd{padding:4px 0}
 .dir-c .k-sec-h{justify-content:center;gap:14px}
 .dir-c .k-sec-h::before,.dir-c .k-sec-h::after{content:"";width:40px;border-top:1px solid var(--soft)}
 .dir-c .k-table{text-align:left}
