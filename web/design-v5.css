@@ -1621,7 +1621,7 @@
 @media screen {
   /* The sheet. */
   @media (min-width:861px){
-    .tab[data-tab="builder"]{box-sizing:border-box;border-inline:1px solid var(--nc-line-soft);padding-inline:var(--s6);min-height:calc(100dvh - 64px)}
+    .tab[data-tab="builder"]{box-sizing:border-box;border-inline:1px solid var(--nc-line-soft);padding-inline:var(--s6)}
     main:has(> section.tab.active[data-tab="builder"]){padding-top:0}
     .tab[data-tab="builder"] > *:first-child{padding-top:var(--s4)}
   }
@@ -1746,7 +1746,7 @@
     font:normal 700 var(--fs-xs)/1 'Alegreya SC',Georgia,serif;letter-spacing:0;white-space:nowrap;overflow:hidden;
   }
   html .bd-fold-strip .bd-fold-stat:not(:first-child) i{border-left:1px solid var(--nc-line)}
-  html .bd-fold-strip .bd-fold-stat b{display:block;padding:2px 2px 3px;font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
+  html .bd-fold-strip .bd-fold-stat b{display:block;padding:1px 2px 2px;font:700 var(--fs-l)/1.2 'Alegreya',Georgia,serif;color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
   html .bd-fold-strip .bd-fold-stat:not(:first-child) b{border-left:1px solid var(--nc-line-soft)}
   html .bd-model-fold.folded .bd-fold-strip .bd-fold-cost{
     grid-row:1 / 3;display:flex;flex-direction:row;justify-content:center;align-items:flex-end;gap:var(--s1);margin:0;padding:0 var(--s2) 3px;
@@ -1861,4 +1861,9 @@
     html:root .bd-views:not(.nav-local){margin-bottom:var(--s2)}
     html .bd-ghead,html .bd-ghead.compact{padding:var(--s2) 0;margin-bottom:var(--s2)}
   }
+}
+
+@media screen {
+  /* `hidden` always wins over the one-size button rule. */
+  html :is(button,summary,a)[hidden]{display:none !important}
 }
