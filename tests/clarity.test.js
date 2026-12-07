@@ -155,12 +155,13 @@ test("K8/L2 one structural breakpoint: every screen width query is 860 px", () =
   }
   assert.deepEqual([...widths], [860]);
 });
-test("K5/L3 totals band is fixed to the bottom and holds the draft actions", () => {
+test("K5/L3 totals live in the header; no fixed bottom band; draft actions sit in the page flow", () => {
   const css = read("../web/design-v5.css"), tab = read("../web/js/builder-tab.js");
-  assert.match(css, /\.bd-bar\{\s*position:fixed;[^}]*bottom:0/);
+  assert.doesNotMatch(css, /\.bd-bar\{[^}]*position:fixed/);
   assert.doesNotMatch(css, /\.bd-bar\{[^}]*white-space:nowrap/);
-  assert.match(tab, /\$\{draftHtml\(g\)\}\s*<div class="bd-bar-row">/);
-  assert.doesNotMatch(css, /nc-botbar-h/);
+  assert.doesNotMatch(css + tab, /nc-bar-h|nc-stack-h|nc-botbar-h|measureBar/);
+  assert.match(tab, /\$sum\.innerHTML = summaryBarHtml/);
+  assert.match(tab, /const bar = draftHtml\(g\)/);
 });
 test.todo("N5 every label on the printed roster is the screen's label for that figure");
 

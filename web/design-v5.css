@@ -693,12 +693,12 @@
     .bd-side .bd-add-model{border-top:0;padding-top:var(--s2);margin-top:0}
   }
   @media (max-width:860px){
-    /* The jump row: one scrolling line that sticks under the header.
+    /* The jump row: one scrolling line in the page flow.
        The aside dissolves so the list's containing block is the whole layout. */
     .bd-layout{display:flex;flex-direction:column}
     .bd-layout > *,.bd-side .bd-nav-list{min-width:0;max-width:100%}
     .bd-side,.bd-side .bd-nav{display:contents}
-    .bd-side .bd-nav-list{order:-2;position:sticky;top:calc(var(--nc-header-h,0px) + var(--s2));z-index:7;margin:0 0 var(--s2);padding:var(--s2);
+    .bd-side .bd-nav-list{order:-2;position:relative;box-sizing:border-box;width:100%;margin:0 0 var(--s2);padding:var(--s2);
       flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;background:var(--nc-surface);border:1px solid var(--nc-line-soft);border-radius:0}
     .bd-side .bd-nav-list > li{flex:none}
     .bd-side .bd-add-model{order:-1;margin:0 0 var(--s2);padding:0;border:0}
@@ -1114,25 +1114,21 @@
 }
 @media print{dialog.settings-sheet,dialog.nc-dialog{display:none !important}}
 /* ==== Summary bar (own block) ====================================================
- * One band fixed to the foot of the sheet (72rem, centred) in the Gathering,
- * Campaign, Roster and Play views. Row 1 (only while a draft exists): the draft
- * message with Undo, Save and Discard. Row 2: cells with the number over its
- * label: spent of limit (or treasury), models, problems (or "Valid list"), Play.
- * On a phone it is the only band at the foot. library.js publishes
- * the header height as --nc-header-h; builder-tab.js measures the band's height
- * into --nc-bar-h. Below dialogs, menus and the select sheet; above the page. */
+ * The totals sit in the header, on its right (the one bar that stays on screen):
+ * spent of limit (or treasury), models, problems (or "Valid list"). Play is a view
+ * tab. The draft message with Undo, Save and Discard is in the page flow, under the
+ * header. The slot shows only while the Builder or the Roster is open. */
 @media screen {
+  .hdr-sum{display:none;flex:none;min-width:0}
+  html:has(main > section.tab.active[data-tab="builder"]) .hdr-sum,
+  html:has(main > section.tab.active[data-tab="warband"]) .hdr-sum{display:block}
   .bd-bar{
-    position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:8;box-sizing:border-box;
-    width:min(100%,72rem);display:flex;flex-direction:column;margin:0;
-    padding:0 var(--s3) env(safe-area-inset-bottom);
-    background:var(--nc-raised);border:1px solid var(--nc-line);border-bottom:0;border-radius:0;
+    display:flex;align-items:center;gap:0 var(--s3);margin:0;min-width:0;
     font-size:var(--fs-s);color:var(--nc-secondary);
   }
-  .bd-bar-row{display:flex;align-items:stretch;gap:0 var(--s3);min-height:52px}
+  .bd-bar-row{display:flex;align-items:center;gap:0 var(--s3);min-height:44px}
   .bd-bar b{color:var(--nc-bone);font-variant-numeric:lining-nums tabular-nums}
   .bd-bar-cost,.bd-bar-models,.bd-bar-warn,.bd-bar-ok{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
-  .bd-bar-cost{flex:1 1 auto}
   .bd-bar-cost > b{font-size:var(--fs-m)}
   .bd-bar-models,.bd-bar-warn,.bd-bar-ok{flex:none;align-items:center;text-align:center}
   .bd-bar-models b{font-size:var(--fs-m)}
@@ -1146,24 +1142,13 @@
   .bd-bar-warn{min-height:44px;min-width:44px;padding:0 var(--s2);background:transparent;border:0;cursor:pointer;color:var(--nc-warning);font:inherit}
   .bd-bar-warn b{color:inherit}
   .bd-bar-warn .bd-bar-lbl{color:var(--nc-secondary)}
-  .bd-bar-play{flex:none;align-self:center;min-height:44px;min-width:44px;padding:0 var(--s3);background:transparent;border:1px solid var(--nc-line);border-radius:0;color:inherit;font:inherit;cursor:pointer}
-  .bd-bar-play.on{background:var(--nc-surface);font-weight:700}
   .bd-bar-ok{color:var(--nc-secondary)}
-  html:has(.bd-bar){scroll-padding-bottom:calc(var(--nc-bar-h,0px) + 16px)}
-  .tab[data-tab="builder"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
-  /* The roster pages follow the builder tab: the room for the band goes below them, not between. */
-  .tab[data-tab="builder"]:has(.bd-roster-head){padding-bottom:0}
-  html:has(.bd-roster-head) .tab[data-tab="warband"]{padding-bottom:calc(var(--nc-bar-h,0px) + var(--s3))}
-  .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - var(--nc-bar-h,0px) - 32px)}
-  /* Toast and update notice rise above the band while the Builder shows it. */
-  html:has(main > section.tab.active[data-tab="builder"] .bd-bar){--nc-stack-h:var(--nc-bar-h,0px)}
-  .nc-update,.nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px)}
-  /* The last lines of the page clear the band. */
-  html:has(main > section.tab.active[data-tab="builder"] .bd-bar) footer.app-foot{padding-bottom:calc(var(--nc-stack-h,0px) + 24px)}
+  .bd-side{top:calc(var(--nc-header-h,0px) + 16px);max-height:calc(100vh - var(--nc-header-h,0px) - 32px)}
   @media (max-width:860px){
-    .bd-bar{width:100%;border-left:0;border-right:0}
-    .bd-bar-row{gap:0 var(--s2)}
-    .bd-bar .bd-meter{width:100%}
+    /* One slim line: the figure and a problems badge; the long labels drop out. */
+    .bd-bar{gap:0 var(--s1)}
+    .bd-bar-models,.bd-bar .bd-meter,.bd-bar-fig .bd-bar-lbl,.bd-bar-warn .bd-bar-lbl,.bd-bar-ok .bd-bar-lbl{display:none}
+    .bd-bar-cost{white-space:nowrap}
     html:has(.bd-bar){scroll-padding-top:calc(var(--nc-header-h,0px) + 60px)}
   }
 }
@@ -1270,7 +1255,7 @@
    the builder's summary band is the only thing fixed to the foot. */
 @media screen and (max-width:860px){
   header.app{
-    position:static;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s2);
+    position:sticky;top:0;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s2);
     padding:0 var(--s2) 0 var(--s3);min-height:44px;box-sizing:border-box;
   }
   header.app h1{font-size:var(--fs-xl);flex:none}
@@ -1283,6 +1268,7 @@
   nav.tabs .nav-item{flex:none;scroll-snap-align:start;min-height:44px;border-width:0}
   nav.tabs a.nav-dest{padding:0 var(--s2);min-height:44px}
   header.app button.print-btn{flex:none;min-height:44px;padding:0 var(--s2)}
+  .hdr-sum{flex:none}
   .nav-settings-btn{flex:none;position:static;width:44px;height:44px;padding:0;border-width:1px}
   .nav-settings-btn #nav-settings-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
@@ -1488,7 +1474,7 @@
      all four, so a chip inside a card never inherits the card's corner. */
   :where(.ep-plaque,
     button.primary,button.secondary,header.app button.print-btn,
-    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.lib-more > summary,
     .nc-toast,.nc-update){
     --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
   }
@@ -1503,7 +1489,7 @@
     --ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
   }
   :where(.nc-toast,.nc-update){--ep-face:var(--nc-surface)}
-  :where(#bd-body .bd-model,.bd-bar){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card)}
+  :where(#bd-body .bd-model){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card)}
   :where(.bd-stats,.bd-fold-strip,.bd-play-stats){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-chip)}
   :where(.bd-affinity-option span){--ep-line:var(--nc-line-soft);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip)}
   :where(.bd-cov-choice){--ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
@@ -1511,14 +1497,14 @@
   /* The plaque. */
   html :is(.ep-plaque,
     button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,
-    #bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,
+    #bd-body .bd-add-btn,#bd-body button.bd-step,.lib-more > summary,
     .nc-toast,.nc-update,
     #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
     .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,
     .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button,
-    #bd-body .bd-model,.bd-bar,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
+    #bd-body .bd-model,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
     .bd-play-row,.bd-play-mana,button.bd-play-set,dialog.bd-play-dialog,
     button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin,
     .bd-affinity-control:not(.bd-affinity-forced) .bd-affinity-option span){
@@ -1555,15 +1541,15 @@
 
   /* Buttons by weight (C1). Primary is the one filled plaque. */
   html :is(button.primary,header.app button.print-btn:not(.quiet)){--ep-line:var(--nc-primary);--ep-face:var(--nc-primary);color:var(--nc-on-primary)}
-  html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play){color:var(--nc-bone)}
+  html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step){color:var(--nc-bone)}
   html :is(#bd-body,body) button.secondary.danger{--ep-line:var(--nc-error);color:var(--nc-error)}
   /* A destructive dialog's confirm is the one other filled button (C1). */
   html .nc-dialog-actions button.danger{--ep-line:var(--nc-error);--ep-face:var(--nc-error);color:var(--nc-on-primary)}
-  html :is(button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play):is(:disabled,[aria-disabled="true"]){
+  html :is(button.primary,button.secondary:not(.bd-views button),header.app button.print-btn,#bd-body .bd-add-btn,#bd-body button.bd-step):is(:disabled,[aria-disabled="true"]){
     --ep-line:var(--nc-line-soft);--ep-face:transparent;color:var(--nc-disabled);opacity:1;
   }
   @media (hover:hover){
-    html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.bd-bar-play,.lib-more > summary,.nc-select-trigger,
+    html :is(button.secondary:not(.bd-views button),header.app button.print-btn.quiet,#bd-body .bd-add-btn,#bd-body button.bd-step,.lib-more > summary,.nc-select-trigger,
       .bd-picker-chips button,.bd-model:has(.bd-model-fold.folded),.bd-cov-choice):not(:disabled,[aria-disabled="true"]):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
     html button.secondary.danger:not(:disabled):hover{color:var(--nc-error)}
     html :is(button.primary,header.app button.print-btn:not(.quiet)):not(:disabled,[aria-disabled="true"]):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -1780,7 +1766,7 @@
  * those properties (!important); a row never mixes sizes. */
 @media screen {
   html :is(button.primary,button.secondary:not(.bd-views button):not(.bd-picker-chips button),button.quiet,
-    header.app button.print-btn,.lib-more > summary,#bd-body .bd-add-btn,.bd-bar-play,.nav-settings-btn){
+    header.app button.print-btn,.lib-more > summary,#bd-body .bd-add-btn,.nav-settings-btn){
     box-sizing:border-box !important;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
     min-height:var(--nc-target) !important;padding:0 var(--s4) !important;
     font-family:'Alegreya SC',Georgia,serif !important;font-size:var(--fs-s) !important;font-weight:700 !important;line-height:1.2 !important;
@@ -2178,4 +2164,12 @@
       linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
       linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
   }
+}
+/* Brand title: blackletter sits high in its line box (tall ascenders, low baseline
+   gap), so nudge it down until its ink is centred on the bar and level with the tab labels. */
+@media screen{
+  html header.app h1{line-height:1;padding-top:.5em}
+}
+@media screen and (max-width:860px){
+  html header.app button.print-btn{position:relative}
 }

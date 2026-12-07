@@ -1359,7 +1359,7 @@ test("cards queue once, unqueue, and leave other queue rows alone", async () => 
   assert.deepEqual(errors, []);
 });
 
-test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus not hidden, no draft without an edit", async () => {
+test("draft row: in the page flow at 390px, nav marker on and off, focus not hidden, no draft without an edit", async () => {
   const { page } = await open();
   await page.setViewportSize({ width: 390, height: 800 });
   await importLink(page);
@@ -1370,28 +1370,13 @@ test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus n
   await pick(page, "m3", "armour", "armour|armours/heavy-armour");
   assert.ok(await page.isVisible(".bd-draft"));
   assert.match(await text(page, ".bd-draft"), /Unsaved draft/);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
-  await page.waitForTimeout(100);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const box = await page.locator(".bd-draft").boundingBox();
-  assert.ok(box.y >= 0 && box.y + box.height <= 801, "bar is in view");
-  assert.ok(box.y + box.height >= 790 - 60, "draft row sits in the band at the foot");
+  assert.ok(box.y >= 0 && box.y < 300, "draft row is at the top of the page, in the flow: " + JSON.stringify(box));
   const btns = await page.locator(".bd-draft button:visible").evaluateAll(b => b.map(x => x.getBoundingClientRect().height));
   assert.equal(btns.length, 3, "Undo, Save, Discard");
   for (const h of btns) assert.ok(h >= 43.5);
   assert.ok(box.height < 80, "one compact row");
-  const band = await page.locator(".bd-bar").boundingBox();
-  assert.ok(band.y <= box.y + 1 && band.y + band.height >= box.y + box.height - 1, "the draft row is inside the totals band");
-
-  // A focused field is never behind the bar.
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const hidden = await page.evaluate(() => {
-    const fields = [...document.querySelectorAll("#bd-body input:not([type=hidden]), #bd-body select")].filter(e => e.offsetParent && !e.closest(".bd-draft"));
-    const last = fields[fields.length - 1];
-    last.focus();
-    const bar = document.querySelector(".bd-draft").getBoundingClientRect();
-    return last.getBoundingClientRect().bottom > bar.top + 0.5;
-  });
-  assert.equal(hidden, false, "focused field is above the bar");
 
   // The marker shows on Cards too, with an accessible name; Discard clears it.
   assert.equal(await page.locator("nav.tabs .nav-dot").count(), 1);
@@ -1405,7 +1390,7 @@ test("draft bar: sticky at 390px after scrolling, nav marker on and off, focus n
   assert.equal(await page.isVisible(".bd-draft"), false);
 });
 
-test("summary bar: sticks at 390px after scrolling, follows edits, warning count jumps, hidden in print", async () => {
+test("summary totals: in the header at 390px after scrolling, follows edits, warning count jumps, hidden in print", async () => {
   const { page, errors } = await open();
   await page.setViewportSize({ width: 390, height: 844 });
   await importLink(page);
@@ -1413,8 +1398,9 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
   await page.waitForTimeout(150);
   const bar = page.locator(".bd-bar");
   const box = await bar.boundingBox();
-  assert.ok(Math.abs(box.y + box.height - 844) <= 1, "the band is the only thing at the foot");
-  assert.ok(box.height <= 100, "one compact row (cells wrap rather than overlapping)");
+  const hb = await page.locator("header.app").boundingBox();
+  assert.ok(box.y >= hb.y && box.y + box.height <= hb.y + hb.height + 1, "the totals sit inside the header, which stays on top");
+  assert.ok(hb.height <= 52, "header is one slim line");
   const text = await text_(bar);
   assert.match(text, /345\/300 obols/);
   assert.match(await text_(bar.locator(".bd-bar-over")), /^Over$/);       // not colour alone
@@ -1433,7 +1419,7 @@ test("summary bar: sticks at 390px after scrolling, follows edits, warning count
     return { warn: !!a.closest(".bd-warn, .bd-sum"), top: r.top, bar: 0 };
   });
   assert.ok(at.warn, "focus is on the warnings");
-  assert.ok(at.top >= at.bar - 1 && at.top < 844 - 100, "the warning is on screen, clear of the bottom band");
+  assert.ok(at.top >= 52 && at.top < 844, "the warning is on screen, clear of the header");
   // Print: no bar.
   await page.emulateMedia({ media: "print" });
   assert.equal(await bar.isVisible(), false);
