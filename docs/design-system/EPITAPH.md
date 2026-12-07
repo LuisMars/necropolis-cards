@@ -1,0 +1,159 @@
+# Epitaph: the Necropolis component language
+
+Chosen by the owner on 2026-12-07 from the style tile (`web/style-tile.html`, direction C). It replaces the "brutalist" Vellum look: thick rules, double rules, filled selected states, square boxes everywhere and a warm beige paper.
+
+The idea: brass labels on a crypt door. Controls and cards are plaques with cut corners, names are centred like inscriptions, stats stand under small arches, and the open section tab is shaped like a headstone. One weight of line on cool stone grey. No shadows, no fills except the one main action.
+
+This file is the spec. The code is in `web/design-palettes.css` (colour tokens), `web/design-v5.css` (the Epitaph layer at the end: shape tokens and base components) and `web/select.css` (the dropdown). Everything is inside `@media screen`. Print, the card SVGs and the A4 roster never change.
+
+## 1. Tokens
+
+### Colour (`web/design-palettes.css`, `:root`)
+
+The old `--nc-*` names are kept, so every existing rule picks up the new values. Contrast ratios are against Stone (`--nc-bg`) and Plaque (`--nc-surface`).
+
+| Token | Value | Role | On Stone | On Plaque |
+|---|---|---|---|---|
+| `--nc-bg`, `--nc-chrome` | `#ebedee` | Stone: the page and the header | | |
+| `--nc-surface` | `#fafbfb` | Plaque: the face of cards, fields, dialogs, the band | | |
+| `--nc-raised` | `#f2f4f5` | a quieter plaque (stash rows, upgrades) | | |
+| `--nc-hover` | `#e1e5e7` | hover wash, menus only | | |
+| `--nc-bone` | `#191c1e` | Ink: text, the line of anything you press | 14.6 | 16.5 |
+| `--nc-secondary` | `#394045` | secondary text | 9.0 | 10.2 |
+| `--nc-muted` | `#4a5156` | notes, labels | 6.9 | 7.8 |
+| `--nc-line` | `#5f676c` | the line of fields (3:1 or more for a control edge) | 4.9 | 5.6 |
+| `--nc-line-soft` | `#a9b0b4` | structure only: dividers, arches, chips at rest | 1.9 | 2.1 |
+| `--nc-disabled` | `#6a7378` | disabled words | 4.1 | 4.7 |
+| `--nc-primary` / `--nc-on-primary` | `#191c1e` / `#fafbfb` | the one filled action | 16.5 | |
+| `--nc-success` | `#1c6140` | "valid", owned | 6.3 | 7.2 |
+| `--nc-warning` | `#8a4a00` | problems: the sign beside the words | 5.8 | 6.6 |
+| `--nc-error` | `#9a1c1c` | over a limit, remove, danger | 7.0 | 7.9 |
+| `--nc-warning-bg`, `--nc-error-bg`, `--nc-success-bg` | `#f8efdc`, `#f7e1e1`, `#ddeee4` | the problem panel and status panels only | | |
+
+No brown, no beige, no sepia. Stone is a cool grey; the only warm colour is the warning sign.
+
+### Type
+
+Unchanged fonts, fixed roles:
+
+- **JSL Blackletter**: the brand, the gathering name, model names, dialog titles. Title Case, never all capitals.
+- **Alegreya SC**: section headings, labels, tabs, buttons. Write them in sentence case; the small capitals come from the font.
+- **Alegreya**: prose, numbers (lining, tabular), field values.
+
+Sizes and spacing stay the `--fs-*` and `--s*` tokens in `web/design-v5.css`.
+
+### Shape (`web/design-v5.css`, Epitaph layer)
+
+| Token | Value | Use |
+|---|---|---|
+| `--ep-b` | 1.5px | the one line weight of a plaque |
+| `--ep-b-strong` | 2.5px | a plaque under the pointer or with focus inside |
+| `--ep-c` | 8px | cut corner: buttons, fields, selects, toast |
+| `--ep-c-chip` | 6px | cut corner: chips, filters, counts |
+| `--ep-c-card` | 14px | cut corner: model cards, folded rows, panels, the band, dialogs |
+| `--ep-arch` | 22px | rise of a stat arch |
+| `--ep-tab-arch` | 24px | radius of the headstone tab (18px on a phone) |
+| `--ep-line`, `--ep-face` | per element | the plaque's line and face colours (set these, never `background`) |
+
+### The cut-corner plaque
+
+A plaque is drawn by the element's own `background` (ten gradient layers: four corner triangles, four edges, two face bands), so it needs no pseudo-elements, never clips its children (menus, popups) and keeps the focus ring. The Epitaph layer owns `background` and `border` on every plaque (`!important`), so a component changes its look only through custom properties:
+
+```css
+.thing { --ep-line: var(--nc-bone); --ep-face: var(--nc-surface); --ep-c: var(--ep-c-card); }
+.thing:hover { --ep-b: var(--ep-b-strong); }
+```
+
+New components join by adding their selector to the plaque list in the Epitaph layer, or by taking the utility class `.ep-plaque` (and `.ep-plaque.card` for the card corner). Selects take the same plaque with the chevron as an extra layer (`.ep-select` list).
+
+### Arches
+
+- **Stat arch**: each stat cell has a 1px soft line on its left, top and right, a top radius of `50% 50% 0 0 / var(--ep-arch) var(--ep-arch) 0 0`, and no bottom line. The row stands on a 1.5px ink rule. Label (Alegreya SC) over value (Alegreya bold), centred.
+- **Headstone tab**: the open section tab has a 1.5px ink line on left, top and right with a radius of `var(--ep-tab-arch)` on the top corners, and stands on the header's 1.5px ink rule, covering it.
+- **Small arch**: the open view tab has a 9px-high arch line over its word.
+
+Arches are the only rounded corners in the app (top corners only). `tests/clarity.test.js` (D2) allows a `border-radius` only when both bottom corners are 0.
+
+## 2. Components
+
+### Buttons, by weight (CLARITY-RULES C1)
+
+| Weight | Class | Look |
+|---|---|---|
+| Primary | `button.primary` | the only filled plaque: ink face, plaque-white words. One per view, dialog or step. |
+| Secondary | `button.secondary`, header Print (outlined) | ink line, no face. Hover: the line thickens to 2.5px. |
+| Quiet | `button.quiet`, `button.link` | words only; underline on hover and focus. |
+| Danger | `button.danger`, `.secondary.danger` | error-red line and words. Filled red only as the confirm button of a destructive dialog. |
+| Disabled | `:disabled`, `[aria-disabled="true"]` | soft line, disabled words, no face. |
+
+All buttons are at least 44px high (`--nc-target`). Labels are Alegreya SC, sentence case.
+
+### Fields
+
+- **Text, number, date, search, textarea**: plaque with `--nc-line` line and plaque face; focus turns the line ink and 2.5px, plus the 2px focus ring. Placeholder in `--nc-muted`.
+- **Select** (native fallback and the themed trigger): the same plaque, the chevron in ink on the right, 44px end cap. The popup is a plaque-coloured panel with a 1px ink line (menus are not plaques: they must not look pressable as a whole).
+- **Stepper** (`button.bd-step`, Library queue - N +): each button is a small secondary plaque; the number sits between them in bold figures.
+- **Checkboxes**: native, `accent-color: var(--nc-primary)`, 20px, inside a 44px label.
+
+### Chips and tags
+
+`.bd-tag`, `.bd-choice`, `.wb-chip`, picker filters: plaque with the chip corner, soft line at rest, Alegreya SC at `--fs-s`. A chosen chip (`aria-pressed="true"`) has an ink line and bold words, never a fill. A chip with a remove button keeps a 44px hit area on the button.
+
+### Menu levels (CLARITY-RULES C8, as Epitaph draws them)
+
+1. **Section nav** (header: Gatherings / Cards): large Alegreya SC words. The open one is a **headstone tab** standing on the header rule. Hover: a soft arch.
+2. **View tabs** (Gathering / Campaign / Roster / Play, under the gathering head): a row of words over a soft rule, no box. The open one is bold ink with a **small arch** over the word.
+3. **Switches** (Sheet / List / Cards, Library / Print queue): small words divided by slashes; the open one underlined as text. No box, no arch.
+4. **Filters** (picker kinds): separate cut-corner chips; the chosen one has an ink line and bold words.
+
+Contents (the models list beside the cards) stay a left rule with a thick left mark on the current model. Steps (after the battle) stay numbered with a rule on top. None of them use a fill.
+
+### Cards and folded rows
+
+- **Model card** (`section.bd-model`, open): a plaque with the card corner, ink line, plaque face. The head is centred: the fold toggle on the left, the menu on the right, the **name centred between two short rules** (blackletter), the type and keyword under it, the cost centred under those. Then the stat arches, then the lists, each with a centred Alegreya SC heading between two short soft rules.
+- **Folded row** (`section.bd-model` with `.bd-model-fold.folded`): a plaque with the card corner, one line: chevron, name (blackletter), type, mini stat arches, cost (bold figure and "obols"), problem count. At most 88px high (L6). Hover: the line thickens.
+- **Panels** (`.bd-panel`, `.bd-upgrade`, `.bd-play-row`, `.lib-tile`): plaques with a `--nc-line` line (later phases).
+
+### Dialogs and sheets
+
+`dialog.nc-dialog`, `dialog.bd-picker`, `dialog.settings-sheet`: plaque face, card corner on centred dialogs, title in blackletter centred, actions centred under the text. Full-screen sheets on a phone keep a 1.5px ink top rule instead of corners. Backdrop `--nc-scrim`. (Applied in the next phase; the tokens and `.ep-plaque` are ready.)
+
+### Toast and update notice
+
+`.nc-toast`, `.nc-update`: a plaque with the control corner, ink line, plaque face, ink words; the action is a quiet button. They rise above the band.
+
+### The bottom band
+
+`.bd-bar`: a plaque with the card corner, ink line and plaque face, fixed to the foot of the sheet (CLARITY-RULES L3). Cells are a bold figure over an Alegreya SC label. Problems use the warning sign plus words. The draft row's Save changes is the view's one filled action.
+
+### The gathering head
+
+Name in blackletter, left-aligned on wide screens; the summary line in `--nc-secondary`; Edit gathering is a secondary plaque. A single soft rule under the head (no double rules).
+
+## 3. Do and don't
+
+Do:
+
+- Light only. One palette; `color-scheme: light`.
+- Change a plaque through `--ep-line`, `--ep-face`, `--ep-b`, `--ep-c`, never by setting `background` or `border`.
+- Keep 44px targets, visible 2px focus rings, 4.5:1 text contrast and 3:1 for control edges.
+- Centre inscriptions (model names, card and dialog titles, section headings inside a card); keep forms and prose left-aligned.
+- Show a selected or current state with an ink line, an arch or bold words.
+
+Don't:
+
+- No brown, beige or sepia. No halftone or dot screens. No textures behind text.
+- No shadows of any kind: no hard offset shadows, no blurred shadows. (`tests/clarity.test.js` D2.)
+- No filled backgrounds except the one primary action per view and the confirm button of a destructive dialog (C1).
+- No double rules, no 2px or 3px decorative rules, no dashed outlines.
+- No rounded corners except arches (top corners only), and never pills.
+- No blackletter in ALL CAPS; no typed capitals for labels.
+
+## 4. Hooks for the next phases
+
+Campaign, Play, Roster, Library, Settings and dialogs still wear the old shapes where they have their own rules. To move one over:
+
+1. Add its selector to the plaque list (or `.ep-select` list for selects) in the Epitaph layer at the end of `web/design-v5.css`, or give the element the `ep-plaque` class.
+2. Set its colours with `--ep-line` and `--ep-face`, and its corner with `--ep-c`.
+3. Delete the old `border`, `background` and `border-radius` rules it had, in `design-v5.css`, `design-palettes.css` and `styles.css`.
+4. For a stat strip, reuse the stat-arch rules (`.bd-stats`); for a tab row, use the level it belongs to (section 2).
