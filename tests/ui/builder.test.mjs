@@ -1699,11 +1699,10 @@ test("campaign: no sideways overflow at 390, and sections keep their panel surfa
   await page.waitForSelector("details.bd-fold");
   const wide = await page.locator("details.bd-fold").first().evaluate(el => {
     const s = getComputedStyle(el);
-    return { display: s.display, bg: s.backgroundColor, border: s.borderTopWidth };
+    return { display: s.display, bg: s.backgroundImage, border: s.borderTopWidth };
   });
   assert.equal(wide.display, "block");
-  assert.notEqual(wide.bg, "rgba(0, 0, 0, 0)");
-  assert.notEqual(wide.border, "0px");
+  assert.notEqual(wide.bg, "none"); // Epitaph: the chamfered plaque is drawn as a background, not a border
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(100);
   await page.evaluate(() => document.querySelectorAll("details.bd-fold").forEach(d => { d.open = true; }));
