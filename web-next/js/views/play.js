@@ -110,7 +110,7 @@ function weaponLines(m) {
   return [...(m.weapons || []), ...(m.equipment || []), ...(m.treasures || [])].map(k => {
     const row = cat().row(k);
     if (!row || row.damage == null || (row.range == null && row.attacks == null)) return "";
-    const nums = ruleLines(row, lang(), L)[0];
+    const nums = (ruleLines(row, lang(), L)[0] || "").replace(new RegExp(`(${L("range")}) (\\d+)(?!″)`), "$1 $2″");
     return nums ? `<li><b>${esc(iname(k))}</b><span>${esc(nums.replace(/\s*—\s*/g, ": "))}</span></li>` : "";
   }).filter(Boolean);
 }
