@@ -1798,6 +1798,21 @@ test("picker: on a touch phone the search is not focused on open; on desktop it 
   assert.deepEqual(errors, []);
 });
 
+test("go to a problem unfolds a folded model and focuses the warning; the head keeps a problems entry", async () => {
+  const { page, errors } = await open();
+  await importLink(page);
+  await pick(page, "m3", "armour", "armour|armours/heavy-armour");
+  await pick(page, "m3", "armour", "armour|armours/light-armour");
+  await page.click('[data-act="fold-all"]');                       // collapse every model
+  assert.ok(await page.locator("#bd-mbody-m3").isHidden(), "m3 folded");
+  assert.ok(await page.locator('.bd-ghead [data-act="summary"]').isVisible(), "head problems entry stays while rows are folded");
+  await page.click(".bd-bar-warn");
+  assert.ok(await page.locator("#bd-mbody-m3").isVisible(), "m3 unfolded");
+  const inside = await page.evaluate(() => !!document.activeElement.closest("#bd-model-m3 .bd-warn"));
+  assert.ok(inside, "focus is on the warning inside m3");
+  assert.deepEqual(errors, []);
+});
+
 test("the summary bar's warning button moves on through the warnings and wraps", async () => {
   const { page, errors } = await open();
   await importLink(page);

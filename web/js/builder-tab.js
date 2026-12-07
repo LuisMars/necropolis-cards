@@ -616,6 +616,18 @@ function onClick(e) {
 let warnAt = -1;   // the warning the summary bar's button last went to
 function jumpToWarning(g) {
   const evw = evaluate(g, catalog());
+  // On the Gathering view, open every model with a problem, and the lists
+  // holding it, so the warning is on screen and can take focus.
+  if (view === "gathering") {
+    let opened = false;
+    g.models.forEach((m, i) => {
+      const ws = evw.models[i].warnings;
+      if (!ws.length) return;
+      if (isFolded(m.uid, "model")) { setFolded(m.uid, "model", false); opened = true; }
+      for (const w of ws) { const f = warnField(m, w); if (f && isFolded(m.uid, f)) { setFolded(m.uid, f, false); opened = true; } }
+    });
+    if (opened) renderBuilder();
+  }
   if (hiddenWarnings(evw) && !summaryOpen) { summaryOpen = true; renderBuilder(); }
   else if (!hiddenWarnings(evw) && evw.warnings.some(w => !w.model) && !ownOpen) { ownOpen = true; renderBuilder(); }
   const all = [...$body.querySelectorAll(".bd-warn li, .bd-sum-group ul li")];
@@ -979,7 +991,9 @@ const warnField = (m, w) => WARN_FIELD[w.code] || (w.item && ITEM_LISTS.find(l =
 /** How many warnings are not already beside what they are about: all of
  *  them away from the Gathering view's cards. Zero means the summary has
  *  nothing to add. */
-const hiddenWarnings = (ev) => (view === "gathering" ? 0 : ev.warnings.length);
+const hiddenWarnings = (ev) => (view === "gathering"
+  ? ev.models.reduce((n, e) => n + (isFolded(e.uid, "model") ? e.warnings.length : 0), 0)
+  : ev.warnings.length);
 
 /** The covenant buttons (T4): the first-visit form and the Edit gathering
  *  sheet are one control. `act` is the data-act each button carries. */
