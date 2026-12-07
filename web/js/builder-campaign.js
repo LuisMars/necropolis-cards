@@ -194,15 +194,18 @@ export function campaignHtml(g, ev) {
     lead,
     noticeHtml(g),
     pendingHtml(g),
-    fold("treasury", deploymentPanel(g, ev)),
-    fold("bazaar", bazaarPanel(g)),
-    fold("scenario", scenarioPanel(g), scenarioMeta(g)),
-    fold("ambitions", ambitionsPanel(g)),
-    fold("treasures", treasuresPanel(g)),
-    fold("upgrades", upgradesPanel(g), `${g.lair.upgrades.length} ${L("ownedCount")}`),
-    fold("improvements", improvementsPanel(g, ev), changes ? plural("changesCount", changes, lang()) : ""),
-    fold("history", historyPanel(g)),
-    fold("log", battleLogPanel(g), plural("battleCount", g.history.length, lang())),
+    `<div class="bd-cols"><div class="bd-col">${[
+      fold("treasury", deploymentPanel(g, ev)),
+      fold("treasures", treasuresPanel(g)),
+      fold("scenario", scenarioPanel(g), scenarioMeta(g)),
+      fold("history", historyPanel(g)),
+    ].join("")}</div><div class="bd-col">${[
+      fold("bazaar", bazaarPanel(g)),
+      fold("ambitions", ambitionsPanel(g)),
+      fold("upgrades", upgradesPanel(g), `${g.lair.upgrades.length} ${L("ownedCount")}`),
+      fold("improvements", improvementsPanel(g, ev), changes ? plural("changesCount", changes, lang()) : ""),
+      fold("log", battleLogPanel(g), plural("battleCount", g.history.length, lang())),
+    ].join("")}</div></div>`,
   ].join("");
 }
 

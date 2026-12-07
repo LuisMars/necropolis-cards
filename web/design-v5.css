@@ -567,7 +567,7 @@
     .bd-pk-table .bd-pk-mark{order:5}
   }
   /* Compare: pinned rows side by side inside the picker. */
-  .bd-picker [hidden]{display:none !important}
+  .bd-picker [hidden]:not(.nc-select-trigger){display:none !important}
   .bd-pk-cost{display:inline-flex;align-items:center;gap:var(--s2)}
   .bd-pk-pin{min-width:var(--nc-target-sm,36px);min-height:var(--nc-target-sm,36px);margin:-6px -6px -6px 0;padding:0;display:inline-grid;place-items:center;
     background:transparent;border:1px solid transparent;border-radius:0;color:var(--nc-muted);cursor:pointer}
@@ -1362,6 +1362,8 @@
   .bd-gsheet fieldset{border:0;margin:0;padding:0;min-width:0}
   .bd-gsheet legend{padding:0 0 var(--s2);font:700 14px 'Alegreya SC',Georgia,serif;letter-spacing:.03em;color:var(--nc-secondary)}
   .bd-gsheet .bd-fields{display:flex;flex-direction:column;gap:var(--s2)}
+  .bd-gsheet .bd-gfield{flex:none}
+  .bd-gsheet .bd-gfield input{min-height:var(--nc-target);padding:var(--s2) var(--s3);font:inherit;font-size:var(--fs-m)}
   .bd-gsheet .bd-lair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
   .bd-gsheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
   .bd-gsheet-actions button.link,.bd-gsheet .bd-hint button.link{min-height:44px;padding:0 var(--s1)}
@@ -1487,7 +1489,7 @@
   }
   :where(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
-    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
     header.app .lang-picker select:not(.nc-select-src),.print-toolbar select){
     --ep-line:var(--nc-line);--ep-face:var(--nc-control-bg);--ep-b:var(--ep-w);--ep-c:var(--ep-c-ctl);
@@ -1508,7 +1510,7 @@
     .nc-toast,.nc-update,
     #bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
-    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     .nc-select-trigger,
     .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button,
     #bd-body .bd-model,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
@@ -1566,7 +1568,7 @@
   /* Fields: a stone line at rest, ink and heavier with focus; the 2px ring stays. */
   html :is(#bd-body input[type="text"],#bd-body input[type="number"],#bd-body input[type="date"],#bd-body input[type="search"],
     .bd-toolbar input,.lib-toolbar input[type="text"],textarea.json-in,.lib-inv-paste textarea,.bd-picker-search,
-    .nc-sync input,dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
+    .nc-sync input,.bd-gsheet input[type="text"],dialog.nc-dialog .nc-dialog-input,.nc-select-filter-input,.queue-edit-row input,.queue-edit-row textarea,
     select.nc-select-native,#bd-body select:not(.nc-select-src),.bd-toolbar select,.lib-toolbar select,
     header.app .lang-picker select:not(.nc-select-src),.print-toolbar select):focus,
   html .nc-select.is-open .nc-select-trigger,html .nc-select-trigger:focus{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong)}
@@ -1847,7 +1849,8 @@
     html header.app nav.tabs{flex:1 1 auto;min-width:0;align-self:stretch;align-items:flex-end;gap:0;overflow-x:auto}
     html body header.app nav.tabs .nav-item{min-height:44px;padding:0 var(--s1);font-size:var(--fs-m)}
     html body header.app nav.tabs a.nav-dest{padding:0 var(--s1);font-size:var(--fs-m);min-height:44px}
-    html header.app nav.tabs a.nav-count{margin-left:-4px}
+    html header.app nav.tabs a.nav-count{margin-left:-10px;min-width:36px}
+    html header.app h1{margin-right:0}
     html header.app :is(button.print-btn,.nav-settings-btn){flex:none;width:var(--nc-target);min-width:var(--nc-target) !important;height:var(--nc-target);padding:0 !important}
     html header.app button.print-btn .pb-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     /* Head: icons for Edit and New gathering, like the ⋯ beside them. */
@@ -1943,13 +1946,13 @@
  * the card corner and a centred Alegreya SC heading; steps are numbered words on a
  * rule; no fills, no curves, no dashes. Scoped to the campaign selectors. */
 @media screen {
-  :where(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
+  :where(:is(.bd-campaign,.bd-col) > .bd-fold,:is(.bd-campaign,.bd-col) > .bd-panel,:is(.bd-campaign,.bd-col) > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard,.bd-campaign .bd-fielded){
     --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:var(--ep-w);--ep-c:var(--ep-c-card);
   }
   :where(.bd-campaign .bd-upgrade,.bd-campaign .bd-fielded){--ep-line:var(--nc-line);--ep-c:var(--ep-c-ctl)}
-  :where(.bd-campaign > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
-  html :is(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
+  :where(:is(.bd-campaign,.bd-col) > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
+  html :is(:is(.bd-campaign,.bd-col) > .bd-fold,:is(.bd-campaign,.bd-col) > .bd-panel,:is(.bd-campaign,.bd-col) > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard){
     border:0 !important;border-radius:0 !important;box-shadow:none !important;
     background:
@@ -1968,28 +1971,28 @@
   html .bd-wizard .bd-panel{background:none !important;border:0 !important;border-top:1px solid var(--nc-line-soft) !important;padding-inline:0}
   html .bd-wizard .bd-fold{background:none;border:0;border-top:1px solid var(--nc-line-soft)}
   html .bd-campaign .bd-callout{padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
-  html .bd-campaign > .bd-notice{padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
+  html :is(.bd-campaign,.bd-col) > .bd-notice{padding:var(--s3) var(--s4);margin:0 0 var(--s3)}
   html .bd-campaign .bd-fielded{padding:var(--s2) var(--s3);max-width:none}
   html .bd-campaign .bd-fielded{background:none !important}
 
   /* Sections: a centred inscription between the chevron and the meta. */
-  html .bd-campaign > .bd-fold{padding:var(--s1) 0}
-  html .bd-campaign > .bd-fold > summary{padding:var(--s2) var(--s4);align-items:center;min-height:var(--nc-target)}
-  html .bd-campaign > .bd-fold > summary h3{flex:1;text-align:center;font:700 var(--fs-xl) 'Alegreya SC',Georgia,serif;letter-spacing:.035em}
-  html .bd-campaign > .bd-fold .bd-fold-meta{color:var(--nc-secondary)}
-  html .bd-campaign > .bd-fold .bd-fold-body{padding:0 var(--s4) var(--s4)}
-  html .bd-campaign > .bd-panel{padding:var(--s4)}
-  html .bd-campaign > .bd-panel > h3{text-align:center}
+  html :is(.bd-campaign,.bd-col) > .bd-fold{padding:var(--s1) 0}
+  html :is(.bd-campaign,.bd-col) > .bd-fold > summary{padding:var(--s2) var(--s4);align-items:center;min-height:var(--nc-target)}
+  html :is(.bd-campaign,.bd-col) > .bd-fold > summary h3{flex:1;text-align:center;font:700 var(--fs-xl) 'Alegreya SC',Georgia,serif;letter-spacing:.035em}
+  html :is(.bd-campaign,.bd-col) > .bd-fold .bd-fold-meta{color:var(--nc-secondary)}
+  html :is(.bd-campaign,.bd-col) > .bd-fold .bd-fold-body{padding:0 var(--s4) var(--s4)}
+  html :is(.bd-campaign,.bd-col) > .bd-panel{padding:var(--s4)}
+  html :is(.bd-campaign,.bd-col) > .bd-panel > h3{text-align:center}
   html .bd-campaign :is(.bd-fold-body,.bd-panel) h4{
     display:flex;align-items:center;gap:var(--s2);justify-content:center;text-align:center;color:var(--nc-secondary);
   }
   html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::before,
   html .bd-campaign :is(.bd-fold-body,.bd-panel) h4::after{content:"";flex:0 1 2.5rem;height:1px;background:var(--nc-line-soft)}
-  @media (hover:hover){html .bd-campaign > .bd-fold > summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+  @media (hover:hover){html :is(.bd-campaign,.bd-col) > .bd-fold > summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
 
   /* The lead (After the battle): words and a line, one filled action stays Start/Next. */
-  html .bd-campaign > .bd-lead{padding:var(--s1) 0 var(--s3);border-bottom:1px solid var(--nc-line-soft);margin-bottom:var(--s3)}
-  html .bd-campaign > .bd-lead p{color:var(--nc-secondary)}
+  html :is(.bd-campaign,.bd-col) > .bd-lead{padding:var(--s1) 0 var(--s3);border-bottom:1px solid var(--nc-line-soft);margin-bottom:var(--s3)}
+  html :is(.bd-campaign,.bd-col) > .bd-lead p{color:var(--nc-secondary)}
 
   /* Rows: stone rules, solid. */
   html .bd-campaign .bd-amb{border-bottom:1px solid var(--nc-line-soft)}
@@ -2012,7 +2015,7 @@
   html .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
   html #bd-body .bd-wizard{padding:var(--s5) var(--s5) var(--s4)}
   html .bd-wizard > h3{text-align:center;font:400 var(--fs-title)/1.15 var(--gothic)}
-  html .bd-wizard > .bd-hint{text-align:center}
+  html .bd-wizard > .bd-hint{text-align:center;max-width:none}
   html .bd-crumbs{border-top:1px solid var(--nc-line-soft);gap:0;justify-content:center;margin:var(--s3) 0}
   html .bd-crumbs button{
     border:0;border-top:var(--ep-b) solid transparent;margin-top:-1px;background:none;color:var(--nc-secondary);
@@ -2029,9 +2032,9 @@
 
   /* Wide: two columns of sections; the lead, notices, pending treasure and the wizard span. */
   @media (min-width:861px){
-    html .bd-campaign{column-count:2;column-gap:var(--s5)}
-    html .bd-campaign > .bd-fold,html .bd-campaign > .bd-panel{break-inside:avoid;margin-bottom:var(--s4)}
-    html .bd-campaign > :is(.bd-lead,.bd-notice,.bd-wizard,.bd-callout,.bd-panel:has(.bd-choice)){column-span:all}
+    html .bd-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s5);align-items:start}
+    html .bd-col{min-width:0}
+    html .bd-cols .bd-fold{margin-bottom:var(--s4)}
   }
 }
 
@@ -2162,6 +2165,10 @@
   html .nc-update{color:var(--nc-bone);padding:var(--s2) var(--s4)}
   html .nc-update button{min-height:var(--nc-target)}
   html .nc-toast{padding:var(--s2) var(--s2) var(--s2) var(--s4)}
+  /* left:50% halves the room a shrink-to-fit box gets: size to the words, capped to the screen. */
+  html :is(.nc-toast,.nc-update){width:max-content;max-width:calc(100vw - 2 * var(--s4))}
+  /* Both at once: the toast rides above the update notice. */
+  html:has(.nc-update:not([hidden])) .nc-toast{bottom:calc(var(--nc-stack-h,0px) + 16px + 76px)}
 }
 
 /* ==== Epitaph: popovers (model menu, share menu, more menu, select list) ============
