@@ -1947,28 +1947,6 @@
   :where(.bd-campaign > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
   html :is(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard){
-/* ==== Epitaph: Library, Print queue, Settings, dialogs, empty screen =================
- * The remaining screens, dressed in the same plaques (EPITAPH.md, section 4). Cards
- * and dialogs take the card corner; tile buttons the control corner; counts and
- * badges the chip corner. Queue buttons are themed icon buttons. No fills, no
- * shadows (the scrim does the dimming), no curves. */
-@media screen {
-  /* Defaults (zero specificity). */
-  :where(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small){
-    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
-  }
-  :where(.lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button){
-    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
-  }
-  :where(.lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge){
-    --ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
-  }
-  :where(.queue-item button){--ep-line:transparent;--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
-
-  html :is(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small,
-    .lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button,
-    .lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge,
-    .queue-item button){
     border:0 !important;border-radius:0 !important;box-shadow:none !important;
     background:
       linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
@@ -2050,6 +2028,44 @@
     html .bd-campaign{column-count:2;column-gap:var(--s5)}
     html .bd-campaign > .bd-fold,html .bd-campaign > .bd-panel{break-inside:avoid;margin-bottom:var(--s4)}
     html .bd-campaign > :is(.bd-lead,.bd-notice,.bd-wizard,.bd-callout,.bd-panel:has(.bd-choice)){column-span:all}
+  }
+}
+
+
+/* ==== Epitaph: Library, Print queue, Settings, dialogs, empty screen =================
+ * The remaining screens, dressed in the same plaques (EPITAPH.md, section 4). Cards
+ * and dialogs take the card corner; tile buttons the control corner; counts and
+ * badges the chip corner. Queue buttons are themed icon buttons. No fills, no
+ * shadows (the scrim does the dimming), no curves. */
+@media screen {
+  /* Defaults (zero specificity). */
+  :where(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small){
+    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+  }
+  :where(.lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button){
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+  }
+  :where(.lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge){
+    --ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
+  }
+  :where(.queue-item button){--ep-line:transparent;--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
+
+  html :is(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small,
+    .lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button,
+    .lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge,
+    .queue-item button){
+    border:0 !important;border-radius:0 !important;box-shadow:none !important;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
   }
 
   /* Library tiles: a card; the line thickens and darkens under the pointer. */
