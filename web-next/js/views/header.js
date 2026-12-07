@@ -38,6 +38,7 @@ export function header(c) {
     : r.dest === "gatherings" ? totals(c)
     : `<span class="hdr-title phone-only">${esc(r.view === "queue" ? t("printQueue") : t("cards"))}</span>`;
   const q = queueCount();
+  const hasSum = r.dest === "gatherings" && !!c.g && !c.S.newForm && !!String(sum).trim();
   const l1 = [
     ["#gatherings", t("gatherings"), r.dest === "gatherings", ""],
     ["#cards", t("cards"), r.dest === "cards", q ? `<span class="count">(${q})</span>` : ""],
@@ -47,7 +48,7 @@ export function header(c) {
     <nav class="l1" aria-label="${esc(t("mainNav"))}">${l1.map(([h, l, cur, x]) =>
       `<a href="${h}"${cur ? ' aria-current="page"' : ""} data-fk="l1:${h}">${esc(l)}${x}</a>`).join("")}</nav>
     <div class="hdr-sum">${sum}</div>
-    <div class="hdr-tools">
+    <div class="hdr-tools${hasSum || sc?.head ? "" : " nosum"}">
       ${r.dest === "gatherings" && c.g ? ib("undo", "undo-2", t("undo"), { disabled: !undoable(), show: matchMedia("(min-width: 861px)").matches }) : ""}
       <span class="wide-only">${btn("print", t("print"), { kind: "quiet", ic: "printer" })}</span>
       <span class="wide-only">${ib("settings", "settings", t("settings"), { show: true })}</span>

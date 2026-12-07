@@ -63,7 +63,7 @@ test("picker: full rules and costs, preview, add, undo", async () => {
   await page.click(".fold >> nth=0");
   await page.click('[data-act="m-pick"][data-list="weapons"]');
   const axe = page.locator('.opt:has-text("Axe")');
-  assert.match(await axe.locator(".oc").textContent(), /10 obols/);
+  assert.match(await axe.locator(".oc").textContent(), /10\s+obols/);
   assert.match(await axe.locator(".or").textContent(), /Range 1″ · Attacks 3/);
   await axe.click();
   assert.match(await page.locator(".pk-tot").textContent(), /\+10 obols/);
@@ -390,6 +390,47 @@ test("over the limit: header total red, a problem row in Build, 'obols over' on 
   await page.click("#picker .opt >> nth=0");
   assert.match(await page.locator(".pk-prev .pk-left.bad").textContent(), /\d+ obols over/);
   await page.context().close();
+});
+
+test("over-limit banner has the column's edges; cost cell has a gap before the unit", async () => {
+  const page = await open(browser, srv.base);
+  await sample(page);
+  await goOver(page);
+  const r = await page.evaluate(() => {
+    const e = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; };
+    return { banner: e(".over-row"), list: e(".models"), icon: document.querySelector(".fold .cost .ov") && parseFloat(getComputedStyle(document.querySelector(".fold .cost .ov")).marginLeft) };
+  });
+  assert.deepEqual(r.banner, r.list);
+  if (r.icon != null) assert.ok(r.icon > 0, "gap before the warning icon");
+  await page.context().close();
+});
+
+test("phone: one note gives the over-limit reason; cost lines keep number and unit together", async () => {
+  const page = await open(browser, srv.base, { width: 390 });
+  await sample(page);
+  await goOver(page);
+  assert.match(await page.locator(".over-note:visible").textContent(), /go past the \d+.obol limit/);
+  const rows = await page.evaluate(() => [...document.querySelectorAll(".fold .cost.over")].every(c => c.querySelector(".ov .nc-icon")));
+  assert.ok(rows, "every flagged row shows the icon");
+  await page.click(".fold >> nth=0");
+  const txt = (await page.locator(".mcard .costline, .mcard .chip-h .cost").allInnerTexts()).join(" ");
+  assert.ok(/\d\u00a0obols/.test(txt), txt);
+  assert.ok(!/\d obols/.test(txt.replace(/\d\u00a0obols/g, "")), "plain space in: " + JSON.stringify(txt));
+  await page.context().close();
+});
+
+test("first run: header has no divider before the tools; with a gathering it has one", async () => {
+  const page = await open(browser, srv.base, { hash: "" });
+  const bl = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".hdr-tools")).borderLeftWidth));
+  assert.equal(await bl(), 0);
+  await page.click('[data-act="sample"]');
+  await page.waitForSelector(".fold");
+  assert.equal(await bl(), 1);
+  await page.context().close();
+  const p2 = await open(browser, srv.base, { hash: "" });
+  const tiles = await p2.locator(".first .seg.cov button small").allTextContents();
+  assert.ok(tiles.length >= 5 && tiles.every(x => x.trim()), "every covenant tile has its second line");
+  await p2.context().close();
 });
 
 test("picker (phone): kind chips are one scrolling row; Add stays visible above the fold and below the list", async () => {

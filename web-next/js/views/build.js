@@ -52,7 +52,7 @@ const probs = (ws) => ws.map(w => note(describe(w, cat(), lang()), "prob")).join
 /* ---- the new gathering form (first visit too) ---------------------------- */
 
 const covenants = () => cat().rules.covenants || [];
-const covNote = (c) => String(pickField(rowOf(c.key), "restrictions", lang()) || "").split(" · ").pop();
+const covNote = (c) => String(pickField(rowOf(c.key), "restrictions", lang()) || "").split(" · ").pop() || t("anyKeyword");
 
 function newForm() {
   const nf = S.nf ||= { name: "", cov: null };
@@ -126,7 +126,7 @@ function chips(g, m, list) {
     const lone = list === "weapons" && improvised(k) && items.length === 1;
     const lockWhy = locked || lone ? t("lockedWeapon") : leaderTrait ? t("lockedLeaderTrait") : "";
     return `<li><span class="chip-h"><b>${esc(iname(k))}</b>${cost ? `<span class="cost">${esc(cost)}</span>` : ""}</span>` +
-      (lns.length ? `<span class="chip-r">${lns.map(esc).join(" ")}</span>` : "") +
+      (lns.length ? `<span class="chip-r">${lns.map(esc).join(" · ")}</span>` : "") +
       (lockWhy ? `<span class="chip-lock">${icon("lock")}<span>${esc(lockWhy)}</span></span>` :
         ib("m-del", "x", t("removeItem", { item: iname(k) }), { args: { uid: m.uid, list, i } })) + `</li>`;
   }).join("") + `</ul>`;
@@ -174,7 +174,7 @@ function costLine(m, e) {
   for (const [list, lab] of [["weapons", "costWeapons"], ["armour", "costArmour"], ["equipment", "costEquipment"]])
     parts.push([L(lab), (m[list] || []).reduce((n, k) => n + price(k), 0)]);
   const used = parts.filter(([, n], i) => i === 0 || n);
-  return `${esc(used.map(([a, n]) => `${a} ${n || L("free")}`).join(" + "))} = <b class="num">${e.cost}</b> ${esc(t("obols"))}`;
+  return `${esc(used.map(([a, n]) => `${a}\u00a0${n || L("free")}`).join(" + "))} = <b class="num">${e.cost}</b>&nbsp;${esc(t("obols"))}`;
 }
 
 function keywordControl(g, m, e) {
@@ -245,11 +245,12 @@ export function render(c) {
   // Over-limit rule: walk the rows in shown order (leader first) with a running total of model costs;
   // a row is marked once the total including its cost exceeds the limit (it, and every row after it, pushes past).
   const limit = campaignStarted(g) ? ev.deploymentLimit : ev.budget;
-  let run = 0;
+  let run = 0, nOver = 0;
   const rows = ordered.map((m) => {
     const e = ev.models.find(x => x.uid === m.uid);
     run += Number(e.cost) || 0;
     const over = limit != null && run > limit && !(Number(e.cost) <= 0);
+    if (over) nOver++;
     return `<li class="${open(m.uid) ? "open" : ""}">${open(m.uid) ? card(g, m, e, ev) : foldRow(m, e, over)}</li>`;
   }).join("");
   const hasLeader = g.models.some(m => isLeaderKey(m.profile));
@@ -260,6 +261,7 @@ export function render(c) {
     (left0 < 0 ? `<p class="over-row measure" role="status">${icon("triangle-alert")}<span>${esc(t("obolsOverBudget", { n: -left0 }))}</span></p>` : "") +
     (own.length ? `<div class="own">${probs(own)}</div>` : "") +
     (g.models.length ? `<ul class="models measure">${rows}</ul>` : `<div class="empty"><p class="muted">${esc(t("emptyList"))}</p></div>`) +
+    (nOver && limit != null ? `<p class="over-note measure">${esc(t("overNote", { n: limit }))}</p>` : "") +
     `<div class="addrow measure">${btn("add-model", t(hasLeader ? "addModelBtn" : "addLeaderBtn"), { kind: "primary", ic: "plus", attrs: 'aria-haspopup="dialog"' })}` +
     (g.models.length > 1 ? btn("fold-all", anyOpen ? t("foldAll") : t("openAll"), { kind: "quiet", ic: anyOpen ? "chevrons-down-up" : "chevrons-up-down" }) : "") + `</div>` +
     stash(g);
@@ -326,13 +328,13 @@ function pickItem(uid, list, opener) {
   const price = (k) => !buys ? null : camp ? buyPrice(g, cat(), k) : Number(rowOf(k).obols) || 0;
   const cats = itemCats(list, leader);
   const rows = [];
-  if (camp) (g.gearStash || []).forEach((s, i) => { if (s.list === list) rows.push({ value: `stash|${i}`, name: iname(s.key), costText: L("free"), group: L("fromStash"), kind: "stash", meta: metaOf(s.key), rules: lines(s.key).join(" ") }); });
+  if (camp) (g.gearStash || []).forEach((s, i) => { if (s.list === list) rows.push({ value: `stash|${i}`, name: iname(s.key), costText: L("free"), group: L("fromStash"), kind: "stash", meta: metaOf(s.key), rules: lines(s.key).join(" · ") }); });
   for (const c of cats) for (const k of catKeys(c)) {
     const p = price(k);
     rows.push({
       value: `${list}|${k}`, name: iname(k), cost: p, costText: p == null ? "" : p ? t("obolsN", { n: p }) : L("free"),
       group: list === "spells" ? pickField(rowOf(k), "school", lang()) : catTitle(c), kind: list === "spells" ? rowOf(k).school : c,
-      meta: list === "spells" ? "" : metaOf(k), rules: lines(k).join(" "),
+      meta: list === "spells" ? "" : metaOf(k), rules: lines(k).join(" · "),
     });
   }
   const kinds = [...new Map(rows.map(r => [r.kind, { value: r.kind, label: r.group }])).values()];

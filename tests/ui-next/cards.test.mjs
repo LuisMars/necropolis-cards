@@ -15,7 +15,7 @@ test("I1/I2/I4: Library lists cards, search filters, Add works by keyboard, head
   assert.equal(await p.locator("h1").count(), 1);
   const total = await p.locator(".cd-tile").count();
   assert.ok(+(await p.textContent(".cd-count")).match(/^\d+/)[0] > 100);
-  await p.fill(".cd-tools input", "lich");
+  await p.fill(".cd-top input", "lich");
   await p.waitForFunction((t) => !/^195 /.test(document.querySelector(".cd-count")?.textContent), null);
   assert.match(await p.textContent(".cd-count"), /^\d+ cards?/);
   const pick = p.locator('[data-act="cd-sel"]').first();
@@ -95,7 +95,7 @@ test("H1-H4/H12: Roster Sheet | List | Cards, paper, save ink, before-you-print;
   assert.equal(await p.locator('.ro-parts button').count(), 3);
   assert.deepEqual(await p.locator(".ro-lbl").allTextContents(), ["Format", "Paper"], "Format and Paper are two labelled groups");
   assert.ok((await p.locator(".ro-parts button").first().boundingBox()).height >= 44);
-  assert.match(await p.textContent("#ro-check"), /A4.*margins None.*100%/);
+  assert.match(await p.textContent("#ro-check"), /print dialog.*A4.*margins None.*scale 100%.*fitted to your screen/);
   assert.equal(await p.locator("main button.primary").count(), 1);
   await p.click('[data-act="ro-paper"][data-value="letter"]');
   assert.match(await p.textContent("#ro-check"), /Letter/);
@@ -209,7 +209,9 @@ test("Roster on a phone: Fit width | 100% toggle; 100% scrolls inside its own bo
 test("round4: queue makes Print queue the one primary; pager above and below; Add all asks first; dark art is dimmed", async () => {
   const p = await open(browser, srv.base, { hash: "cards" });
   await p.waitForSelector(".cd-tile");
-  assert.equal(await p.locator(".cd-pager").count(), 2, "pager above and below the grid");
+  assert.equal(await p.locator(".cd-pager").count(), 1, "one pager");
+  assert.equal(await p.evaluate(() => { const g = document.getElementById("cd-grid"), pg = document.querySelector(".cd-pager"); return !!(g.compareDocumentPosition(pg) & Node.DOCUMENT_POSITION_FOLLOWING); }), true, "pager below the grid");
+  assert.equal(await p.locator(".cd-top > *").count(), 2, "at most 2 rows above the grid");
   await p.click('[data-act="cd-all"]');
   await p.waitForSelector("dialog[open]");
   assert.match(await p.textContent("dialog[open]"), /Add all \d+ cards/);

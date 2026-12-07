@@ -48,7 +48,9 @@ test("square corners, no offset shadows, no gradients or halftone, no ellipsis",
   assert.match(css, /--cut:\s*0px/);
   assert.match(css, /--cut-l:\s*0px/);
   for (const m of screenCss.matchAll(/box-shadow\s*:\s*([^;]+)/g)) assert.match(m[1].trim(), /^none$/, `box-shadow ${m[1]}`);
-  assert.doesNotMatch(screenCss, /(linear|radial|repeating-[a-z]+)-gradient\(/);
+  // A mask-image fade (a mask, not decoration) may use a gradient.
+  const noMask = screenCss.replace(/(-webkit-)?mask-image\s*:[^;]+;/g, "");
+  assert.doesNotMatch(noMask, /(linear|radial|repeating-[a-z]+)-gradient\(/);
   assert.doesNotMatch(screenCss, /text-overflow\s*:\s*ellipsis/);
   assert.doesNotMatch(screenCss, /:active[^{]*\{[^}]*transform/);
 });

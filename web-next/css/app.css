@@ -146,7 +146,7 @@ s { color: var(--ink-3); }
 .tot.over b, .tot.over small { color: var(--blood); }
 .hdr-title { font: 700 var(--fs-l)/1.1 var(--f-sc); }
 .hdr-tools { display: flex; align-items: center; gap: var(--s1); }
-@media (min-width: 861px) { .hdr-tools { margin-left: var(--s3); padding-left: var(--s4); border-left: 1px solid var(--line); } }
+@media (min-width: 861px) { .hdr-tools { margin-left: var(--s3); padding-left: var(--s4); border-left: 1px solid var(--line); } .hdr-tools.nosum { margin-left: 0; padding-left: 0; border-left: 0; } }
 .hdr .wide-only { display: none; }
 @media (min-width: 861px) { .hdr .wide-only { display: inline-flex; } .hdr .phone-only { display: none; } }
 .probs-btn { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--tap); padding: 0 var(--s2); font: 700 var(--fs-m)/1 var(--f-text); }
@@ -172,7 +172,7 @@ s { color: var(--ink-3); }
  *    "On" (chosen, focused field, open chip) doubles it inward with an
  *    outline, so the box never grows and neighbours never double up. */
 .fr { --in: var(--paper); border: var(--frame-w) solid var(--frame); background: var(--in); }
-.fr.on, .seg button[aria-checked="true"], .fld .box:focus-within, .cp-steps button.now {
+.fr.on, .fld .box:focus-within, .cp-steps button.now {
   outline: var(--frame-w) solid var(--frame); outline-offset: calc(-2 * var(--frame-w));
 }
 
@@ -354,12 +354,14 @@ dialog.dlg::backdrop { background: var(--veil); }
 @media (min-width: 861px) { .gname { font-size: var(--fs-3xl); } }
 .gsum { color: var(--ink-2); font-size: var(--fs-m); }
 .l3 { margin-bottom: var(--s3); }
-.over-row { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border: var(--frame-w) solid var(--blood); color: var(--blood); font: 700 var(--fs-m)/1.3 var(--f-text); }
+.over-row { display: flex; align-items: center; gap: var(--s2); margin: 0 auto var(--s3); padding: var(--s2) var(--s3); border: var(--frame-w) solid var(--blood); color: var(--blood); font: 700 var(--fs-m)/1.3 var(--f-text); }
 .over-row .nc-icon { flex: none; }
 @media (max-width: 860px) { .over-row { display: none; } }   /* phones: the red total and the row flags already say it */
 /* Folded row whose cost pushes the running total past the limit. */
 .fold .cost.over, .fold .cost.over b, .fold .cost.over small { color: var(--blood); }
-.fold .cost .ov { display: inline-flex; align-items: center; justify-content: flex-end; }
+.over-note { display: none; color: var(--blood); font: 700 var(--fs-s)/1.3 var(--f-text); margin-top: var(--s2); }
+@media (max-width: 860px) { .over-note { display: block; } }
+.fold .cost .ov { margin-left: var(--s1); display: inline-flex; align-items: center; justify-content: flex-end; }
 .fold .cost .ov .nc-icon { width: 1rem; height: 1rem; }
 
 .list-tools { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); min-height: var(--tap); }
@@ -706,6 +708,7 @@ body[data-view="roster"] .hdr [data-act="print"] { display: none; }
 }
 .ro-why { font-size: var(--fs-m); }
 .ro-parts, .cd-views { max-width: 28rem; }
+/* Selected format/paper: a bold checked label in the one frame, no inner outline, so Print stays the strongest control. */
 .ro-fit { max-width: 20rem; margin-top: var(--s2); }
 @media (min-width: 861px) { .ro-fit { display: none; } }
 #ro-check { margin-top: 0; }
@@ -714,9 +717,14 @@ body[data-view="roster"] .hdr [data-act="print"] { display: none; }
 /* ==== 6f. Cards: Library + Print queue ================================== */
 .cd-h1 { font: 400 var(--fs-2xl)/1.05 var(--f-black); padding-top: .1em; margin-bottom: var(--s3); }
 .cd-views { margin-bottom: var(--s4); }
-.cd-tools { display: grid; gap: var(--s3); margin-bottom: var(--s3); }
+.cd-top { display: grid; gap: var(--s2); margin-bottom: var(--s3); min-width: 0; }
+.cd-row1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.cd-row1 .fld { flex: 1 1 14rem; min-width: 0; }
+.cd-row1 .cd-count { flex: 0 1 auto; }
+.cd-row1 .cd-bar-go { margin-left: auto; }
 /* 29 categories: one row that scrolls sideways on every width (wrapping made four rows on desktop). */
-.cd-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: var(--s2); margin-bottom: var(--s3); padding: 2px 2px var(--s2); }
+.cd-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: var(--s2); padding: 2px 2.5rem 2px 2px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
 .cd-chips button { width: auto; flex: none; min-height: var(--tap); padding: 0 var(--s3); white-space: nowrap; }
 .cd-kind { flex-basis: 100%; font: 400 var(--fs-s)/1.2 var(--f-sc); color: var(--ink-2); }
 .cd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
@@ -728,7 +736,6 @@ body[data-view="roster"] .hdr [data-act="print"] { display: none; }
 .cd-grp h2 { font: 700 var(--fs-m)/1.2 var(--f-sc); margin: 0; }
 .cd-bar-go { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .cd-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
-.cd-pager.top { margin: 0 0 var(--s3); }
 @media screen {
   html[data-theme="dark"] .cd-art[data-done] { border-color: var(--frame); }
   html[data-theme="dark"] .cd-art[data-done] { filter: brightness(.82) contrast(1.05); }

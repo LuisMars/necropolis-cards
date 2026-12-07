@@ -24,6 +24,7 @@ addWords({
   roFit:       ["Preview size", "Tamaño de la vista previa"],
   roFitW:      ["Fit width", "Ajustar al ancho"],
   ro100:       ["100%", "100%"],
+  roCheck:     ["In the print dialog: paper {paper}, margins None, scale 100%. The preview here is fitted to your screen.", "En el diálogo de impresión: papel {paper}, márgenes Ninguno, escala 100%. La vista previa se ajusta a tu pantalla."],
   roPrintN:    ["Print {what}", "Imprimir {what}"],
 });
 
@@ -52,7 +53,7 @@ export function printOptions({ extra = "", lead = "", tail = "" } = {}) {
   return `<div class="ro-opts">${lead}
     <div class="ro-paper"><p class="ro-lbl">${esc(t("paperLabel"))}</p>${seg("ro-paper", paperChoices(), p, { label: t("paperLabel") })}</div>
     <div class="ro-checks">${check("ro-ink", t("inkShort"), H.ink())}${extra}</div>${tail}
-  </div>` + note(`<b>${esc(t("checkTitle"))}</b> ${esc(t("checkText", { paper: p === "letter" ? t("paperLetter") : t("paperA4") }))}`, "info", { html: true, id: "ro-check" });
+  </div>` + note(`<b>${esc(t("checkTitle"))}</b> ${esc(t("roCheck", { paper: p === "letter" ? t("paperLetter") : t("paperA4") }))}`, "info", { html: true, id: "ro-check" });
 }
 
 /** Why the roster cannot print now ("" when it can). */

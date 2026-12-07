@@ -130,14 +130,16 @@ function libraryView(c) {
   const rows = all.slice(LIB.page * PER_PAGE, (LIB.page + 1) * PER_PAGE);
   const inQ = all.filter(it => queuedCount(it.key, it.row.name)).length;
   return `<h1 class="cd-h1">${esc(t("cards"))}</h1>${view(c)}
-    <div class="cd-tools">
-      ${field("cd-search", t("libFilter"), LIB.q, { type: "search", hideLabel: true, ph: t("libFilter"), cls: "search" })}
+    <div class="cd-top">
+      <div class="cd-row1">
+        ${field("cd-search", t("libFilter"), LIB.q, { type: "search", hideLabel: true, ph: t("libFilter"), cls: "search" })}
+        <p class="cd-count num" aria-live="polite">${esc(plural("libCount", all.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}${pages > 1 ? ` · ${esc(t("cdPage", { p: LIB.page + 1, n: pages }))}` : ""}</p>
+        <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: "primary", ic: "printer" }) : ""}
+        ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "quiet", disabled: !all.length })}</div>
+      </div>
+      ${seg("cd-cat", catChoices(), LIB.cat, { label: t("cdCategory"), cls: "cd-chips" })}
     </div>
-    ${seg("cd-cat", catChoices(), LIB.cat, { label: t("cdCategory"), cls: "cd-chips" })}
-    <div class="cd-bar"><p class="cd-count num" aria-live="polite">${esc(plural("libCount", all.length, lang()))}${inQ ? ` · ${esc(plural("libInQueue", inQ, lang()))}` : ""}</p>
-      <div class="cd-bar-go">${state.queue.length ? btn("cd-lq", t("cdOpenQueue", { n: state.queue.length }), { kind: "primary", ic: "printer" }) : ""}
-      ${btn("cd-all", plural("libAddAll", all.length, lang()), { kind: "quiet", disabled: !all.length })}</div></div>
-    ${pager(pages, "top")}<ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages, "bottom")}${selectBar()}`;
+    <ul class="cd-grid" id="cd-grid">${gridHtml(rows)}</ul>${pager(pages, "bottom")}${selectBar()}`;
 }
 
 function pager(pages, pos) {
@@ -245,7 +247,7 @@ export function after(c) {
 }
 
 function bindSearch() {
-  const inp = document.querySelector(".cd-tools input");
+  const inp = document.querySelector(".cd-top input");
   inp?.addEventListener("input", () => { LIB.q = inp.value; LIB.page = 0; redraw(); });
 }
 
