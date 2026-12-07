@@ -1947,6 +1947,28 @@
   :where(.bd-campaign > .bd-notice){--ep-line:var(--nc-warning);--ep-face:var(--nc-warning-bg);--ep-c:var(--ep-c-ctl)}
   html :is(.bd-campaign > .bd-fold,.bd-campaign > .bd-panel,.bd-campaign > .bd-notice,
     .bd-campaign .bd-upgrade,.bd-campaign .bd-callout,.bd-wizard){
+/* ==== Epitaph: Library, Print queue, Settings, dialogs, empty screen =================
+ * The remaining screens, dressed in the same plaques (EPITAPH.md, section 4). Cards
+ * and dialogs take the card corner; tile buttons the control corner; counts and
+ * badges the chip corner. Queue buttons are themed icon buttons. No fills, no
+ * shadows (the scrim does the dimming), no curves. */
+@media screen {
+  /* Defaults (zero specificity). */
+  :where(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small){
+    --ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+  }
+  :where(.lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button){
+    --ep-line:var(--nc-bone);--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl);
+  }
+  :where(.lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge){
+    --ep-line:var(--nc-line);--ep-face:transparent;--ep-b:1px;--ep-c:var(--ep-c-chip);
+  }
+  :where(.queue-item button){--ep-line:transparent;--ep-face:transparent;--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
+
+  html :is(.lib-tile,.queue-list,.empty-msg,.bd-import,dialog.nc-dialog,dialog.bd-picker.bd-picker-small,
+    .lib-tile .add,.lib-tile .printed-ctl button,.lib-tile .queue-ctl button,
+    .lib-tile .in-queue,.lib-tile .printed-n,.lib-tile .need,.match-row .badge,
+    .queue-item button){
     border:0 !important;border-radius:0 !important;box-shadow:none !important;
     background:
       linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
@@ -2029,4 +2051,95 @@
     html .bd-campaign > .bd-fold,html .bd-campaign > .bd-panel{break-inside:avoid;margin-bottom:var(--s4)}
     html .bd-campaign > :is(.bd-lead,.bd-notice,.bd-wizard,.bd-callout,.bd-panel:has(.bd-choice)){column-span:all}
   }
+
+  /* Library tiles: a card; the line thickens and darkens under the pointer. */
+  html .lib-tile{padding:var(--s4)}
+  html .lib-tile.has-printed{--ep-line:var(--nc-success)}
+  @media (hover:hover){html .lib-tile:hover{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong)}}
+  html .lib-tile:focus-within{--ep-line:var(--nc-bone)}
+  html .lib-tile .name{font-size:var(--fs-xl);font-weight:700}
+  html .lib-tile .cat{font-family:'Alegreya SC',Georgia,serif;font-weight:700;color:var(--nc-secondary)}
+  html .lib-tile :is(.add,.printed-ctl button,.queue-ctl button){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:var(--nc-target);min-height:var(--nc-target);padding:0 var(--s3);
+    font:700 var(--fs-s) 'Alegreya SC',Georgia,serif;color:var(--nc-bone);
+  }
+  html .lib-tile .need.done{--ep-line:var(--nc-success)}
+  html .lib-tile .need:not(.done){--ep-line:var(--nc-warning)}
+  html .lib-tile :is(.in-queue,.printed-n,.need){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:28px;padding:0 var(--s2);font-weight:700}
+  html .lib-tile .printed-toggle{background:transparent;border:0;font-family:'Alegreya SC',Georgia,serif;font-weight:700;text-underline-offset:4px}
+  @media (hover:hover){
+    html .lib-tile :is(.add,.printed-ctl button,.queue-ctl button):hover{--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
+  }
+
+  /* The More menu: open = ink line. */
+  html .lib-more[open] > summary{--ep-b:var(--ep-b-strong)}
+  html .lib-inv-bar{border-top-color:var(--nc-line-soft)}
+
+  /* Print queue: the list is a card; its row buttons are themed icon buttons. */
+  html .queue-list{padding:var(--s3) var(--s3)}
+  html .queue-item button{
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:var(--nc-target);min-height:var(--nc-target);padding:0 var(--s2);color:var(--nc-secondary);
+  }
+  html .queue-item button[title="Remove"]{padding:0}
+  @media (hover:hover){
+    html .queue-item button:hover{--ep-line:var(--nc-line);background:none;color:var(--nc-bone)}
+    html .queue-item button[title="Remove"]:hover{color:var(--nc-error)}
+  }
+  html .queue-edit{background:var(--nc-raised)}
+
+  /* Empty states and the first-visit screen: a card, centred words. */
+  html .empty-msg{padding:var(--s6) var(--s5);color:var(--nc-secondary)}
+  html .bd-empty{text-align:center;max-width:46ch;margin-inline:auto}
+  html .bd-empty .bd-first-title{font-family:'JSL Blackletter','Alegreya SC',Georgia,serif;font-weight:400;font-size:var(--fs-title)}
+  html .bd-empty p{color:var(--nc-secondary)}
+  html .bd-empty > :is(button,.bd-empty-actions){margin-inline:var(--s1)}
+
+  /* Import panel: a card, not a ruled strip. */
+  html .bd-panel.bd-import{padding:var(--s4)}
+  html .match-row .badge{padding:0 var(--s2);color:var(--nc-secondary)}
+
+  /* Dialogs: card plaques with centred blackletter titles. Phones keep the full-screen picker. */
+  html dialog.nc-dialog{padding:var(--s5)}
+  html dialog.nc-dialog p{color:var(--nc-bone)}
+  html .nc-dialog-actions{gap:var(--s3);justify-content:center}
+  html .nc-dialog-actions button{flex:1 1 0;min-width:7rem}
+  html .bd-picker-head h2{font-family:'JSL Blackletter','Alegreya SC',Georgia,serif;font-weight:400;font-size:var(--fs-xl);letter-spacing:0;text-align:center}
+  html .bd-picker-foot{gap:var(--s3)}
+  html .bd-picker-foot > button{flex:0 1 auto}
+  html .bd-picker-row.is-active{background:transparent;border-color:var(--nc-bone)}
+  html .bd-picker-list{border-color:var(--nc-line-soft)}
+  @media (min-width:861px){
+    html :is(dialog.bd-picker:not(.bd-picker-small)){
+      --ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card);
+      border:0 !important;border-radius:0 !important;box-shadow:none !important;
+      background:
+      linear-gradient(to bottom right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to bottom left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) top right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top right,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom left/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(to top left,transparent calc(50% - .4px),var(--ep-line) 50% calc(50% + var(--ep-b)),var(--ep-face) calc(50% + var(--ep-b) + .4px)) bottom right/var(--ep-c) var(--ep-c) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) top/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) bottom/calc(100% - 2 * var(--ep-c)) var(--ep-b) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) left/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-line) 0 0) right/var(--ep-b) calc(100% - 2 * var(--ep-c)) no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/calc(100% - 2 * var(--ep-c)) 100% no-repeat,
+      linear-gradient(var(--ep-face) 0 0) center/100% calc(100% - 2 * var(--ep-c)) no-repeat !important;
+    }
+    html dialog.bd-picker .bd-picker-box{padding:var(--s5)}
+  }
+  html :is(dialog.nc-dialog,dialog.bd-picker.bd-picker-small){--ep-line:var(--nc-bone)}
+
+  /* Settings: a flush side panel on an ink rule; centred blackletter title. */
+  html dialog.settings-sheet{border-color:var(--nc-bone)}
+  @media (min-width:861px){html dialog.settings-sheet{border-left:var(--ep-b) solid var(--nc-bone)}}
+  html .settings-head{border-bottom:var(--ep-b) solid var(--nc-bone)}
+  html .settings-body .nc-sync{border-top-color:var(--nc-line-soft)}
+  html .settings-body :is(.nc-sync-actions,.nc-pwa-install,.nc-pwa-ready) button{min-height:var(--nc-target)}
+  html .nc-sync-conflict{border-color:var(--nc-warning)}
+
+  /* Toast and update notice: ink line, quiet actions in one 44 px row. */
+  html .nc-update{color:var(--nc-bone);padding:var(--s2) var(--s4)}
+  html .nc-update button{min-height:var(--nc-target)}
+  html .nc-toast{padding:var(--s2) var(--s2) var(--s2) var(--s4)}
 }

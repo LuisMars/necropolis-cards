@@ -1,6 +1,6 @@
 # Epitaph: the Necropolis component language
 
-Chosen by the owner on 2026-12-07 from the style tile (`web/style-tile.html`, direction C). It replaces the "brutalist" Vellum look: thick rules, double rules, filled selected states, square boxes everywhere and a warm beige paper.
+Chosen by the owner on 2026-12-07 from the style tile (`docs/design-system/style-tile.html`, direction C). It replaces the "brutalist" Vellum look: thick rules, double rules, filled selected states, square boxes everywhere and a warm beige paper.
 
 The idea: brass labels on a crypt door. Controls and cards are plaques with cut corners, names are centred like inscriptions, stats sit in a row of small cut-corner labels, and the open section tab is a cut-corner label standing on the header rule. Sword Weirdos' colours: ink on white paper, tone greys, rubric red (owner, 2026-12-07: "borrow even the Weirdos theme colors"). One weight of line. Nothing is curved: no arches, no rounded corners, no pills (owner, 2026-12-07). No shadows, no fills except the one main action.
 
