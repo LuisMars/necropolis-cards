@@ -295,14 +295,14 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
 .dir-c .k{--page:#ffffff;--plaque:#ffffff;--ink:#111111;--muted:#4a4a47;--soft:#bcbcb6;--danger:#b3261e;--b:1.5px;--c:10px}
 /* cut-corner plaques: the element stays square (so focus rings show);
    ::before is the ink line, ::after the plaque face, both clipped. */
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats){position:relative;isolation:isolate}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::before,
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::after{
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box){position:relative;isolation:isolate}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::before,
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::after{
   content:"";position:absolute;z-index:-1;pointer-events:none;
   clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::before{inset:0;background:var(--line,var(--ink))}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
-.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats){--c0:var(--c)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::before{inset:0;background:var(--line,var(--ink))}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box)::after{inset:var(--b);background:var(--face,var(--plaque));--c:calc(var(--c0,10px) - var(--b) * .586)}
+.dir-c :is(.k-card,.k-tile,.k-dialog,.k-toast,.k-row,.k-btn,.k-inp,.k-chip,.k-band,.k-count,.k-stats,.k-callout,.k-box){--c0:var(--c)}
 .dir-c :is(.k-btn,.k-inp){--c:8px}
 .dir-c :is(.k-chip,.k-count){--c:5px;--line:var(--soft)}
 .dir-c .k-count{--c:4px;padding:0 8px}
@@ -391,6 +391,21 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
 .dir-c .k-band{--c:12px;margin-top:12px}
 .dir-c .k-spec-h{text-align:center;display:flex;justify-content:center;align-items:center;gap:12px}
 .dir-c .k-spec-h::before,.dir-c .k-spec-h::after{content:"";width:32px;border-top:1px solid var(--soft)}
+
+/* controls and callouts (EPITAPH.md 2c) */
+.k-callout{display:block;padding:12px 16px 12px 46px;margin:0 0 10px;font-size:15px;line-height:1.4;--c:6px}
+.k-callout::marker{content:""}
+.k-callout > i{position:absolute;left:14px;top:12px;width:20px;height:20px;box-sizing:border-box;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 13px var(--caps);font-style:normal;padding-bottom:1px;color:var(--ink)}
+.k-callout.problem{--line:var(--danger)}.k-callout.problem > i{border-color:var(--danger);color:var(--danger)}
+.k-callout b{display:block;font-family:var(--caps)}
+.k-box{display:inline-block;width:22px;height:22px;vertical-align:middle;--c:4px;--b:1.5px;font:700 16px/1 var(--caps)}
+.k-box.on{--line:var(--ink)}
+.k-box.on::after{content:"";background:var(--plaque)}
+.k-box.on > b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;padding-bottom:2px}
+.k-checkrow{display:flex;align-items:center;gap:12px;min-height:44px}
+.k-jump{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.k-jump::before{content:"";width:7px;height:7px;background:var(--danger)}
+.k-jump:hover{text-decoration:underline;text-decoration-color:var(--danger)}
 </style>
 </head>
 <body>
@@ -649,6 +664,18 @@ body{font:400 17px/1.5 var(--serif);color:#000;background:#fff;font-variant-nume
             <p class="k-tile-meta">Cairn-born, led by Brenna the Revenant</p>
             <div class="k-tile-foot"><span>3 models, 145 of 300 obols</span><span>Edited today</span></div>
           </a>
+        </section>
+
+
+        <section class="k-spec" aria-label="Controls and callouts">
+          <h4 class="k-spec-h">Checkboxes, radios, callouts, problems</h4>
+          <div class="k-checkrow"><span class="k-box on"><b>&#10003;</b></span> Save ink</div>
+          <div class="k-checkrow"><span class="k-box"></span> Cut gap</div>
+          <div class="k-checkrow"><span class="k-box on"><b>&#9632;</b></span> Opponent higher (radio)</div>
+          <p class="k-callout"><i>i</i><b>Before you print</b>Choose A4 paper, margins None, scale 100%.</p>
+          <p class="k-callout problem"><i>!</i><b>Revenant</b></p>
+          <div class="k-jump">1 spell; it should have 2.</div>
+          <div class="k-jump">Missing a trait.</div>
         </section>
 
         <section class="k-spec" aria-label="Toast">

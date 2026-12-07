@@ -160,7 +160,7 @@ function battleStep(g, a) {
       <label>${esc(L("environment"))} ${select("ab-env", opts("environments"), b.environment, { act: "ab-field", attrs: field("environment"), empty: L("none") })}</label>
       <label>${esc(L("mission"))} ${select("ab-mission", opts("missions"), b.mission, { act: "ab-field", attrs: field("mission"), empty: L("none") })}</label>
       <label>${esc(L("omen"))} ${select("ab-omen", opts("dread-omens"), b.omen, { act: "ab-field", attrs: field("omen"), empty: L("none") })}</label>
-      <label>${esc(L("result"))} ${select("ab-result", ["win", "loss", "draw"].map(r => [r, L(r)]), b.result, { act: "ab-field", attrs: field("result") })}</label>
+      <label>${esc(L("result"))} ${select("ab-result", ["win", "loss", "draw"].map(r => [r, L(r)]), b.result, { act: "ab-field", attrs: field("result"), seg: true })}</label>
       <label class="bd-check"><input type="checkbox" data-act="ab-field"${field("leaderShattered")}${b.leaderShattered ? " checked" : ""}> ${esc(L("leaderShattered"))}</label>
       <label>${esc(L("notes"))} <input type="text" data-act="ab-field"${field("notes")} value="${esc(b.notes || "")}"></label>
     </div>
@@ -187,7 +187,7 @@ function maladiesStep(g, a) {
   let choice = "";
   if (def?.stat_by) {
     choice = `<label>${esc(L(def.stat_by === "opponent" ? "opponentPicks" : "youPick"))}
-      ${select("ab-mal-stat", ["move", "violence", "ranged"].map(s => [s, L(s)]), null, { empty: L("chooseAffinity") })}</label>`;
+      ${select("ab-mal-stat", ["move", "violence", "ranged"].map(s => [s, L(s)]), null, { empty: L("chooseAffinity"), seg: true })}</label>`;
   } else if (def?.lose_minor_treasure) {
     const minor = (leader?.treasures || []).map((k, n) => [String(n), name(k)]).filter(([n]) => treasureKind(catalog(), leader.treasures[n]) === "minor");
     choice = minor.length

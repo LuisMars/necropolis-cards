@@ -163,7 +163,7 @@
     html .bd-nav-name{font-size:var(--fs-l)}
   }
   html .bd-cov-choice[aria-pressed="true"]{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong);color:var(--nc-bone)}
-  html .bd-affinity-option input:checked+span{--ep-line:var(--nc-bone);--ep-b:1.5px;color:var(--nc-bone);font-weight:700}
+  html .bd-affinity-option input:checked+span{--ep-line:var(--nc-bone);--ep-b:var(--ep-w);color:var(--nc-bone);font-weight:700}
   html .lib-tile .cat{background:none;padding-left:0;color:var(--nc-secondary)}
   html .lib-tile .in-queue,html .lib-tile .printed-ctl .printed-n{background:none;color:var(--nc-bone);border:1px solid var(--nc-line)}
   html .lib-tile .need,html .lib-tile .need.done{background:none;border:1px solid currentColor}

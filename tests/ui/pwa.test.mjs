@@ -8,6 +8,7 @@
  * regenerate sw.js with that copy's own bundle.py, like a deploy would.
  */
 
+import { chosen } from "./choose.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -296,7 +297,7 @@ test("Settings > Check for updates reports checking, up to date, available and o
     await page.click("#pwa-check");
     await page.waitForFunction(() => /Could not check/.test(document.getElementById("pwa-status").textContent));
 
-    await page.selectOption("#lang-select", "es");         // Spanish
+    await chosen(page, "#lang-select", "es");         // Spanish
     assert.equal(await page.textContent("#pwa-check"), "Buscar actualizaciones");
     assert.equal(await page.textContent("#nc-update-btn"), "Actualizar");
   } finally { await ctx.close(); await srv.stop(); }

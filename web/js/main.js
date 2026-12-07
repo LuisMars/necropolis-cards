@@ -35,9 +35,24 @@ import { payloadCards }       from "./import.js";
 import { store }              from "./gatherings.js";
 import { label, fill, plural }        from "./builder/messages.js";
 import { $, escapeHtml }      from "./util.js";
-import { observeSelects }     from "./select.js";
+import { observeChoices }     from "./choice.js";
 import { icon }               from "./lucide.js";
 import { initSwipe }          from "./swipe.js";
+
+// Cut-corner frames draw their lines as background bars. A bar that is not a
+// whole number of device pixels renders thinner on one side (fractional widths,
+// 125% zoom), so the line weights are snapped to whole device pixels here.
+function snapFrameLines() {
+  const dpr = window.devicePixelRatio || 1;
+  const px = (css) => `${Math.max(1, Math.round(css * dpr)) / dpr}px`;
+  const st = document.documentElement.style;
+  st.setProperty("--ep-w", px(1.5));
+  st.setProperty("--ep-w1", px(1));
+  st.setProperty("--ep-b-strong", px(2.5));
+}
+snapFrameLines();
+window.addEventListener("resize", snapFrameLines);
+
 
 const L = (k) => label(k, state.lang || "en");
 
@@ -374,13 +389,9 @@ document.querySelectorAll("[data-icon]").forEach(el => {
   el.setAttribute("aria-hidden", "true");
 });
 
-// Themed dropdowns for every select, now and as views redraw (select.js;
-// touch keeps the native picker). Its strings follow the Language setting:
-// read each time a list opens, and per select from data-* where set.
-observeSelects(document, {
-  get filterPlaceholder() { return L("filterOptions"); },
-  get noMatches() { return L("pickerNone"); },
-});
+// Choice controls over every select (choice.js): segmented buttons for
+// a few short choices, a full-list dialog for the rest.
+observeChoices(document);
 
 loadQueue();
 loadPrinted();
