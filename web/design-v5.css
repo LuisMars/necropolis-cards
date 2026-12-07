@@ -1519,6 +1519,7 @@
     .nc-select-trigger,
     .bd-tag,.bd-choice,.wb-chip:not(.wb-summary .wb-chip),.bd-picker-chips button,
     #bd-body .bd-model,.bd-bar,.bd-stats,.bd-fold-strip,.bd-play-stats,.bd-cov-choice,
+    .bd-play-row,.bd-play-mana,button.bd-play-set,dialog.bd-play-dialog,
     button.bd-model-fold:not(.folded),.bd-menu-btn,.bd-item > button:not(.bd-term),.bd-src button,.settings-close,.bd-picker-x,.bd-pk-pin,
     .bd-affinity-control:not(.bd-affinity-forced) .bd-affinity-option span){
     border:0 !important;border-radius:0 !important;box-shadow:none !important;
@@ -1874,6 +1875,62 @@
   .sheet,.wb-page,.cl-page{box-shadow:none;outline:1px solid var(--nc-line);outline-offset:0}
   .sheets-wrap .sheet:last-child,.wb-pages .wb-page:last-child{margin-bottom:0}
 }
+
+/* ==== Epitaph: Play ==================================================================
+ * Rows and the mana panel are card plaques (ink line, plaque face); the stat strip is
+ * the shared strip above. Counters are small secondary plaques with a 44 px square; the
+ * HP number opens the number dialog and is a quiet plaque. Activated is a state: ink
+ * line, thick, bold words, never a fill. Nothing fades (4.5:1 text); a shattered model
+ * is struck through and tagged. Rule chips are ink words, underlined, between tone
+ * hairlines. Scoped to .bd-play-*. */
+@media screen {
+  :where(.bd-play-row,.bd-play-mana,dialog.bd-play-dialog){--ep-line:var(--nc-bone);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-card)}
+  :where(button.bd-play-set){--ep-line:var(--nc-line-soft);--ep-face:var(--nc-surface);--ep-b:1.5px;--ep-c:var(--ep-c-ctl)}
+  html :is(.bd-play-row,.bd-play-mana){padding:var(--s4);gap:var(--s3);margin:0}
+  html .bd-play-mana{margin:0 0 var(--s3)}
+  html .bd-play-row.done{opacity:1}
+  html .bd-play-row.reserve{--ep-line:var(--nc-line)}
+  @media (hover:hover){html .bd-play-row:hover{--ep-b:var(--ep-b-strong)}}
+  html .bd-play-head{align-items:flex-start}
+  html .bd-play-id{flex:1 1 auto;text-align:left}
+  html .bd-play-name{font:400 var(--fs-xl)/1.15 'JSL Blackletter','Alegreya',Georgia,serif;color:var(--nc-bone)}
+  html .bd-play-mana > .bd-play-name{text-align:center}
+  html .bd-play-tag{font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-error)}
+  html .bd-play-kw{color:var(--nc-secondary);font-size:var(--fs-s)}
+  html .bd-play-count{color:var(--nc-secondary);font-size:var(--fs-s)}
+  html .bd-play-turn{font:400 var(--fs-xl)/1.15 'JSL Blackletter','Alegreya',Georgia,serif}
+  html .bd-play-bar{gap:var(--s2) var(--s3)}
+  /* Buttons: 44 px squares for the counters, the shared 44 px text size in the bar. */
+  html .bd-play-ctl .bd-play-btn{min-width:var(--nc-target) !important;padding:0 !important;font-size:var(--fs-l) !important}
+  html .bd-play-head .bd-play-btn,html .bd-play-bar .bd-play-btn{min-width:var(--nc-target)}
+  html .bd-play-btn[aria-pressed="true"]{--ep-line:var(--nc-bone);--ep-b:var(--ep-b-strong);color:var(--nc-bone);position:relative}
+  html .bd-play-btn[aria-pressed="false"]{--ep-line:var(--nc-line)}
+  html .bd-play-btn[aria-pressed="true"]::before{content:"\2713";margin-right:var(--s1)}
+  html .bd-play-btn:disabled{--ep-line:var(--nc-line-soft);color:var(--nc-disabled)}
+  html button.bd-play-set{display:inline-flex;align-items:baseline;justify-content:center;min-width:3.4em;padding:0 var(--s2);color:var(--nc-bone)}
+  html .bd-play-val{font:700 var(--fs-xl)/1.2 'Alegreya',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--nc-bone)}
+  html .bd-play-of{color:var(--nc-secondary);font-size:var(--fs-s)}
+  html .bd-play-lbl{font:700 var(--fs-s)/1.2 'Alegreya SC',Georgia,serif;color:var(--nc-secondary)}
+  html .bd-play-ctl{gap:var(--s2)}
+  /* Gear: centred Alegreya SC heading, tone hairlines, ink words. */
+  html .bd-play-grp h4{font:700 var(--fs-s)/1.3 'Alegreya SC',Georgia,serif;color:var(--nc-secondary);text-align:center;
+    display:flex;align-items:center;gap:var(--s2)}
+  html .bd-play-grp h4::before,html .bd-play-grp h4::after{content:"";flex:1;height:1px;background:var(--nc-line-soft)}
+  html .bd-play-item{border-top:1px solid var(--nc-line-soft);min-height:var(--nc-target)}
+  html .bd-play-items > .bd-play-item:first-child{border-top:0}
+  html .bd-play-iname{color:var(--nc-bone);font-size:var(--fs-m)}
+  html button.bd-play-iname{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;
+    text-decoration:underline;text-decoration-color:var(--nc-line-soft);text-underline-offset:4px;min-height:var(--nc-target)}
+  @media (hover:hover){html button.bd-play-iname:hover{text-decoration-color:var(--nc-bone)}}
+  html .bd-play-item.has-rule.open button.bd-play-iname{font-weight:700;text-decoration-color:var(--nc-bone)}
+  html .bd-play-item .bd-rule{color:var(--nc-secondary);padding:0 0 var(--s2)}
+  html .bd-play-n{font-weight:700;color:var(--nc-bone)}
+  /* The HP number dialog. */
+  html dialog.bd-play-dialog{padding:var(--s5) var(--s5) var(--s4)}
+  html dialog.bd-play-dialog p{text-align:center;font:400 var(--fs-xl)/1.2 'JSL Blackletter','Alegreya',Georgia,serif}
+  html dialog.bd-play-dialog .nc-dialog-input{text-align:center;font:700 var(--fs-xl)/1.2 'Alegreya',Georgia,serif}
+  html dialog.bd-play-dialog .nc-dialog-actions{justify-content:center}
+  html dialog.bd-play-dialog .nc-dialog-actions button{flex:1 1 0;max-width:10rem}
 
 /* ==== Epitaph: the Campaign view =====================================================
  * Same sheet and head as the Builder. Wide: the sections stand in two columns
